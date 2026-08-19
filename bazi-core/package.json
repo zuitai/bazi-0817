@@ -1,0 +1,35 @@
+{
+  "name": "bazi-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "八字排盘核心引擎（纯函数库，无网络/无 DOM/无状态）",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./data/*.json": "./data/*.json"
+  },
+  "files": [
+    "dist",
+    "data",
+    "vendor",
+    "src"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "tyme4ts": "file:vendor/tyme4ts"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "vitest": "^3.0.0"
+  }
+}

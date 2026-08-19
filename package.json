@@ -1,0 +1,19 @@
+{
+  "name": "bazi",
+  "version": "0.1.0",
+  "private": true,
+  "description": "八字 + AI 在线命理分析平台（Next.js + Cloudflare Pages + D1）",
+  "workspaces": [
+    "apps/*",
+    "bazi-core"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w apps/web",
+    "build": "npm run build -w apps/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm test --workspaces --if-present"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

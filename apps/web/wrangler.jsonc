@@ -1,0 +1,54 @@
+{
+  // OpenNext for Cloudflare 配置（手动初始化，见 docs/决策/2026-08-19-项目目录结构方案.md）
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": ".open-next/worker.js",
+  "name": "web",
+  "compatibility_date": "2026-04-15",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      // 自引用服务绑定，服务名必须与 worker 名一致（见 opennext.js.org/cloudflare/caching）
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "web"
+    }
+  ],
+  // 暂不启用 R2 增量缓存（OpenNext 模板默认开启；需要时创建桶后补回此块）
+  // "r2_buckets": [
+  //   {
+  //     "binding": "NEXT_INC_CACHE_R2_BUCKET",
+  //     "bucket_name": "web-opennext-cache"
+  //   }
+  // ],
+  "images": {
+    // 启用图片优化
+    // 见 opennext.js.org/cloudflare/howtos/image
+    "binding": "IMAGES"
+  },
+  // D1 数据库绑定（已建库后由 wrangler d1 create 返回的 database_id 填充）
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "bazi-db",
+      "database_id": "1f93d9b7-5a03-43e7-95fe-da28f5f6e573"
+    }
+  ],
+  // Durable Objects 绑定占位（追问对话 WebSocket 长连接，后续功能阶段实现时启用并加 migrations）
+  // "durable_objects": {
+  //   "bindings": [
+  //     {
+  //       "name": "REALTIME_CHAT",
+  //       "class_name": "RealtimeChatDO"
+  //     }
+  //   ]
+  // },
+  // "migrations": [
+  //   {
+  //     "tag": "v1",
+  //     "new_sqlite_classes": ["RealtimeChatDO"]
+  //   }
+  // ]
+}
