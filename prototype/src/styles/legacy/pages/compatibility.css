@@ -1,0 +1,64 @@
+/* ============================================================
+   文件作用：复刻参考 —— 合盘对比页（compatibility.html）的 <style> 块
+   真源：    D:\命理项目重构\compatibility.html
+   ============================================================ */
+
+.compat-shell{margin:0 auto;padding:var(--space-6) 0 var(--space-12);position:relative}
+.compat-shell>.decor-bamboo{left:-170px;top:-28px;width:300px}
+.compat-head{margin-bottom:var(--space-6)}
+.compat-head h1{margin:0 0 var(--space-3);font-family:var(--serif);font-size:var(--text-3xl);letter-spacing:.1em}
+.compat-head p{margin:0;max-width:var(--reading-max);color:var(--ink-secondary);font-size:var(--text-sm);line-height:var(--leading-normal)}
+
+.compat-pickers{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:var(--space-4);align-items:end;margin-bottom:var(--space-6)}
+.picker-field{display:grid;gap:var(--space-1)}
+.picker-field label{color:var(--ink-muted);font-family:var(--sans);font-size:var(--text-2xs);font-weight:700;letter-spacing:.08em}
+.picker-field select{min-height:48px;padding:0 14px;border:1px solid var(--control-border);border-radius:var(--radius-md);background:var(--paper-soft);color:var(--ink);font-family:var(--sans);font-size:var(--text-xs);width:100%}
+.picker-field select:focus-visible{outline:2px solid var(--focus-ring);outline-offset:1px}
+.swap-btn{min-width:var(--tap-min);min-height:44px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--paper-soft);color:var(--green);cursor:pointer;font-size:var(--text-md)}
+.swap-btn:hover{border-color:var(--green-line);background:var(--green-soft)}
+.swap-btn:focus-visible{outline:2px solid var(--focus-ring);outline-offset:1px}
+
+.compat-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-5);margin-bottom:var(--space-8)}
+.chart-card{padding:var(--space-6)}
+.chart-card-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-2);margin-bottom:var(--space-4)}
+.chart-card-head h2{margin:0;font-family:var(--serif);font-size:var(--text-xl);letter-spacing:.06em}
+.chart-card-head small{color:var(--ink-muted);font-size:var(--text-2xs)}
+.pillars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--line);overflow:hidden}
+.pillar{min-width:0;padding:var(--space-3) var(--space-2);background:var(--paper-soft);text-align:center}
+.pillar.is-day{background:linear-gradient(180deg,rgba(255,255,255,.72),var(--green-soft));box-shadow:inset 0 3px 0 var(--green)}
+.pillar-label{color:var(--ink-muted);font-size:var(--text-3xs);letter-spacing:.08em}
+.pillar-pair{display:grid;gap:2px;margin:var(--space-2) 0 var(--space-1);font-family:var(--serif);font-size:var(--text-xl);font-weight:700;line-height:1.1}
+.pillar-pair small{display:block;font-family:var(--sans);font-size:var(--text-3xs);font-weight:400}
+.pillar-god{color:var(--gold-text);font-size:var(--text-2xs);font-weight:700}
+.chart-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2);margin-top:var(--space-4)}
+.fact{display:grid;gap:1px}
+.fact dt{color:var(--ink-muted);font-family:var(--sans);font-size:var(--text-3xs)}
+.fact dd{margin:0;font-size:var(--text-2xs);line-height:var(--leading-snug)}
+.element-bars{margin-top:var(--space-4);display:grid;gap:var(--space-2)}
+.eb-row{display:grid;grid-template-columns:2em minmax(0,1fr) 3.2em;gap:var(--space-2);align-items:center;font-size:var(--text-2xs)}
+.eb-track{height:8px;border-radius:var(--radius-full);background:var(--paper-sunk);overflow:hidden}
+.eb-fill{display:block;height:100%;border-radius:inherit}
+.eb-row .wood i{background:var(--wood)} .eb-row .fire i{background:var(--fire)}
+.eb-row .earth i{background:var(--earth)} .eb-row .metal i{background:var(--metal)}
+.eb-row .water i{background:var(--water)}
+.eb-num{color:var(--ink-muted);text-align:right}
+
+.compare-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-4)}
+.compare-card{padding:var(--space-5)}
+.compare-card h3{margin:0 0 var(--space-2);display:flex;align-items:center;gap:8px;font-family:var(--serif);font-size:var(--text-lg);letter-spacing:.06em}
+.compare-card h3 .icon{width:18px;height:18px;color:var(--green)}
+.compare-card p{margin:0 0 var(--space-3);color:var(--ink-secondary);font-size:var(--text-xs);line-height:var(--leading-normal)}
+.compare-basis{margin:0;padding-top:var(--space-2);border-top:1px solid var(--line-soft);color:var(--ink-muted);font-size:var(--text-3xs);line-height:var(--leading-snug)}
+.compat-note{margin-top:var(--space-5);padding:var(--space-3) var(--space-4);border-left:3px solid var(--green);background:var(--green-soft);color:var(--ink-secondary);font-size:var(--text-2xs);line-height:var(--leading-normal)}
+.compat-note strong{color:var(--green)}
+
+@media(max-width:1023px){
+  .compat-pickers{grid-template-columns:1fr;align-items:stretch}
+  .swap-btn{justify-self:center}
+  .compat-grid{grid-template-columns:1fr}
+  .compare-grid{grid-template-columns:1fr}
+}
+@media(max-width:767px){
+  .pillar-pair{font-size:var(--text-lg)}
+  .compat-shell{padding-top:var(--space-4)}
+}

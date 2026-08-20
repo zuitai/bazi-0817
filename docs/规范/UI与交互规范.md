@@ -1,29 +1,255 @@
 # UI 与交互规范 —— 八字 + AI 在线命理分析平台
 
 > 用途：全项目一份。界面与交互的一致性命约，让所有页面像"一个产品"。
-> 现状：2026-08-16 填写；视觉方向先定基调，具体令牌（色板/字号/间距）在首个页面落地时定稿并回填本文档。
+> 现状：2026-08-19 重写 §1 设计基调与 §1.1 设计令牌清单（按旧项目「知命 Clarity」视觉签名回填）。
 
 ---
 
 ## 1. 设计基调
 
-- 整体气质：**沉稳、可信、有东方韵味但不玄乎**——参考旧项目"知命 Clarity"的克制路线，用纸底、墨色、金色点缀（金色仅作描边/背景，不用作文字色）。
-- 主题：浅色纸感背景（宣纸米白系）为主，预留深色模式空间；圆角中等（8–12px）；留白充足。
-- 字体：中文思源宋体/黑体栈，英文/日/韩各自字体栈；正文 ≥13px。
-- 设计令牌纪律（沿用旧项目教训）：色值、字号、间距、断点全部走 token，**禁止裸 hex、禁止页面各自造色**；断点四档（480/768/1024/1280）。
+- 整体气质：**沉稳、可信、有东方韵味但不玄乎**——参考旧项目"知命 Clarity"的克制路线，用**纸面 + 绿色品牌 + 楷体大标题 + sheen 高光 + 装饰 SVG**。宣纸米白底（`#f8f3e8`）+ 绿色主品牌（`#1f654b`）+ 墨色文字；金色仅作描边/背景，金色文字/图标用 `--gold-text`（对比 6:1）。
+- 主题：浅色纸感背景（带 SVG fractalNoise 颗粒 + 白色叠层）为主，预留深色模式空间；圆角中等（6–12px）；留白充足。
+- 字体：**大标题楷体**（STKaiti / KaiTi / FangSong / Noto Serif SC / Songti SC），**正文思源宋体**栈；英文 Georgia / Inter；日 / 韩各自字体栈；正文 ≥13px。
+- 设计令牌纪律（沿用旧项目教训）：色值、字号、间距、阴影、断点全部走 token，**禁止裸 hex、禁止页面各自造色**；断点四档（480 / 768 / 1024 / 1280）。
+- **当前项标记纪律**（沿用旧项目 §3.7）：挑两样，不要背景 + 描边 + 字色 + 字重全上——只用"顶部 3px 绿色横条 + 字色变绿 + 字重 700"。
+- **金色纪律**：金色仅描边 / 背景，金色文字 / 图标一律用 `--gold-text: #76571f`（6:1 达标）。
+
+### 1.1 设计令牌清单（最终值，2026-08-19 由原型视觉重调回填）
+
+> 真源：`D:\命理项目重构\assets\tokens.css`（旧项目）+ `prototype/tailwind.config.js`（原型落地）+ `prototype/src/index.css`（Tailwind 表达不了的语义令牌与全局规则）。任何页面 / 组件必须引用 token，禁止页面内联 hex / px / rem。
+
+#### §1.1.1 色板（38 个，对齐旧项目 tokens.css §1）
+
+**纸面**
+| Tailwind 类 | 旧 CSS 变量 | hex | 用途 |
+|---|---|---|---|
+| `bg-paper` | `--paper` | `#f8f3e8` | 页面背景（宣纸米白） |
+| `bg-paper-soft` | `--paper-soft` | `#fcf8ef` | 卡片表面 |
+| `bg-paper-deep` | `--paper-deep` | `#f0e8d8` | 深色背景 |
+| `bg-paper-sunk` | `--paper-sunk` | `#eee7da` | 凹陷背景（数据条轨道） |
+
+**墨色（正文三档，全部 ≥4.5:1 于 --paper）**
+| Tailwind 类 | 旧 CSS 变量 | hex | 对比度 | 用途 |
+|---|---|---|---|---|
+| `text-ink` | `--ink` | `#29322f` | 11.9:1 | 标题、强调 |
+| `text-ink-strong` | `--ink-strong` | `#202925` | 13.5:1 | 仅超大标题 |
+| `text-ink-secondary` | `--ink-secondary` | `#4f5653` | 6.8:1 | 次级正文 |
+| `text-ink-muted` | `--ink-muted` | `#5f6560` | 5.5:1 | 辅助说明（最小 13px） |
+
+**品牌绿（核心品牌色）**
+| Tailwind 类 | 旧 CSS 变量 | hex | 对比度 | 用途 |
+|---|---|---|---|---|
+| `bg-green` / `text-green` / `border-green` | `--green` | `#1f654b` | 6.3:1 | 文字/图标/描边均可 |
+| `bg-green-2` | `--green-2` | `#2d7759` | — | 渐变亮端 |
+| `bg-green-deep` | `--green-deep` | `#14523e` | — | 渐变深端、当前项深底 |
+| `bg-green-soft` | `--green-soft` | `#e9efe8` | — | 仅背景（高亮区） |
+| `border-green-line` | `--green-line` | `#9eb5a5` | 3.0:1 | 描边（在纸底上） |
+| `border-green-line-soft` | `--green-line-soft` | `#b8c8ba` | — | 描边（在浅绿底上） |
+
+**赭金（注意用途限制：仅描边/背景，金色文字/图标用 gold-text）**
+| Tailwind 类 | 旧 CSS 变量 | hex | 对比度 | 用途 |
+|---|---|---|---|---|
+| `border-gold` / `bg-gold` | `--gold` | `#b38a43` | 2.9:1 | ✗ 禁止作文字/图标色，仅描边与背景 |
+| `text-gold-text` | `--gold-text` | `#76571f` | 6.0:1 | ✓ 金色语义的文字与图标一律用它 |
+| `bg-gold-soft` | `--gold-soft` | `#f3ead7` | — | 仅背景（解锁引导） |
+| `border-gold-line` | `--gold-line` | `#e0cda6` | — | 仅描边（卡纸） |
+| `text-gold-on-dark` | `--gold-on-dark` | `#e2c489` | 7.3:1 | 深色底上的前景色 |
+| `text-paper-on-dark` | `--paper-on-dark` | `#f2ece0` | 10.8:1 | 深色底上的前景色 |
+
+**语义色**
+| Tailwind 类 | 旧 CSS 变量 | hex | 对比度 | 用途 |
+|---|---|---|---|---|
+| `text-red` / `bg-red` / `border-red` | `--red` | `#98423a` | 5.6:1 | 错误 / 危险 / 趋势忌 |
+| `bg-red-soft` / `border-red-line` | `--red-soft` / `--red-line` | `#f8ede6` / `#dfb9ac` | — | 错误背景 / 描边 |
+| `text-blue` / `bg-blue` | `--blue` | `#3f545d` | 7.4:1 | 信息 / 趋势水 |
+
+**五行着色（盘面四柱、依据卡）**
+| Tailwind 类 | hex | 含义 |
+|---|---|---|
+| `text-wood` / `bg-wood` | `#26704f` | 木 |
+| `text-fire` / `bg-fire` | `#98423a` | 火 |
+| `text-earth` / `bg-earth` | `#8a6524` | 土 |
+| `text-metal` / `bg-metal` | `#7d6234` | 金 |
+| `text-water` / `bg-water` | `#3f545d` | 水 |
+
+**线条与分隔**
+| Tailwind 类 | 旧 CSS 变量 | hex | 用途 |
+|---|---|---|---|
+| `border-line` | `--line` | `#dfcfb2` | 主分隔线 |
+| `border-line-soft` | `--line-soft` | `#ebdfc8` | 细分隔线 |
+| `border-line-strong` | `--line-strong` | `#cbb180` | 强调分隔线 |
+
+**表单控件中性边界（WCAG 3:1）**
+| Tailwind 类 | hex | 用途 |
+|---|---|---|
+| `border-control-border` | `#8a8f8b` | 控件边框（3.2:1 于 --paper） |
+| `border-control-track` | `#9aa09b` | 控件轨道（3.0:1 于 --paper） |
+
+#### §1.1.2 字体（3 档，对齐旧项目 §2）
+
+| Tailwind 类 | 字体栈 | 用途 |
+|---|---|---|
+| `font-display` / `font-serif` | `"STKaiti", "KaiTi", "FangSong", "Noto Serif SC", "Songti SC", serif` | 大标题、品牌区、四柱大字 |
+| `font-reading` | `"Noto Serif SC", "Source Han Serif SC", "Songti SC", "Microsoft YaHei", serif` | 正文 / 阅读体（默认 body 字体） |
+| `font-ui` / `font-sans` | `"Microsoft YaHei", "Noto Sans SC", "PingFang SC", system-ui, sans-serif` | 控件 / 小字 / 标签 |
+| `font-ja` | `"Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif` | 日文 |
+| `font-ko` | `"Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif` | 韩文 |
+
+英文优先 `Georgia, serif`（品牌区英文）；现代 UI 兜底 `Inter, "Helvetica Neue", Arial, sans-serif`。
+
+#### §1.1.3 字号（10 档正文 + 4 档展示型，对齐旧项目 §3）
+
+中文正文不低于 13px；12px 仅用于 ≤6 字短标签。
+
+**正文档（10 档）**
+| Tailwind 类 | 字号 | 行高 | 用途 |
+|---|---|---|---|
+| `text-3xs` | 12px | 1.5 | 角标、徽章 —— 仅 ≤6 字短标签 |
+| `text-2xs` | 13px | 1.6 | 辅助说明、表格内文 |
+| `text-xs` | 14px | 1.6 | 次级正文、控件文字 |
+| `text-sm` | 15px | 1.6 | 卡片内文 |
+| `text-md` | 16px | 1.7 | 正文基准 |
+| `text-lg` | 18px | 1.55 | 小标题 |
+| `text-xl` | 22px | 1.5 | 卡片标题 |
+| `text-2xl` | 28px | 1.35 | 区块标题 |
+| `text-3xl` | `clamp(28px, 4vw, 40px)` | 1.25 | 页标题 h1 |
+| `text-4xl` | `clamp(36px, 5vw, 60px)` | 1.28 | 首页 / 定价主标题 |
+
+**展示型尺寸（产品视觉签名的刻意的排版瞬间）**
+| Tailwind 类 | 字号 | 用途 |
+|---|---|---|
+| `text-display-brand` | `clamp(24px, 2vw, 34px)` | 品牌「知命」 |
+| `text-display-card` | `clamp(26px, 2.6vw, 34px)` | 卡片主标题 |
+| `text-display-pillar` | `clamp(31px, 3.4vw, 45px)` | 四柱天干地支（产品视觉签名） |
+| `text-display-figure` | `clamp(46px, 5vw, 68px)` | 价格与额度数字 |
+
+**行高（4 档）**
+| Tailwind 类 | 值 | 用途 |
+|---|---|---|
+| `leading-tight` | 1.35 | 紧凑（大标题） |
+| `leading-snug` | 1.55 | 半紧凑（小标题） |
+| `leading-normal` | 1.7 | 正常（正文） |
+| `leading-loose` | 1.9 | 宽松（说明文本） |
+
+#### §1.1.4 间距（11 档，4 基底倍数，对齐旧项目 §4）
+
+| Tailwind 类 | 值 | 用途 |
+|---|---|---|
+| `p-1` / `m-1` | 4px | 微间隙 |
+| `p-2` / `m-2` | 8px | 卡片内边距/紧凑 |
+| `p-3` / `m-3` | 12px | 元素间 |
+| `p-4` / `m-4` | 16px | 默认内边距 |
+| `p-5` / `m-5` | 20px | 区块间距 |
+| `p-6` / `m-6` | 24px | 大区块/卡片间距 |
+| `p-8` / `m-8` | 32px | 大区块/卡片间距 |
+| `p-10` / `m-10` | 40px | 大区块/卡片间距 |
+| `p-12` / `m-12` | 48px | 页面留白/分区 |
+| `p-16` / `m-16` | 64px | 页头大留白 |
+| `p-20` / `m-20` | 80px | 页面级大分段 |
+
+**节奏语义令牌**（在 `index.css` 中以 CSS 变量兜底）
+| 变量 | 值 | 用途 |
+|---|---|---|
+| `--item-gap` | 12px | 区块内相邻元素 |
+| `--group-gap` | 24px | 区块内的分组 |
+| `--section-gap` | 48px | 区块之间 |
+| `--section-gap-lg` | 64px | 页面级大分段 |
+| `--page-gap` | 80px | 首屏与正文之间 |
+
+#### §1.1.5 圆角（5 档，对齐旧项目 §5）
+
+| Tailwind 类 | 值 | 用途 |
+|---|---|---|
+| `rounded-sm` | 6px | 小控件 |
+| `rounded-md` | 8px | 默认小卡 |
+| `rounded-lg` | 12px | 大卡/弹窗 |
+| `rounded-xl` | 16px | 大面积容器：hero 卡、书封、弹层 |
+| `rounded-full` | 999px | 徽标/标签 |
+
+#### §1.1.6 阴影（7 档 + sheen-top，对齐旧项目 §6）
+
+阴影基色为暖棕 `rgba(74, 55, 24, ...)`（宣纸调性内，不是 SaaS 重投影）。
+
+| Tailwind 类 | 值 | 用途 |
+|---|---|---|
+| `shadow-raised` | `0 4px 14px rgba(74,55,24,.06)` | 默认抬起 |
+| `shadow-overlay` | `0 12px 30px rgba(40,48,42,.13)` | 浮层 |
+| `shadow-modal` | `0 20px 48px rgba(34,42,38,.18)` | 弹窗 |
+| `shadow-card` | `0 1px 2px rgba(74,55,24,.05), 0 8px 20px rgba(74,55,24,.07)` | 卡片默认（一层贴地接触影 + 一层扩散影） |
+| `shadow-lifted` | `0 2px 4px rgba(74,55,24,.06), 0 14px 30px rgba(74,55,24,.10)` | 卡片 hover / 当前项抬起 |
+| `shadow-green` | `0 8px 18px rgba(31,101,75,.16)` | 绿色主按钮的自带投影 |
+| `shadow-sheen-card` | `inset 0 1px 0 rgba(255,255,255,.62), 0 1px 2px rgba(74,55,24,.05), 0 8px 20px rgba(74,55,24,.07)` | 卡片 sheen 高光 + 双层投影（产品视觉签名：让"纸"有厚度） |
+| `shadow-sheen-lifted` | `inset 0 1px 0 rgba(255,255,255,.62), 0 2px 4px rgba(74,55,24,.06), 0 14px 30px rgba(74,55,24,.10)` | 卡片 hover sheen + 双层投影 |
+
+#### §1.1.7 布局（13 个常量）
+
+| 变量 | 值 | 用途 |
+|---|---|---|
+| `--header-h` | 76px（≤1023px 68px） | 桌面 / 移动 顶栏 |
+| `--bottom-nav-h` | 72px | 移动端底部 4-tab |
+| `--notice-h` | 38px | 产品公告条 |
+| `--avatar-sm` / `--avatar-md` | 34px / 44px | 头像 |
+| `--shell-max` | 1440px | 内容区最大宽 |
+| `--shell-gutter` | 64px（≤1023px 28px / ≤767px 24px） | 容器左右内边距 |
+| `--reading-max` | 760px | 中文最佳行宽 ≈ 40 字 |
+| `--form-max` | 760px | 表单单列居中宽 |
+| `--workspace-left` / `--workspace-right` | 240px / 280px | 报告工作区三栏侧栏 |
+| `--tap-min` | 44px | 触控最小尺寸 |
+| `--card-pad` / `--card-pad-sm` / `--card-pad-lg` | 24px / 16px / 32px | 卡片内边距（语义令牌） |
+| `--bar-h` | 8px | 数据条高度 |
+| `--marker-h` | 3px | 当前项标记条厚度 |
+
+#### §1.1.8 断点（四档，对齐旧项目）
+
+| Tailwind 前缀 | 值 | 用途 |
+|---|---|---|
+| 默认 | `<480px` | 移动骨架 |
+| `sm` | 480px | 口袋 / 平板小 |
+| `md` | 768px | 平板 |
+| `lg` | 1024px | 桌面窄（内容居中） |
+| `xl` | 1280px | 桌面宽 |
+
+#### §1.1.9 语义令牌（卡片表面 / 分隔线 / 数据条 / 焦点环）
+
+| 变量 / 类 | 值 | 用途 |
+|---|---|---|
+| `--card-bg` | `#fcf8ef` | 卡片表面 |
+| `--card-line` | `#e0cda6` | 卡片描边（赭金细） |
+| `--hairline` | `1px solid #ebdfc8` | 细分隔线 |
+| `--hairline-strong` | `1px solid #dfcfb2` | 主分隔线 |
+| `--bar-track` | `#eee7da` | 数据条轨道 |
+| `--focus-ring` | `#2d7759` | 焦点环（3px 实线 + 3px offset） |
+
+#### §1.1.10 落地检查
+
+- ✅ `prototype/tailwind.config.js` 已 100% 落进 `theme.extend`；2026-08-19 由原型视觉重调回填。
+- ✅ `prototype/src/index.css` 已补齐 Tailwind 表达不了的 CSS 变量（§1.1.4 节奏 + §1.1.7 布局 + §1.1.9 语义令牌）与全局规则（noise 背景、paper-card、btn、标题体系、四柱、五行、装饰层、焦点环、底部导航）。
+- ✅ 24 个路由全部用 token 写样式，未出现裸 hex。
+- ✅ 5 个视觉签名点全部传达：绿色品牌 / 楷体大标题 / sheen 高光卡片 / noise 背景 / 装饰 SVG。
+- 原型纪律：`legacy` CSS 不能只放在参考目录，必须由原型样式入口实际导入；视觉验收必须包含目标 viewport 截图和 Network 资源检查。
+- ⏳ 真实工程（Next.js）接入时，须复用本节同一套 token；可建 `apps/web/src/styles/tokens.css` 作为单一真源，避免双份维护。
 
 ## 2. 页面与布局规范
 
-- 全局外壳：顶部导航（品牌 / 主导航 / 语言切换 / 登录状态与会员标识）+ 页脚（固定免责四行：公司、备案、"不构成决策建议"、链接）。
-- 移动端：抽屉菜单 + 底部导航（首页 / 命盘 / 报告 / 日历 / 我的）。
-- 内容区最大宽度 ~1200px 居中；表单页单列居中（创建命盘、登录、下单）；结果页卡片化（盘面卡片、章节卡片、日历月格）。
-- 页面层级：首页（介绍 + 名人/学习入口 + CTA）→ 我的空间（概览 + 历史）→ 各功能页。
+- 全局外壳：顶部导航（品牌「八字 Clarity」楷体中文 + Georgia 英文 / 主导航 / 语言切换 / 我的空间入口）+ 页脚（固定：品牌名 + 隐私承诺 + 6 个链接 + 法务区一行两端对齐）。
+- 桌面端：横向导航 + 绿色当前项（顶部 3px 绿色横条 + 字色变绿 + 字重 700，**两样原则**）；头部 backdrop-filter 毛玻璃仅桌面启用（移动端 backdrop-filter 会让 fixed 抽屉被压成 header 高的一条）。
+- 移动端：抽屉菜单 + 底部 4-tab（首页 / 命盘 / 每日 / 我的）+ 顶部 logo + 当前页名（绿色字色 + 字重 700）+ 汉堡按钮。
+- 内容区最大宽 1440px 居中（`--shell-max`），左右内边距 64px（移动端 28/24px）；表单页单列居中（创建命盘、登录、下单，--form-max: 760px）；报告工作区三栏（左侧 240px + 主区 + 右侧 280px）；结果页卡片化（盘面卡片、章节卡片、日历月格）。
+- 装饰：首页 hero / 报告封面 / 每日指引 hero 必须有装饰 SVG（首页 bamboo + mountains、报告 mountains、每日指引 sprout）。装饰层 z-index 0，内容层 z-index 1。
+- 页面层级：首页（Hero + 6 大能力 + 名人/学习入口 + 免责提示）→ 我的空间（账号 + 额度 + 历史排盘）→ 各功能页。
 
 ## 3. 组件样式规范
 
-- 统一组件：按钮（主/次/危险/锁定）、输入框、卡片、弹窗、Toast、加载骨架、空状态、锁定徽标（🔒 会员内容）、语言下拉。
-- 盘面组件：四柱/五行/大运统一卡片组件，数据只来自 bazi-core 输出，不手写。
-- 日历组件：月视图格 + 每日趋势色点（吉/平/忌，颜色与色板一致），周/年视图切换。
+- **统一组件**：按钮（六种 variant：primary 绿色渐变 / secondary 描边 / gold 金色描边 / danger 红 / locked 灰 / ghost 幽灵）、输入框（focus 绿色边框）、卡片（`paper-card` 默认 + sheen 高光 + 双层投影，hoverLift 选项抬起）、弹窗（`elevated` + `shadow-modal` + 楷体标题）、Toast、加载骨架、空状态、锁定徽标（🔒 会员内容）、语言下拉。
+- **盘面组件**（产品视觉签名）：
+  - **四柱**：`.four-pillars` 4 等分网格 + 顶边分隔线；每柱用 `.pillar-pair`（楷体 `clamp(31px, 3.4vw, 45px)` 大字天干 + 地支 + 小字五行着色）。
+  - **五行**：盘面 5 个数据条（`--bar-h: 8px`）按五行着色（wood/fire/earth/metal/water），附文字标签。
+  - **日主**：楷体大字 + 状态徽标（偏弱/偏强/中和）。
+  - **大运 8 步 / 流年**：楷体天干地支 + 趋势徽标 + 小字小结。
+  - 数据只来自 bazi-core 输出，不手写；mock 也按规则完整（含藏干、十神、五行）。
+- **报告组件**：左目录 + 中章节 + 右命理依据卡（仿旧项目 free-report / full-report）。
+- **日历组件**：月视图格 + 每日趋势色点（吉/平/忌，颜色与色板一致）+ 中文标签（红绿盲友好），周/年视图切换。
+- **装饰组件**：`.decor-bamboo` / `.decor-mountains` / `.decor-sprout`（pointer-events: none，绝对定位，z-index 0）。
 - 所有组件样式用 token，禁止页面内联新全局取值。
 
 ## 4. 交互规范

@@ -1,0 +1,220 @@
+/* ============================================================
+   知命 Clarity · 设计令牌层
+   ------------------------------------------------------------
+   唯一的取值来源。页面样式只允许引用 var(--token)，
+   不允许再写裸 hex / 裸 px 字号 / 新断点。
+
+   规则速查：
+   1. 中文正文最小 13px；12px 仅用于短标签（≤6 字）。
+   2. --gold 只能做描边/背景，做文字或图标一律用 --gold-text。
+   3. 灰阶只有三档：--ink / --ink-secondary / --ink-muted。
+   4. 断点只有四档：480 / 768 / 1024 / 1280。
+   ============================================================ */
+
+:root{
+  /* ---------- 1. 色彩 ---------- */
+  /* 纸面 */
+  --paper:#f8f3e8;
+  --paper-soft:#fcf8ef;
+  --paper-deep:#f0e8d8;
+  --paper-sunk:#eee7da;
+
+  /* 墨色（正文三档，全部 ≥4.5:1 于 --paper） */
+  --ink:#29322f;            /* 11.9:1  标题、强调 */
+  --ink-strong:#202925;     /* 13.5:1  仅超大标题 */
+  --ink-secondary:#4f5653;  /*  6.8:1  次级正文 */
+  --ink-muted:#5f6560;      /*  5.5:1  辅助说明，最小 13px */
+  --muted:var(--ink-muted); /* 兼容旧引用 */
+
+  /* 品牌绿 */
+  --green:#1f654b;          /*  6.3:1  文字/图标/描边均可 */
+  --green-2:#2d7759;
+  --green-deep:#14523e;
+  --green-soft:#e9efe8;     /* 仅背景 */
+  --green-line:#9eb5a5;     /* 描边（在纸底上，3.0:1） */
+  --green-line-soft:#b8c8ba;/* 描边（在浅绿底上） */
+
+  /* 赭金 —— 注意用途限制 */
+  --gold:#b38a43;           /*  2.9:1  ✗ 禁止作文字/图标色，仅描边与背景 */
+  --gold-text:#76571f;      /*  6.0:1  ✓ 金色语义的文字与图标一律用它 */
+  --gold-soft:#f3ead7;      /* 仅背景 */
+  --gold-line:#e0cda6;      /* 仅描边 */
+  /* 深色底上的前景色（深绿书封、当前章节高亮） */
+  --gold-on-dark:#e2c489;   /* vs --green-deep ≈ 7.3:1 */
+  --paper-on-dark:#f2ece0;  /* vs --green-deep ≈ 10.8:1 */
+
+  /* 语义色（均已校正到 ≥4.5:1） */
+  --red:#98423a;            /*  5.6:1 */
+  --red-soft:#f8ede6;
+  --red-line:#dfb9ac;
+  --blue:#3f545d;           /*  7.4:1 */
+  --success:var(--green);
+  --warning:var(--gold-text);
+  --danger:var(--red);
+  --info:var(--blue);
+
+  /* 五行 */
+  --wood:#26704f;
+  --fire:var(--red);
+  --earth:#8a6524;
+  --metal:#7d6234;
+  --water:var(--blue);
+
+  /* 线条与分隔 */
+  --line:#dfcfb2;
+  --line-soft:#ebdfc8;
+  --line-strong:#cbb180;
+
+  /* 表单控件的中性边界（非文字，WCAG 只要求 3:1） */
+  --control-border:#8a8f8b;  /* 3.2:1 于 --paper */
+  --control-track:#9aa09b;   /* 3.0:1 于 --paper */
+
+  /* 焦点 */
+  --focus-ring:#2d7759;
+
+  /* ---------- 2. 字体 ---------- */
+  --display:"STKaiti","KaiTi","FangSong","Noto Serif SC","Songti SC",serif;
+  --reading:"Noto Serif SC","Source Han Serif SC","Songti SC","Microsoft YaHei",serif;
+  --ui:"Microsoft YaHei","Noto Sans SC","PingFang SC",system-ui,sans-serif;
+  --serif:var(--display);
+  --body:var(--reading);
+  --sans:var(--ui);
+
+  /* ---------- 3. 字号（10 档，中文不低于 13px） ---------- */
+  --text-3xs:12px;  /* 角标、徽章 —— 仅 ≤6 字短标签 */
+  --text-2xs:13px;  /* 辅助说明、表格内文 */
+  --text-xs:14px;   /* 次级正文、控件文字 */
+  --text-sm:15px;   /* 卡片内文 */
+  --text-md:16px;   /* 正文基准 */
+  --text-lg:18px;   /* 小标题 */
+  --text-xl:22px;   /* 卡片标题 */
+  --text-2xl:28px;  /* 区块标题 */
+  --text-3xl:clamp(28px,4vw,40px);    /* 页标题 h1 */
+  --text-4xl:clamp(36px,5vw,60px);    /* 首页 / 定价主标题 */
+
+  /* 展示型尺寸：这些不是文本层级，是刻意的排版瞬间。
+     每个都用 clamp 一次定义，替代原先「同一选择器在 3–4 个断点各写一次」的阶梯。 */
+  --display-brand:clamp(24px,2vw,34px);    /* 品牌「知命」 */
+  --display-card:clamp(26px,2.6vw,34px);   /* 卡片主标题 */
+  --display-pillar:clamp(31px,3.4vw,45px); /* 四柱天干地支 */
+  --display-figure:clamp(46px,5vw,68px);   /* 价格与额度数字 */
+
+  /* 行高 */
+  --leading-tight:1.35;
+  --leading-snug:1.55;
+  --leading-normal:1.7;
+  --leading-loose:1.9;
+
+  /* ---------- 4. 间距（4 的倍数，11 档） ----------
+     4 / 8 / 12 / 16 / 20 / 24 / 32 / 40 / 48 / 64 / 80
+     数字档只描述"多少像素"，语义档（见 §9）才描述"用在哪"。 */
+  --space-1:4px;
+  --space-2:8px;
+  --space-3:12px;
+  --space-4:16px;
+  --space-5:20px;
+  --space-6:24px;
+  --space-8:32px;
+  --space-10:40px;
+  --space-12:48px;
+  --space-16:64px;
+  --space-20:80px;
+
+  /* ---------- 5. 圆角（5 档） ---------- */
+  --radius-sm:6px;
+  --radius-md:8px;
+  --radius-lg:12px;
+  --radius-xl:16px;   /* 大面积容器：hero 卡、书封、弹层 */
+  --radius-full:999px;
+
+  /* ---------- 6. 阴影 ---------- */
+  --shadow-raised:0 4px 14px rgba(74,55,24,.06);
+  --shadow-overlay:0 12px 30px rgba(40,48,42,.13);
+  --shadow-modal:0 20px 48px rgba(34,42,38,.18);
+  /* 卡片默认投影：一层贴地接触影 + 一层扩散影，比 --shadow-raised 更"托得住"，
+     但仍在宣纸调性内（不是 SaaS 的重投影）。 */
+  --shadow-card:0 1px 2px rgba(74,55,24,.05),0 8px 20px rgba(74,55,24,.07);
+  /* 卡片 hover / 当前项抬起 */
+  --shadow-lifted:0 2px 4px rgba(74,55,24,.06),0 14px 30px rgba(74,55,24,.10);
+  /* 绿色主按钮的自带投影 */
+  --shadow-green:0 8px 18px rgba(31,101,75,.16);
+  /* 纸面高光：卡片顶边的一道白，让"纸"有厚度 */
+  --sheen-top:inset 0 1px 0 rgba(255,255,255,.62);
+  /* 兼容旧引用 */
+  --shadow:var(--shadow-raised);
+
+  /* ---------- 7. 布局 ---------- */
+  --header-h:76px;        /* ≤1023px 由媒体查询改为 68px */
+  --bottom-nav-h:72px;
+  --notice-h:38px;        /* 产品公告条最小高度 */
+  --avatar-sm:34px;       /* 头部账户头像 */
+  --avatar-md:44px;       /* 账户卡片头像 */
+  --shell-max:1440px;
+  --shell-gutter:64px;
+  --reading-max:760px;    /* 中文最佳行宽 ≈ 40 字 */
+  --form-max:760px;
+  --workspace-left:240px;
+  --workspace-right:280px;
+
+  /* ---------- 8. 触控 ---------- */
+  --tap-min:44px;
+
+  /* ---------- 9. 语义令牌 ----------
+     写页面时优先用这一层：它表达"这段留白是什么"，
+     换算成多少像素由这里统一决定，断点里一次性收窄。 */
+
+  /* 节奏（对应规范 §3.2：元素 → 分组 → 区块 → 页面级分段） */
+  --item-gap:var(--space-3);        /* 区块内相邻元素 */
+  --group-gap:var(--space-6);       /* 区块内的分组 */
+  --section-gap:var(--space-12);    /* 区块之间，48 起步 */
+  --section-gap-lg:var(--space-16); /* 页面级大分段 */
+  --page-gap:var(--space-20);       /* 首屏与正文之间这类最大分段 */
+
+  /* 卡片内边距 */
+  --card-pad-sm:var(--space-4);
+  --card-pad:var(--space-6);
+  --card-pad-lg:var(--space-8);
+
+  /* 卡片表面（.paper-card 用的就是这两个，页面要做变体时改这两个即可） */
+  --card-bg:var(--paper-soft);
+  --card-line:var(--gold-line);
+
+  /* 细分隔线：直接写 border:var(--hairline) */
+  --hairline:1px solid var(--line-soft);
+  --hairline-strong:1px solid var(--line);
+
+  /* 数据条（规范 §3.4：高度不小于 8px，轨道必须可见） */
+  --bar-h:8px;
+  --bar-track:var(--paper-sunk);
+
+  /* 「当前项」标记条的厚度（导航下划线、底部导航、时间轴当前格） */
+  --marker-h:3px;
+}
+
+@media(max-width:1279px){
+  :root{
+    --page-gap:var(--space-16);
+  }
+}
+
+@media(max-width:1023px){
+  :root{
+    --header-h:68px;
+    --shell-gutter:28px;
+    --section-gap:var(--space-10);
+    --section-gap-lg:var(--space-12);
+    --page-gap:var(--space-12);
+  }
+}
+
+@media(max-width:767px){
+  :root{
+    --shell-gutter:24px;
+    --group-gap:var(--space-4);
+    --section-gap:var(--space-8);
+    --section-gap-lg:var(--space-10);
+    --page-gap:var(--space-10);
+    --card-pad:var(--space-4);
+    --card-pad-lg:var(--space-6);
+  }
+}

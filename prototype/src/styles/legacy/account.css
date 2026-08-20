@@ -1,0 +1,402 @@
+/* ============================================================
+   知命 Clarity · 账户区样式
+   ------------------------------------------------------------
+   由 dashboard.html（我的空间）与 orders.html（订单与额度）共用。
+   取值一律来自 tokens.css，不写裸 hex / 裸 px 字号 / 新断点。
+
+   组成：
+     1  账户页外壳与侧栏
+     2  会员徽章与账户信息条
+     3  概览卡
+     4  通用区块容器
+     5  订单列表与可展开详情
+     6  发票管理
+     7  额度进度与使用明细
+     8  活动时间线 / 本月概览（两页共用）
+     9  响应式（断点只有 1279 / 1023 / 767）
+   ============================================================ */
+
+/* ---------- 1. 账户页外壳与侧栏 ---------- */
+.account-page{
+  min-height:calc(100vh - var(--header-h));
+  padding:34px 0 54px;
+  position:relative;overflow:hidden;
+}
+.account-page>.decor-bamboo{left:-100px;top:20px;width:300px;opacity:.12}
+.account-page>.decor-mountains{right:-100px;bottom:-30px;width:720px;opacity:.18}
+
+.account-shell{
+  display:grid;grid-template-columns:230px minmax(0,1fr);
+  gap:var(--space-6);position:relative;z-index:1;
+}
+.account-sidebar{padding:var(--space-6);align-self:start;position:sticky;top:98px}
+.account-main{min-width:0}
+
+.account-profile{padding-bottom:var(--space-4);border-bottom:1px solid var(--line)}
+.account-profile strong{display:block;font-family:var(--serif);font-size:var(--text-xl)}
+.account-profile span{display:block;margin-top:var(--space-1);color:var(--ink-muted);font-size:var(--text-2xs);line-height:var(--leading-snug)}
+/* 日期不许在中间断开（原来会折成「2027-07-」+「24」） */
+.account-profile time{white-space:nowrap;font-variant-numeric:tabular-nums}
+
+.account-nav{display:grid;gap:7px;margin-top:15px}
+.account-nav a{
+  min-height:43px;padding:0 11px;display:flex;align-items:center;gap:9px;
+  border:1px solid transparent;border-radius:var(--radius-sm);
+  color:var(--ink-secondary);font-size:var(--text-2xs);
+}
+.account-nav a:hover,.account-nav a.active{
+  border-color:var(--green-line-soft);background:var(--green-soft);color:var(--green);
+}
+.account-nav a.active{font-weight:700}
+
+.account-title-row{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  gap:20px;margin-bottom:var(--space-4);
+}
+.account-title-row h1{margin:0;font-family:var(--serif);font-size:var(--text-3xl);letter-spacing:.1em}
+.account-title-row p{margin:3px 0 0;color:var(--ink-muted);font-size:var(--text-2xs)}
+
+/* ---------- 2. 会员徽章与账户信息条 ---------- */
+/* 会员身份徽章（取代上一代的数据来源角标） */
+.plan-badge{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:6px 12px;border:1px solid var(--gold-line);border-radius:var(--radius-full);
+  background:var(--gold-soft);color:var(--gold-text);
+  font-family:var(--sans);font-size:var(--text-2xs);white-space:nowrap;
+}
+.plan-badge .icon{flex:0 0 auto}
+
+/* 账户信息条：姓名 / 邮箱 / 手机 / 注册时间 */
+.account-identity{
+  display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-4);
+  margin:0 0 var(--space-4);padding:var(--space-3) var(--space-4);
+  border:1px solid var(--line-soft);border-radius:var(--radius-md);
+  background:rgba(255,255,255,.42);
+  color:var(--ink-secondary);font-family:var(--sans);font-size:var(--text-2xs);
+}
+.account-identity dl{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);margin:0}
+.account-identity div{display:flex;align-items:baseline;gap:var(--space-1)}
+.account-identity dt{color:var(--ink-muted)}
+.account-identity dd{margin:0;color:var(--ink);font-variant-numeric:tabular-nums}
+.account-identity .account-identity-name{font-family:var(--serif);font-size:var(--text-lg);color:var(--ink)}
+
+/* ---------- 3. 概览卡 ---------- */
+.account-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-4)}
+/* flex 列 + margin-top:auto，让三张卡的入口链接落在同一条基线上 */
+.account-summary{
+  min-height:174px;padding:var(--space-6) var(--space-6) var(--space-4);
+  position:relative;overflow:hidden;display:flex;flex-direction:column;
+}
+.account-summary>.icon{font-size:25px;color:var(--gold-text)}
+.account-summary h2{margin:var(--space-3) 0 var(--space-1);font-family:var(--serif);font-size:var(--text-md);color:var(--ink-muted);letter-spacing:.06em;font-weight:400}
+.account-summary strong{
+  display:block;color:var(--green);
+  font-family:Georgia,serif;font-size:var(--text-2xl);font-weight:400;
+  font-variant-numeric:tabular-nums;
+}
+.account-summary p{margin:var(--space-2) 0 0;color:var(--ink-muted);font-size:var(--text-2xs);line-height:var(--leading-snug)}
+.account-summary .summary-link{
+  display:inline-flex;align-self:flex-start;align-items:center;gap:var(--space-1);
+  margin-top:auto;padding-top:var(--space-3);min-height:28px;
+  color:var(--green);font-family:var(--sans);font-size:var(--text-2xs);font-weight:700;
+}
+.account-summary .summary-link:hover{text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- 4. 通用区块容器 ---------- */
+/* 区块之间 --space-8，区块内部标题→内容 --space-4：拉开主次 */
+.account-section{margin-top:var(--space-8);padding:var(--space-6)}
+.account-section>h2,.account-section-head h2{
+  margin:0;font-family:var(--serif);font-size:var(--text-2xl);letter-spacing:.07em;
+}
+.account-section-head{
+  display:flex;align-items:baseline;justify-content:space-between;
+  gap:18px;margin-bottom:var(--space-4);
+  padding-bottom:var(--space-3);border-bottom:1px solid var(--line-soft);
+}
+.account-section-head p{margin:var(--space-1) 0 0;color:var(--ink-muted);font-size:var(--text-2xs);line-height:var(--leading-snug)}
+.account-section-head .section-aside{
+  color:var(--ink-muted);font-family:var(--sans);font-size:var(--text-2xs);text-align:right;
+}
+.account-section-head .section-aside a{color:var(--green);font-weight:700}
+.account-note{
+  display:flex;align-items:flex-start;gap:var(--space-2);
+  margin:var(--space-4) 0 0;
+  color:var(--ink-muted);font-family:var(--sans);font-size:var(--text-2xs);
+  line-height:var(--leading-snug);
+}
+.account-note .icon{flex:0 0 auto;margin-top:2px;color:var(--green)}
+.account-note a{color:var(--green);text-decoration:underline;text-underline-offset:2px}
+
+/* ---------- 5. 订单列表与可展开详情 ---------- */
+.order-list{display:grid;gap:var(--space-3);margin:0;padding:0;list-style:none}
+.order-item{
+  min-width:0;border:1px solid var(--line);border-radius:var(--radius-md);
+  background:rgba(255,255,255,.28);overflow:hidden;
+}
+.order-item.is-open{border-color:var(--green-line)}
+/* 已退款：整行降调 + 左侧一道红色状态轴，光看一眼就能和已完成区分开 */
+.order-item.is-refunded{
+  border-color:var(--red-line);background:var(--red-soft);
+  box-shadow:inset 3px 0 0 var(--red);
+}
+.order-item.is-refunded .order-main strong{color:var(--ink-secondary)}
+.order-item.is-refunded .order-head:hover{background:rgba(255,255,255,.3)}
+
+.order-head{
+  width:100%;display:grid;
+  grid-template-columns:44px minmax(0,1fr) auto auto 24px;
+  gap:var(--space-3);align-items:center;
+  padding:var(--space-3) var(--space-4);
+  border:0;border-radius:var(--radius-md);background:transparent;
+  text-align:left;
+}
+.order-head:hover{background:rgba(255,255,255,.44)}
+.order-mark{
+  width:40px;height:40px;display:grid;place-items:center;
+  border-radius:var(--radius-md);background:var(--green-soft);color:var(--green);
+}
+.order-item.is-refunded .order-mark{background:var(--red-soft);color:var(--red)}
+.order-main{min-width:0;display:grid;gap:3px}
+.order-main strong{font-family:var(--body);font-size:var(--text-md)}
+.order-main small{color:var(--ink-muted);font-size:var(--text-2xs);font-variant-numeric:tabular-nums}
+.order-amount{
+  justify-self:end;font-family:Georgia,serif;font-size:var(--text-xl);color:var(--gold-text);
+  white-space:nowrap;font-variant-numeric:tabular-nums;
+}
+.order-item.is-refunded .order-amount{color:var(--ink-muted);text-decoration:line-through}
+.order-status{
+  display:inline-flex;align-items:center;gap:var(--space-1);
+  padding:4px 10px;border:1px solid var(--green-line);border-radius:var(--radius-full);
+  background:var(--green-soft);color:var(--green);
+  font-family:var(--sans);font-size:var(--text-2xs);white-space:nowrap;
+}
+.order-status.is-refunded{border-color:var(--red-line);background:var(--red-soft);color:var(--red)}
+.order-toggle{display:grid;place-items:center;color:var(--green);font-size:var(--text-md)}
+.order-head[aria-expanded="true"] .order-toggle{transform:rotate(180deg)}
+
+.order-detail{
+  padding:var(--space-4);border-top:1px solid var(--line-soft);
+  background:rgba(255,255,255,.34);
+}
+.order-items{
+  width:100%;border-collapse:collapse;
+  font-family:var(--sans);font-size:var(--text-2xs);
+  font-variant-numeric:tabular-nums;
+}
+.order-items th,.order-items td{padding:var(--space-2) var(--space-3);text-align:left}
+.order-items thead th{
+  color:var(--ink-muted);font-weight:400;border-bottom:1px solid var(--line);
+}
+.order-items tbody td{border-bottom:1px solid var(--line-soft)}
+.order-items th:last-child,.order-items td:last-child{text-align:right;white-space:nowrap}
+.order-items th:nth-child(2),.order-items td:nth-child(2),
+.order-items th:nth-child(3),.order-items td:nth-child(3){white-space:nowrap}
+.order-items tfoot th{color:var(--ink);font-weight:700}
+.order-items tfoot td{color:var(--gold-text);font-family:Georgia,serif;font-size:var(--text-md)}
+
+.order-facts{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:var(--space-3) var(--space-6);margin:var(--space-4) 0 0;
+  font-family:var(--sans);font-size:var(--text-2xs);
+  font-variant-numeric:tabular-nums;line-height:var(--leading-snug);
+}
+.order-facts>div{display:grid;grid-template-columns:88px minmax(0,1fr);gap:var(--space-2)}
+.order-facts dt{color:var(--ink-muted)}
+.order-facts dd{margin:0;color:var(--ink-secondary);word-break:break-all}
+.order-facts .serial{letter-spacing:.03em}
+.order-facts .refund-reason{color:var(--red)}
+
+.order-actions{
+  display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);
+  margin-top:var(--space-4);padding-top:var(--space-3);border-top:1px solid var(--line-soft);
+}
+.order-link{
+  display:inline-flex;align-items:center;gap:var(--space-1);
+  min-height:var(--tap-min);padding:0 var(--space-2);
+  color:var(--green);font-family:var(--sans);font-size:var(--text-2xs);font-weight:700;
+}
+.order-link:hover{text-decoration:underline;text-underline-offset:3px}
+.action-status{
+  margin:var(--space-2) 0 0;min-height:20px;
+  color:var(--green);font-family:var(--sans);font-size:var(--text-2xs);
+}
+.action-status:empty{margin:0;min-height:0}
+
+/* 宽表在窄屏内部横向滚动，页面本体不横向滚动 */
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.table-scroll table{width:max-content;min-width:100%}
+
+/* ---------- 6. 发票管理 ---------- */
+.invoice-table{
+  width:100%;border-collapse:collapse;
+  font-family:var(--sans);font-size:var(--text-2xs);
+  font-variant-numeric:tabular-nums;
+}
+.invoice-table caption{
+  margin-bottom:var(--space-2);color:var(--ink-muted);font-size:var(--text-2xs);text-align:left;
+}
+.invoice-table th,.invoice-table td{padding:var(--space-3);text-align:left;vertical-align:middle}
+.invoice-table thead th{
+  color:var(--ink-muted);font-weight:400;border-bottom:1px solid var(--line);white-space:nowrap;
+}
+.invoice-table tbody td{border-bottom:1px solid var(--line-soft);word-break:break-all}
+.invoice-table .invoice-amount{color:var(--gold-text);font-family:Georgia,serif;font-size:var(--text-md);white-space:nowrap}
+.invoice-rules{
+  margin:var(--space-6) 0 0;padding:var(--space-4) var(--space-6);
+  border:1px solid var(--line-soft);border-radius:var(--radius-md);
+  background:rgba(255,255,255,.4);
+}
+.invoice-rules h3{
+  margin:0 0 var(--space-3);font-family:var(--serif);font-size:var(--text-lg);letter-spacing:.06em;
+}
+/* 两组规则之间拉开并加一条细线，不再是一坨小字 */
+.invoice-rules>*+h3{
+  margin-top:var(--space-4);padding-top:var(--space-4);border-top:1px solid var(--line-soft);
+}
+.invoice-rules ul{margin:0;padding-left:1.15em;color:var(--ink-secondary);font-size:var(--text-2xs);line-height:var(--leading-normal)}
+.invoice-rules li{padding-left:var(--space-1)}
+.invoice-rules li::marker{color:var(--green-line)}
+.invoice-rules li+li{margin-top:var(--space-2)}
+.invoice-rules li .btn{margin-left:var(--space-2);vertical-align:middle}
+.invoice-rules a{color:var(--green);text-decoration:underline;text-underline-offset:2px}
+
+/* ---------- 7. 额度进度与使用明细 ---------- */
+.quota-meter{
+  margin:0;padding:var(--space-4) var(--space-6);
+  border:1px solid var(--line-soft);border-radius:var(--radius-md);
+  background:rgba(255,255,255,.4);
+}
+.quota-meter-head{
+  display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;
+  gap:var(--space-2);margin-bottom:var(--space-3);
+  font-family:var(--sans);font-size:var(--text-2xs);color:var(--ink-secondary);
+  font-variant-numeric:tabular-nums;
+}
+.quota-meter-head strong{color:var(--ink);font-size:var(--text-lg);font-family:var(--serif);letter-spacing:.04em}
+.quota-meter-bar{
+  height:8px;border-radius:var(--radius-full);
+  background:var(--paper-sunk);overflow:hidden;
+}
+.quota-meter-bar i{display:block;height:100%;border-radius:var(--radius-full);background:var(--green)}
+.quota-meter-foot{
+  margin:var(--space-3) 0 0;color:var(--ink-muted);
+  font-family:var(--sans);font-size:var(--text-2xs);font-variant-numeric:tabular-nums;
+}
+
+.quota-ledger{width:100%;border-collapse:collapse;margin-top:var(--space-6);font-family:var(--sans);font-size:var(--text-2xs);font-variant-numeric:tabular-nums}
+.quota-ledger caption{margin-bottom:var(--space-2);color:var(--ink-muted);text-align:left}
+.quota-ledger th,.quota-ledger td{padding:var(--space-3);text-align:left}
+.quota-ledger thead th{color:var(--ink-muted);font-weight:400;border-bottom:1px solid var(--line);white-space:nowrap}
+.quota-ledger tbody td{border-bottom:1px solid var(--line-soft)}
+/* 12 行明细，隔行淡底比全靠细线更好扫读 */
+.quota-ledger tbody tr:nth-child(even){background:rgba(255,255,255,.34)}
+.quota-ledger tbody tr:hover{background:var(--green-soft)}
+.quota-ledger .ledger-time{color:var(--ink-muted);white-space:nowrap}
+.quota-ledger .ledger-cost{color:var(--gold-text);text-align:right;white-space:nowrap}
+.quota-ledger th:last-child{text-align:right}
+.quota-ledger tfoot th{padding-top:var(--space-3);color:var(--ink);font-weight:700}
+.quota-ledger tfoot td{padding-top:var(--space-3);color:var(--gold-text);text-align:right;white-space:nowrap}
+
+/* ---------- 8. 活动时间线 / 本月概览（dashboard 与 orders 共用） ---------- */
+/* 时间线：左侧一条竖轴 + 每条一个节点，比纯横线堆叠更容易顺着读下来 */
+.activity-list{list-style:none;margin:0;padding:0;display:grid}
+.activity-item{
+  position:relative;
+  display:grid;grid-template-columns:136px 78px minmax(0,1fr);
+  gap:var(--space-3);align-items:baseline;
+  padding:var(--space-3) 0 var(--space-3) var(--space-6);
+  font-family:var(--sans);font-size:var(--text-2xs);
+  font-variant-numeric:tabular-nums;
+}
+/* 竖轴：首条从节点起、末条到节点止，中间连成一条 */
+.activity-item::before{
+  content:"";position:absolute;left:5px;top:0;bottom:0;
+  width:1px;background:var(--line-soft);
+}
+.activity-item:first-child::before{top:var(--space-4)}
+.activity-item:last-child::before{bottom:calc(100% - var(--space-4) - 1px)}
+/* 节点 */
+.activity-item::after{
+  content:"";position:absolute;left:0;top:var(--space-4);
+  width:11px;height:11px;box-sizing:border-box;
+  border:1px solid var(--green-line);border-radius:var(--radius-full);
+  background:var(--paper-soft);
+}
+.activity-item:first-child::after{border-color:var(--green);background:var(--green)}
+.activity-time{color:var(--ink-muted);white-space:nowrap}
+.activity-tag{
+  justify-self:start;padding:2px 8px;border-radius:var(--radius-full);
+  background:var(--green-soft);color:var(--green);font-size:var(--text-3xs);white-space:nowrap;
+}
+.activity-tag.is-order{background:var(--gold-soft);color:var(--gold-text)}
+.activity-tag.is-chart{background:var(--paper-deep);color:var(--ink-secondary)}
+.activity-text{min-width:0;color:var(--ink-secondary);line-height:var(--leading-snug)}
+.activity-text a{color:var(--green);text-decoration:underline;text-underline-offset:2px}
+.activity-text em{font-style:normal;color:var(--ink)}
+
+.stat-row{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:var(--space-3);margin:0;padding:0;
+}
+.stat-cell{
+  min-width:0;padding:var(--space-4);
+  border:1px solid var(--line-soft);border-radius:var(--radius-md);
+  background:rgba(255,255,255,.36);
+}
+.stat-cell dt{color:var(--ink-muted);font-family:var(--sans);font-size:var(--text-2xs)}
+.stat-cell dd{
+  margin:var(--space-1) 0 0;color:var(--green);
+  font-family:Georgia,serif;font-size:var(--text-2xl);line-height:1.15;
+  font-variant-numeric:tabular-nums;
+}
+.stat-cell dd small{font-family:var(--sans);font-size:var(--text-2xs);color:var(--ink-muted)}
+
+/* ---------- 9. 响应式 ---------- */
+@media(max-width:1279px){
+  .order-facts{grid-template-columns:minmax(0,1fr)}
+}
+
+@media(max-width:1023px){
+  .account-page{
+    min-height:calc(100vh - var(--header-h));
+    padding-top:26px;
+    padding-bottom:calc(var(--bottom-nav-h) + var(--space-6));
+  }
+  .account-shell{grid-template-columns:1fr}
+  .account-sidebar{position:static;padding:15px}
+  .account-profile{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);padding-bottom:12px}
+  .account-nav{grid-template-columns:repeat(3,1fr)}
+  .account-nav a{justify-content:center}
+  .account-grid{grid-template-columns:1fr 1fr}
+  .account-summary:last-child{grid-column:1/-1}
+  .stat-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .activity-item{grid-template-columns:118px minmax(0,1fr);row-gap:var(--space-1)}
+  .activity-tag{grid-row:1;grid-column:2;justify-self:end}
+  .activity-text{grid-column:1/-1}
+}
+
+@media(max-width:767px){
+  .account-page{padding:18px 0 calc(var(--bottom-nav-h) + var(--space-6))}
+  .account-shell{width:min(100% - 28px,680px);gap:15px}
+  .account-sidebar{display:none}
+  .account-title-row{align-items:flex-start;flex-direction:column;gap:var(--space-2)}
+  .account-grid{grid-template-columns:1fr}
+  .account-summary:last-child{grid-column:auto}
+  .account-section{padding:17px 14px}
+  .account-section-head{align-items:flex-start;flex-direction:column;gap:var(--space-1)}
+  .account-section-head .section-aside{text-align:left}
+  .order-head{
+    grid-template-columns:36px minmax(0,1fr) 24px;
+    row-gap:var(--space-2);
+  }
+  .order-mark{grid-area:1/1/2/2;width:36px;height:36px}
+  .order-main{grid-area:1/2/2/3}
+  .order-toggle{grid-area:1/3/2/4}
+  .order-amount{grid-area:2/2/3/4;justify-self:start}
+  .order-status{grid-area:3/2/4/4;justify-self:start}
+  .order-detail{padding:var(--space-3)}
+  .order-items th,.order-items td{padding:var(--space-2)}
+  .order-facts>div{grid-template-columns:80px minmax(0,1fr)}
+  .invoice-table th,.invoice-table td{padding:var(--space-2)}
+  .quota-ledger th,.quota-ledger td{padding:var(--space-2)}
+}

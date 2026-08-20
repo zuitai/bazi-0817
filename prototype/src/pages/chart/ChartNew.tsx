@@ -1,0 +1,270 @@
+// ============================================================
+// 文件作用：创建命盘页（1:1 复刻旧项目 onboarding.html）
+// 使用方：  路由 /chart/new
+// 对外暴露：<ChartNew>
+// 纪律：    onboarding-page / onboarding-main / flow-toolbar / onboarding-layout / page-heading / flow-mode / create-context / form-card / form-card h2 .step-no / field-row / field-shell / accuracy-options / topic-options / privacy-callout / onboarding-guide / preview-pillars / fact / element-bars 全部 1:1 复刻
+// ============================================================
+
+import { Link } from 'react-router-dom'
+import { useState } from 'react'
+
+export function ChartNew() {
+  const [timeUnknown, setTimeUnknown] = useState(false)
+  const [solarCorrection, setSolarCorrection] = useState(true)
+  const [manualCity, setManualCity] = useState(false)
+
+  return (
+    <div className="onboarding-page">
+      <main className="onboarding-main desktop-shell">
+        <img className="decor-bamboo" src="/assets/bamboo.svg" alt="" />
+        <img className="decor-mountains" src="/assets/mountains.svg" alt="" />
+        <div className="onboarding-content">
+          <div className="flow-toolbar">
+            <Link to="/me"><span aria-hidden="true">‹</span>返回我的空间</Link>
+            <span className="flow-progress">新建命盘 · 一页填完</span>
+            <Link to="/chart/demo">我的命盘</Link>
+          </div>
+          <div className="onboarding-layout">
+            <section className="onboarding-flow">
+              <div className="page-heading">
+                <h1>创建命盘</h1>
+                <p>填完出生信息约 1 分钟。四柱、五行与大运在你的浏览器里实时算出，生成后保存到你的账户，可在「我的命盘」随时切换查看。</p>
+                <span className="flow-mode">本地计算 · 出生信息不上传服务器</span>
+              </div>
+
+              <div className="create-context">
+                <div><strong>已按你的账户资料预填</strong><span>为家人、伴侣或客户创建时，把下面的信息改成对方的即可。</span></div>
+                <button className="btn btn-small" id="reset-form" type="button">清空重填</button>
+              </div>
+
+              <form className="paper-card form-card" id="chart-form" action="/chart/demo" method="get" noValidate>
+                <p className="required-note"><span className="required-mark" aria-hidden="true">*</span> 为必填信息</p>
+
+                <h2><span className="step-no">1</span>这份命盘属于谁</h2>
+                <p className="form-section-note">姓名与关系只用于在「我的命盘」里区分不同的人，不参与排盘计算。</p>
+                <div className="field-row">
+                  <div className="field-group">
+                    <label className="field-label" htmlFor="person-name">姓名或称呼 <span className="required-mark" aria-hidden="true">*</span></label>
+                    <div className="field-shell"><span aria-hidden="true">�</span><input className="field-input" id="person-name" name="personName" type="text" defaultValue="林遥" maxLength={20} autoComplete="off" aria-describedby="person-name-help" required /><span /></div>
+                    <p className="field-help" id="person-name-help">用于命盘列表与报告标题，例如「陈慧兰」。</p>
+                  </div>
+                  <div className="field-group">
+                    <label className="field-label" htmlFor="relation">关系 <span className="required-mark" aria-hidden="true">*</span></label>
+                    <div className="field-shell"><span aria-hidden="true">❤</span><select className="field-select" id="relation" name="relation" aria-describedby="relation-help" required defaultValue="self">
+                      <option value="self">我自己</option>
+                      <option value="family">家人</option>
+                      <option value="partner">伴侣</option>
+                      <option value="client">客户</option>
+                      <option value="friend">朋友</option>
+                    </select><span aria-hidden="true">⌄</span></div>
+                    <p className="field-help" id="relation-help">关系标签会显示在命盘列表里，便于快速找人。</p>
+                  </div>
+                </div>
+
+                <fieldset aria-describedby="gender-help">
+                  <legend>性别 <span className="required-mark" aria-hidden="true">*</span></legend>
+                  <div className="accuracy-options gender-options">
+                    <label className="accuracy-option"><input className="accuracy-radio" type="radio" name="gender" value="female" defaultChecked /><span className="accuracy-content"><strong>女</strong></span></label>
+                    <label className="accuracy-option"><input className="accuracy-radio" type="radio" name="gender" value="male" /><span className="accuracy-content"><strong>男</strong></span></label>
+                    <label className="accuracy-option"><input className="accuracy-radio" type="radio" name="gender" value="none" /><span className="accuracy-content"><strong>不填</strong><small>不排大运</small></span></label>
+                  </div>
+                  <p className="accuracy-help" id="gender-help">大运的顺排／逆排由「年干阴阳 + 性别」决定，这是排盘规则的一部分：阳年男、阴年女顺排，阴年男、阳年女逆排。选「不填」则跳过大运，四柱与五行不受影响。</p>
+                </fieldset>
+
+                <div className="form-divider" />
+                <h2><span className="step-no">2</span>出生时间</h2>
+                <p className="form-section-note">日主（「我」）由出生日决定；时辰决定时柱，并影响起运岁数的精度。</p>
+                <div className="field-row">
+                  <div className="field-group">
+                    <label className="field-label" htmlFor="birth-date">出生日期 <span className="required-mark" aria-hidden="true">*</span></label>
+                    <div className="field-shell"><span aria-hidden="true">📅</span><input className="field-input" id="birth-date" name="birthDate" type="date" defaultValue="1994-08-17" min="1900-01-01" max="2026-12-31" aria-describedby="birth-date-help" required /><span /></div>
+                    <p className="field-help" id="birth-date-help">填公历日期；年柱以立春换年，由引擎自动处理。</p>
+                  </div>
+                  <div className="field-group">
+                    <label className="field-label" htmlFor="birth-time">出生时间 <span className="required-mark" aria-hidden="true">*</span></label>
+                    <div className="field-shell"><span aria-hidden="true">⏱</span><input className="field-input" id="birth-time" name="birthTime" type="time" defaultValue="08:00" aria-describedby="birth-time-help" required disabled={timeUnknown} /><span /></div>
+                    <p className="field-help" id="birth-time-help">用出生证明或医院记录上的钟表时间最准。</p>
+                    <p className={`inline-check${timeUnknown ? ' is-on' : ''}`}><input id="time-unknown" name="timeUnknown" type="checkbox" aria-describedby="time-unknown-help" checked={timeUnknown} onChange={(e) => setTimeUnknown(e.target.checked)} /><label htmlFor="time-unknown">不确定具体时辰</label></p>
+                    <p className="field-degrade" data-time-degrade hidden={!timeUnknown} style={timeUnknown ? { display: 'block' } : undefined}>{timeUnknown ? '已按未知时辰生成：年月日三柱与五行结构照常，时柱留空。' : ''}</p>
+                    <p className="field-help" id="time-unknown-help">勾选后跳过时柱，以及依赖时柱的推断（时柱十神、起运岁数的月数），年月日三柱与五行结构照常生成。之后想补时辰，可在命盘详情里编辑。</p>
+                  </div>
+                </div>
+
+                <fieldset id="accuracy-fieldset" aria-describedby="accuracy-help">
+                  <legend>出生时间准确度</legend>
+                  <div className="accuracy-options">
+                    <label className="accuracy-option"><input className="accuracy-radio" type="radio" name="timeAccuracy" value="exact" defaultChecked /><span className="accuracy-content"><strong>准确</strong><small>在 10 分钟内</small></span></label>
+                    <label className="accuracy-option"><input className="accuracy-radio" type="radio" name="timeAccuracy" value="approximate" /><span className="accuracy-content"><strong>大概</strong><small>约 10–60 分钟</small></span></label>
+                    <label className="accuracy-option"><input className="accuracy-radio" type="radio" name="timeAccuracy" value="uncertain" /><span className="accuracy-content"><strong>不确定</strong><small>超过 60 分钟</small></span></label>
+                  </div>
+                  <p className="accuracy-help" id="accuracy-help">准确度写进报告的判断依据：时刻越接近节气或时辰交界，越需要标注这一点。</p>
+                </fieldset>
+
+                <div className="form-divider" />
+                <h2><span className="step-no">3</span>出生城市与真太阳时</h2>
+                <p className="form-section-note">城市决定经度，经度加均时差得到真太阳时——这让出生时刻贴近当地日照，靠近时辰交界时会直接改变时柱。</p>
+
+                <div className="field-group">
+                  <label className="field-label" htmlFor="birth-city">出生城市 <span className="required-mark" aria-hidden="true">*</span></label>
+                  <div className="field-shell"><span aria-hidden="true">📍</span><select className="field-select" id="birth-city" name="birthCity" aria-describedby="birth-city-help" required defaultValue="杭州" onChange={(e) => setManualCity(e.target.value === '__manual__')}>
+                    <optgroup label="中国内地">
+                      <option value="北京">北京</option><option value="天津">天津</option><option value="上海">上海</option>
+                      <option value="杭州" selected>杭州</option><option value="苏州">苏州</option><option value="南京">南京</option>
+                      <option value="青岛">青岛</option><option value="郑州">郑州</option><option value="武汉">武汉</option>
+                      <option value="长沙">长沙</option><option value="广州">广州</option><option value="深圳">深圳</option>
+                      <option value="福州">福州</option><option value="厦门">厦门</option><option value="成都">成都</option>
+                      <option value="重庆">重庆</option><option value="西安">西安</option><option value="昆明">昆明</option>
+                      <option value="沈阳">沈阳</option><option value="哈尔滨">哈尔滨</option>
+                    </optgroup>
+                    <optgroup label="中国港澳台">
+                      <option value="香港">香港</option><option value="台北">台北</option>
+                    </optgroup>
+                    <optgroup label="海外">
+                      <option value="东京">东京</option><option value="洛杉矶">洛杉矶</option>
+                    </optgroup>
+                    <optgroup label="其他"><option value="__manual__">列表里没有 · 手动输入经度</option></optgroup>
+                  </select><span aria-hidden="true">⌄</span></div>
+                  <p className="field-help" id="birth-city-help" data-city-note>选中城市后，下方会显示按该城市经度算出的真太阳时校正分钟数。</p>
+                </div>
+
+                {manualCity && (
+                  <div className="field-group" id="manual-longitude-group">
+                    <label className="field-label" htmlFor="manual-longitude">出生地经度 <span className="required-mark" aria-hidden="true">*</span></label>
+                    <div className="field-shell"><span aria-hidden="true">�</span><input className="field-input" id="manual-longitude" name="manualLongitude" type="number" inputMode="decimal" step="0.01" min="-180" max="180" placeholder="120.15" aria-describedby="manual-longitude-help" /><span /></div>
+                    <p className="field-help" id="manual-longitude-help">东经填正数、西经填负数，保留两位小数即可（例：杭州 120.15，洛杉矶 -118.24）。地图应用里长按出生地即可读到经度。留空则按所选时区的中央经线计算。</p>
+                  </div>
+                )}
+
+                <div className="field-group">
+                  <label className="field-label" htmlFor="timezone">出生地时区 <span className="required-mark" aria-hidden="true">*</span></label>
+                  <div className="field-shell"><span aria-hidden="true">⏱</span><select className="field-select" id="timezone" name="timezone" aria-describedby="timezone-help" required defaultValue="Asia/Shanghai">
+                    <option value="Asia/Shanghai">GMT+8 · 北京时间</option>
+                    <option value="Asia/Hong_Kong">GMT+8 · 香港时间</option>
+                    <option value="Asia/Taipei">GMT+8 · 台北时间</option>
+                    <option value="Asia/Tokyo">GMT+9 · 日本标准时间</option>
+                    <option value="Europe/London">GMT+0 · 英国时间</option>
+                    <option value="America/Los_Angeles">GMT-8 · 太平洋时间</option>
+                  </select><span aria-hidden="true">⌄</span></div>
+                  <p className="field-help" id="timezone-help">选择城市时会自动跟随，跨境出生可以手动改。</p>
+                </div>
+
+                <div className="switch-row">
+                  <label className="switch-label" htmlFor="solar-correction">使用真太阳时校正</label>
+                  <label className="switch-control">
+                    <input className="switch-input" id="solar-correction" name="solarCorrection" type="checkbox" role="switch" aria-describedby="solar-note" checked={solarCorrection} onChange={(e) => setSolarCorrection(e.target.checked)} />
+                    <span className="switch-track" aria-hidden="true" />
+                  </label>
+                </div>
+                <div className="solar-note" id="solar-note">
+                  <span aria-hidden="true">☀</span>
+                  <div>
+                    <strong data-solar-title>{solarCorrection ? '当前已开启，按经度与均时差修正 -14 分钟' : '当前未开启，直接使用所选时区的钟表时间'}</strong>
+                    <span>按经度与均时差把钟表时间换成当地真太阳时，时柱以校正后的时刻为准。</span>
+                  </div>
+                </div>
+
+                <div className="form-divider" />
+                <h2><span className="step-no">4</span>关注主题（可多选）</h2>
+                <p className="form-section-note">会影响报告章节的排序与展开优先级。</p>
+                <fieldset aria-describedby="topics-error">
+                  <legend className="sr-only">关注主题</legend>
+                  <div className="topic-options">
+                    {[
+                      { v: 'career', label: '事业与方向', checked: true },
+                      { v: 'rhythm', label: '节奏与压力', checked: true },
+                      { v: 'relation', label: '关系与协作' },
+                      { v: 'wealth', label: '资源与财务' },
+                      { v: 'health', label: '健康与精力' },
+                      { v: 'choice', label: '职业选择' },
+                    ].map((t) => (
+                      <label className="topic-option" key={t.v}>
+                        <input className="topic-input" type="checkbox" name="focus" value={t.v} defaultChecked={t.checked} />
+                        <span className="topic-content">
+                          <span className="topic-box" aria-hidden="true"><span>✓</span></span>
+                          {t.label}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                  <p className="field-error" id="topics-error" aria-live="polite" />
+                </fieldset>
+
+                <p className="form-status" id="form-status" role="status" aria-live="polite" />
+
+                <div className="privacy-callout">
+                  <div className="privacy-icon"><span aria-hidden="true">🔒</span></div>
+                  <div><strong>排盘在你的设备上完成</strong><p>出生日期、时间与经度只在浏览器本地参与计算，不上传服务器。生成的命盘会保存到你的账户，可在「我的命盘」查看、编辑或删除。</p></div>
+                </div>
+                <div className="desktop-form-actions">
+                  <Link className="btn btn-gold" to="/celebrity">查看名人命盘参考</Link>
+                  <button className="btn btn-primary" type="submit">生成命盘<span aria-hidden="true">›</span></button>
+                </div>
+                <p className="form-footnote">已为你创建 <strong>4</strong> 份命盘 · 年度会员不限份数</p>
+              </form>
+            </section>
+
+            <aside className="onboarding-guide" aria-label="实时命盘预览">
+              <section className="paper-card guide-card live-preview" aria-live="polite">
+                <h2>实时预览</h2>
+                <p>四柱随输入实时重算。</p>
+                <div className="preview-pillars" data-preview-pillars>
+                  <div className="preview-pillar is-day"><span className="preview-pillar-label">日柱</span><span className="preview-pillar-pair"><span className="wood">乙</span><span className="water">亥</span></span><span className="preview-pillar-tag">日主</span></div>
+                  <div className="preview-pillar"><span className="preview-pillar-label">年柱</span><span className="preview-pillar-pair"><span className="wood">甲</span><span className="earth">戌</span></span></div>
+                  <div className="preview-pillar"><span className="preview-pillar-label">月柱</span><span className="preview-pillar-pair"><span className="water">壬</span><span className="metal">申</span></span></div>
+                  <div className="preview-pillar"><span className="preview-pillar-label">时柱</span><span className="preview-pillar-pair"><span className="metal">庚</span><span className="earth">辰</span></span></div>
+                </div>
+                <dl className="preview-facts" data-preview-facts>
+                  <div className="is-key"><dt>日主</dt><dd>乙木</dd></div>
+                  <div className="is-key"><dt>月令</dt><dd>申金</dd></div>
+                  <div><dt>时辰</dt><dd>辰时 07:00–09:00</dd></div>
+                  <div><dt>真太阳时</dt><dd>-14 分（已启用）</dd></div>
+                  <div><dt>起运</dt><dd>3 岁 1 个月 · 逆排</dd></div>
+                  <div><dt>首步大运</dt><dd>癸未（3–12 岁）</dd></div>
+                </dl>
+                <div data-preview-elements-wrap>
+                  <p className="preview-subhead"><span>五行分布</span><span data-preview-strength>日主木 · 结构偏弱</span></p>
+                  <div className="element-bars" data-preview-elements>
+                    {[
+                      { e: '木', v: 21.9 }, { e: '火', v: 1.6 }, { e: '土', v: 21.9 },
+                      { e: '金', v: 29.7 }, { e: '水', v: 25.0 },
+                    ].map((r) => (
+                      <div className="element-row" key={r.e}>
+                        <span className={`element-name ${r.e === '木' ? 'wood' : r.e === '火' ? 'fire' : r.e === '土' ? 'earth' : r.e === '金' ? 'metal' : 'water'}`}>{r.e}</span>
+                        <span className="element-track" aria-hidden="true"><span className="element-fill" style={{ width: `${r.v}%`, background: r.e === '木' ? 'var(--wood)' : r.e === '火' ? 'var(--fire)' : r.e === '土' ? 'var(--earth)' : r.e === '金' ? 'var(--metal)' : 'var(--water)' }} /></span>
+                        <span className="element-value">{r.v}%</span>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="preview-boundary">条形长度呈现结构层次，不是旺衰百分比。</p>
+                </div>
+                <p className="preview-warning" data-preview-warning hidden />
+              </section>
+
+              <section className="paper-card guide-card">
+                <h2>这份结果怎么来的</h2>
+                <div className="guide-list">
+                  <div className="guide-item"><span className="guide-no">1</span><div><strong>四柱与五行：按规则实算</strong><span>年柱以立春换年、月柱以十二节换月、日柱 23:00 换日、时柱用五鼠遁，可与任意排盘工具逐项核对。</span></div></div>
+                  <div className="guide-item"><span className="guide-no">2</span><div><strong>大运：由年干阴阳与性别定顺逆</strong><span>起运岁数按出生到相邻节气的天数三日折一年推算，报告第 09 章会引用算出的大运干支。</span></div></div>
+                  <div className="guide-item"><span className="guide-no">3</span><div><strong>报告：10 章按你选的主题排序</strong><span>生成后可直接阅读，勾选的关注主题决定章节顺序与默认展开的位置。</span></div></div>
+                </div>
+              </section>
+
+              <section className="paper-card guide-trust">
+                <span aria-hidden="true">⚖</span>
+                <div>
+                  <strong>分析边界</strong>
+                  <p>日主只表示分析从哪个天干开始，不等于固定性格；五行条形呈现结构层次，不能据此推导吉凶或具体事件。报告给的是判断依据与可执行做法。</p>
+                </div>
+              </section>
+            </aside>
+          </div>
+        </div>
+      </main>
+
+      <footer className="onboarding-actions">
+        <Link className="btn btn-gold" to="/celebrity">名人命盘</Link>
+        <button className="btn btn-primary" type="submit" form="chart-form">生成命盘<span aria-hidden="true">›</span></button>
+      </footer>
+    </div>
+  )
+}

@@ -37,3 +37,4 @@ Thumbs.db
 # Cloudflare / Wrangler 本地文件
 .wrangler/
 .dev.vars
+.gstack/
