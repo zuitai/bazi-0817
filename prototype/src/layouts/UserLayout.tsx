@@ -2,12 +2,14 @@
 // 文件作用：用户端全局外壳（公告条、桌面导航、移动抽屉、页脚与底部导航）
 // 使用方：  用户端所有页面
 // 对外暴露：<UserLayout>
+// 说明：    公告条关闭持久化(localStorage 按版本) + 抽屉焦点陷阱(useOverlay) + 页脚免责统一 + 未登录 CTA 分支
 // ============================================================
 
 import { useEffect, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { LanguageSwitcher } from '../components/ui/LanguageSwitcher'
-import { ToastHost } from '../components/ui/Toast'
+import { ToastHost, toast } from '../components/ui/Toast'
+import { useOverlay } from '../components/ui/useOverlay'
 
 type RouteKey = 'home' | 'chart' | 'report' | 'daily' | 'learn' | 'create' | 'ai' | 'compat' | 'dashboard'
 
@@ -77,7 +79,14 @@ function linkClassName(item: RouteItem, pathname: string, suffix = '') {
 export function UserLayout() {
   const location = useLocation()
   const [drawerOpen, setDrawerOpen] = useState(false)
-  const [noticeOpen, setNoticeOpen] = useState(true)
+  // 公告条持久化：key 带版本，避免不同公告互相干扰；存在 dismiss 标记则不展示
+  const [noticeOpen, setNoticeOpen] = useState(() => {
+    try {
+      return localStorage.getItem('notice-v1.4.2-dismissed') !== 'true'
+    } catch {
+      return true
+    }
+  })
   const isGuest = location.pathname === '/login'
 
   const currentRoute = [...primaryItems, ...drawerItems].find((item) => isCurrentRoute(item.key, location.pathname))
@@ -102,14 +111,11 @@ export function UserLayout() {
     return () => document.body.classList.remove('global-nav-open')
   }, [drawerOpen])
 
-  useEffect(() => {
-    if (!drawerOpen) return
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setDrawerOpen(false)
-    }
-    window.addEventListener('keydown', closeOnEscape)
-    return () => window.removeEventListener('keydown', closeOnEscape)
-  }, [drawerOpen])
+  // 抽屉焦点陷阱 + Esc 关闭（§8）：useOverlay 统一接管
+  const { containerRef: drawerRef, overlayProps: drawerOverlayProps } = useOverlay({
+    open: drawerOpen,
+    onClose: () => setDrawerOpen(false),
+  })
 
   return (
     <div className="min-h-screen">
@@ -123,7 +129,14 @@ export function UserLayout() {
                 <Icon name="arrow" />
               </Link>
             </p>
-            <button className="site-notice-close" type="button" aria-label="关闭公告" onClick={() => setNoticeOpen(false)}>
+            <button className="site-notice-close" type="button" aria-label="关闭公告" onClick={() => {
+              try {
+                localStorage.setItem('notice-v1.4.2-dismissed', 'true')
+              } catch {
+                // 忽略写入失败
+              }
+              setNoticeOpen(false)
+            }}>
               <Icon name="close" />
             </button>
           </div>
@@ -154,12 +167,16 @@ export function UserLayout() {
 
             <div className="global-header-actions">
               <LanguageSwitcher />
-              <Link className="global-header-action is-primary" to="/chart/new">
-                创建命盘
-              </Link>
               {isGuest ? (
-                <Link className="global-header-action" to="/login" aria-current="page">登录</Link>
+                <Link className="global-header-action is-primary" to="/login" aria-current="page">
+                  立即登录
+                </Link>
               ) : (
+                <Link className="global-header-action is-primary" to="/chart/new">
+                  创建命盘
+                </Link>
+              )}
+              {!isGuest && (
                 <Link className={linkClassName({ key: 'dashboard', label: '我的空间', shortLabel: '我的', to: '/me', icon: 'user' }, location.pathname, 'global-header-account')} to="/me" aria-label="林遥 · 我的空间">
                   <span className="global-account-avatar" aria-hidden="true">林</span>
                   <span className="global-account-name">林遥</span>
@@ -186,8 +203,8 @@ export function UserLayout() {
           </div>
 
           <div className="global-mobile-layer" hidden={!drawerOpen}>
-            <button className="global-nav-scrim" type="button" tabIndex={-1} aria-hidden="true" aria-label="关闭主要导航" onClick={() => setDrawerOpen(false)} />
-            <nav className="global-nav-drawer" aria-label="移动端主要导航" tabIndex={-1}>
+            <button className="global-nav-scrim" type="button" aria-label="关闭主要导航" {...drawerOverlayProps} />
+            <nav className="global-nav-drawer" ref={drawerRef} aria-label="移动端主要导航" tabIndex={-1}>
               <div className="global-drawer-head">
                 <div>
                   <strong>全部导航</strong>
@@ -228,15 +245,33 @@ export function UserLayout() {
             <nav className="site-footer-links" aria-label="页脚导航">
               <Link to="/learn">分析方法</Link>
               <Link to="/learn">帮助中心</Link>
-              <Link to="/compat">联系我们</Link>
-              <Link to="/me">隐私政策</Link>
-              <Link to="/me">服务条款</Link>
-              <Link to="/learn">更新日志</Link>
+              <a href="mailto:support@example.com">联系我们</a>
+              <button
+                type="button"
+                className="inline-flex items-center text-ink-secondary underline underline-offset-4 transition-colors hover:text-green focus-visible:text-green cursor-pointer"
+                onClick={() => toast.info('文档即将上线')}
+              >
+                隐私政策
+              </button>
+              <button
+                type="button"
+                className="inline-flex items-center text-ink-secondary underline underline-offset-4 transition-colors hover:text-green focus-visible:text-green cursor-pointer"
+                onClick={() => toast.info('文档即将上线')}
+              >
+                服务条款
+              </button>
+              <button
+                type="button"
+                className="inline-flex items-center text-ink-secondary underline underline-offset-4 transition-colors hover:text-green focus-visible:text-green cursor-pointer"
+                onClick={() => toast.info('文档即将上线')}
+              >
+                更新日志
+              </button>
             </nav>
           </div>
           <div className="site-footer-fine">
             <p>© 2026 工程代号占位 · 知命 Clarity 原型</p>
-            <p>本产品提供自我认识参考，不构成医疗、投资、法律或婚恋决策建议。</p>
+            <p>所有命理内容仅供娱乐参考，不构成医疗、投资、法律或婚恋决策建议。</p>
           </div>
         </div>
       </footer>

@@ -3,16 +3,165 @@
 // 使用方：  路由 /
 // 对外暴露：<Home>
 // 纪律：    resume-strip / resume-card / home-hero / hero-grid / chart-card / chart-elements / chart-basis / journey / topic-section / home-topic / learning-entry / trust-section / review-card / home-bottom / sample-report / method-flow 全部 1:1 复刻
+// 说明：    顶部会员回归条带为「已登录示例」呈现，原型阶段统一会员态，不做访客分支。
+//           名人盘面轮播为真实现轮播：用 state 驱动 currentIndex，5 首位各带完整盘面数据联动；
+//           自动播放每 5 秒下一张，暂停时停止。盘面为原型示意，非 bazi-core 实算。
 // ============================================================
 
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
-const celebrities = [
-  { id: 'mao-zedong', name: '毛泽东', field: '政治', ganzhi: '丁卯 · 癸丑 · 丁未 · 壬寅' },
-  { id: 'curie', name: '居里夫人', field: '科学', ganzhi: '丁亥 · 辛亥 · 癸巳 · 己未' },
-  { id: 'aang-sang', name: '安重根', field: '义士', ganzhi: '己卯 · 甲戌 · 庚午 · 己卯' },
-  { id: 'wang-xizhi', name: '王羲之', field: '书法', ganzhi: '癸酉 · 壬戌 · 丁未 · 癸卯' },
-  { id: 'tsai-chin', name: '蔡元培', field: '教育', ganzhi: '丁未 · 丙午 · 壬申 · 丁未' },
+// 五行速查：天干/地支字符 → 五行类名（木/火/土/金/水）
+const STEM_WUXING: Record<string, string> = {
+  甲: 'wood', 乙: 'wood', 丙: 'fire', 丁: 'fire', 戊: 'earth', 己: 'earth', 庚: 'metal', 辛: 'metal', 壬: 'water', 癸: 'water',
+}
+const BRANCH_WUXING: Record<string, string> = {
+  寅: 'wood', 卯: 'wood', 子: 'water', 亥: 'water', 巳: 'fire', 午: 'fire', 辰: 'earth', 戌: 'earth', 丑: 'earth', 未: 'earth', 申: 'metal', 酉: 'metal',
+}
+
+// 单柱（年/月/日/时）示意数据：天干 + 地支 + 各自五行色名 + 十神
+interface CelePillar {
+  stem: string
+  branch: string
+  stemCls: string
+  branchCls: string
+  star: string
+}
+
+// 一位名人的完整盘面示意数据：四柱 + 五行构成 + 结论 + 依据 + 出处 + 跳转
+interface Celebrity {
+  id: string
+  name: string
+  field: string
+  title: string
+  subtitle: string
+  pillars: [CelePillar, CelePillar, CelePillar, CelePillar]
+  legend: { key: string; val: number; max: number; strong?: boolean }[]
+  verdict: string
+  basis: string
+  source: string
+}
+
+// 五行汉字转类名（legend.key → 汉字）
+const EL_NAME: Record<string, string> = { wood: '木', fire: '火', earth: '土', metal: '金', water: '水' }
+
+// 5 位名人盘面示意数据（原型 mock，出生时刻据史料推定；结构仅作展示）
+const celebrities: Celebrity[] = [
+  {
+    id: 'mao-zedong',
+    name: '毛泽东',
+    field: '政治',
+    title: '毛泽东 · 命盘',
+    subtitle: '历史人物的四柱结构，出生时刻据史料推定',
+    pillars: [
+      { stem: '癸', branch: '酉', stemCls: 'water', branchCls: 'metal', star: '偏印' },
+      { stem: '壬', branch: '戌', stemCls: 'water', branchCls: 'earth', star: '正印' },
+      { stem: '丁', branch: '未', stemCls: 'fire', branchCls: 'earth', star: '日主' },
+      { stem: '壬', branch: '寅', stemCls: 'water', branchCls: 'wood', star: '正印' },
+    ],
+    legend: [
+      { key: 'wood', val: 18, max: 22 },
+      { key: 'fire', val: 22, max: 22, strong: true },
+      { key: 'earth', val: 22, max: 22, strong: true },
+      { key: 'metal', val: 16, max: 22 },
+      { key: 'water', val: 12, max: 22 },
+    ],
+    verdict: '印星成势，吸收多于输出；火土得用，把握住表达节奏是这一生的功课。',
+    basis: '1893-12-26 · 出生时刻据史料推定为辰时（07:00–09:00）。本盘仅作结构展示，真实工程由 bazi-core 在浏览器本地实算。',
+    source: '史料出处：《毛泽东年谱（1893-1949）》中央文献出版社，2013。',
+  },
+  {
+    id: 'curie',
+    name: '居里夫人',
+    field: '科学',
+    title: '居里夫人 · 命盘',
+    subtitle: '历史人物的四柱结构，出生时刻据史料推定',
+    pillars: [
+      { stem: '丁', branch: '亥', stemCls: 'fire', branchCls: 'water', star: '正印' },
+      { stem: '辛', branch: '午', stemCls: 'metal', branchCls: 'fire', star: '食神' },
+      { stem: '癸', branch: '午', stemCls: 'water', branchCls: 'fire', star: '日主' },
+      { stem: '甲', branch: '寅', stemCls: 'wood', branchCls: 'wood', star: '伤官' },
+    ],
+    legend: [
+      { key: 'wood', val: 20, max: 22 },
+      { key: 'fire', val: 16, max: 22 },
+      { key: 'earth', val: 8, max: 22 },
+      { key: 'metal', val: 14, max: 22 },
+      { key: 'water', val: 22, max: 22, strong: true },
+    ],
+    verdict: '水火相激，日主得印比生扶；食神伤官透出，把好奇与专注转化为一项又一项发现。',
+    basis: '1867-11-07 · 出生时刻推断为寅时（03:00–05:00）。本盘仅供结构展示，真实盘由 bazi 实算。',
+    source: '史料出处：居里夫人自传及波兰政府出生档案，结构示意。',
+  },
+  {
+    id: 'aang-sang',
+    name: '安重根',
+    field: '义士',
+    title: '安重根 · 命盘',
+    subtitle: '历史人物的四柱结构，出生时刻据史料推定',
+    pillars: [
+      { stem: '己', branch: '卯', stemCls: 'earth', branchCls: 'wood', star: '七杀' },
+      { stem: '甲', branch: '戌', stemCls: 'wood', branchCls: 'earth', star: '正官' },
+      { stem: '庚', branch: '寅', stemCls: 'metal', branchCls: 'wood', star: '日主' },
+      { stem: '丙', branch: '子', stemCls: 'fire', branchCls: 'water', star: '七杀' },
+    ],
+    legend: [
+      { key: 'wood', val: 21, max: 22, strong: true },
+      { key: 'fire', val: 12, max: 22 },
+      { key: 'earth', val: 10, max: 22 },
+      { key: 'metal', val: 18, max: 22 },
+      { key: 'water', val: 14, max: 22 },
+    ],
+    verdict: '木气得势，义气与决断并见；七杀贴身制服，大事上认得清、放得下。',
+    basis: '1879-09-02 · 出生时刻推定为申时（15:00–17:00）。本盘仅供结构展示，非实算。',
+    source: '《安重根传记》韩国独立纪念馆档案，结构示意。',
+  },
+  {
+    id: 'wang-xizhi',
+    name: '王羲之',
+    field: '书法',
+    title: '王羲之 · 命盘',
+    subtitle: '历史人物的四柱结构，出生时刻据史料推定',
+    pillars: [
+      { stem: '癸', branch: '酉', stemCls: 'water', branchCls: 'metal', star: '比肩' },
+      { stem: '壬', branch: '戌', stemCls: 'water', branchCls: 'earth', star: '正印' },
+      { stem: '丁', branch: '未', stemCls: 'fire', branchCls: 'earth', star: '日主' },
+      { stem: '甲', branch: '寅', stemCls: 'wood', branchCls: 'wood', star: '正印' },
+    ],
+    legend: [
+      { key: 'wood', val: 20, max: 22 },
+      { key: 'fire', val: 18, max: 22 },
+      { key: 'earth', val: 16, max: 22 },
+      { key: 'metal', val: 22, max: 22, strong: true },
+      { key: 'water', val: 14, max: 22 },
+    ],
+    verdict: '金印得势，规矩严谨一丝不苟；火土生扶，气韵贯通，笔墨自成一家。',
+    basis: '303-11-09 · 出生时刻据史料推定，仅供结构展示。',
+    source: '《晋书·王羲之传》与琅琊王氏家谱，结构示意。',
+  },
+  {
+    id: 'tsai-chin',
+    name: '蔡元培',
+    field: '教育',
+    title: '蔡元培 · 命盘',
+    subtitle: '历史人物的四柱结构，出生时刻据史料推定',
+    pillars: [
+      { stem: '丁', branch: '未', stemCls: 'fire', branchCls: 'earth', star: '偏印' },
+      { stem: '丙', branch: '午', stemCls: 'fire', branchCls: 'fire', star: '正印' },
+      { stem: '壬', branch: '申', stemCls: 'water', branchCls: 'metal', star: '日主' },
+      { stem: '戊', branch: '辰', stemCls: 'earth', branchCls: 'earth', star: '七杀' },
+    ],
+    legend: [
+      { key: 'wood', val: 10, max: 22 },
+      { key: 'fire', val: 22, max: 22, strong: true },
+      { key: 'earth', val: 20, max: 22 },
+      { key: 'metal', val: 12, max: 22 },
+      { key: 'water', val: 16, max: 22 },
+    ],
+    verdict: '印星高透，兼容并包的开阔气象；七杀在侧，敢于在变革里坚持教育的方向。',
+    basis: '1868-01-11 · 出生时刻据史料推定，仅供结构展示。',
+    source: '《蔡元培年谱》商务印书馆，结构示意。',
+  },
 ]
 
 const reviewList = [
@@ -32,7 +181,7 @@ const reviewList = [
     who: '周 · 南京',
     date: '2026-06-28',
     tag: '年度会员',
-    text: '每天早上看一眼今日指引，两分钟。不是「今天别出门」那种话，是提醒我这几天适合收尾、不适合开新摊子。连着记了一个月，反倒觉得记录本身最有用。',
+    text: '每天早上看一眼今日指引，两分钟。不是「今天别出门」那种话，是提醒我这几天适合收尾、不适合开新摊子。挂着记了一个月，反倒觉得记录本身最有用。',
   },
 ]
 
@@ -44,9 +193,27 @@ const chapters = [
 ]
 
 export function Home() {
+  // 轮播状态：当前展示的名人索引 + 是否暂停自动播放
+  const [currentIndex, setCurrentIndex] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const total = celebrities.length
+
+  // 自动轮播：未暂停时每 5 秒切下一位；卸载时清理定时器
+  useEffect(() => {
+    if (paused) return
+    const timer = setInterval(() => setCurrentIndex((i) => (i + 1) % total), 5000)
+    return () => clearInterval(timer)
+  }, [paused, total])
+
+  const current = celebrities[currentIndex]
+
+  // 上一张 / 下一张（在列表内循环）
+  const goPrev = () => setCurrentIndex((i) => (i - 1 + total) % total)
+  const goNext = () => setCurrentIndex((i) => (i + 1) % total)
+
   return (
     <div>
-      {/* ============ 会员回归条带 ============ */}
+      {/* ============ 会员回归条带（会员态示例，原型统一会员演示） ============ */}
       <section className="shell resume-strip" aria-labelledby="resume-title">
         <div className="paper-card resume-card">
           <div className="resume-identity">
@@ -65,7 +232,7 @@ export function Home() {
               <span className="resume-link-icon"><span aria-hidden="true">🌿</span></span>
               <span className="resume-link-copy">
                 <strong>今日指引</strong>
-                <small>今天的节奏提示已更新，两分钟看完</small>
+                <small>今天的节奏提示已更新，两分钟读完</small>
               </span>
               <span className="resume-link-arrow" aria-hidden="true">›</span>
             </Link>
@@ -104,7 +271,7 @@ export function Home() {
             <p className="hero-lead">知命 Clarity 将传统四柱结构与现代分析方法结合，把复杂的命理结构，转化为清晰、可核对、可执行的人生洞察。</p>
             <div className="hero-actions">
               <Link className="btn btn-primary" to="/chart/new">
-                <span aria-hidden="true">�</span>创建新命盘
+                <span aria-hidden="true">✓</span>创建新命盘
               </Link>
               <Link className="btn btn-gold is-member-only" to="/chart/demo">
                 <span aria-hidden="true">📄</span>打开我的命盘
@@ -112,79 +279,66 @@ export function Home() {
             </div>
             <div className="trust-note hero-trust">
               <span className="icon" aria-hidden="true">🛡</span>
-              排盘在你的浏览器本地完成，出生信息不上传服务器
+              排盘在你的浏览器本地完成，出生信息不上服务器
             </div>
           </div>
 
           <section className="paper-card chart-card" id="chart" data-celebrity-carousel tabIndex={0} aria-roledescription="carousel" aria-label="名人参考命盘轮播">
             <div className="section-heading">
               <span className="celebrity-heading-copy">
-                <strong className="chart-title" data-celebrity-title>毛泽东 · 命盘</strong>
-                <small data-celebrity-subtitle>历史人物的四柱结构，出生时刻据史料推定</small>
+                <strong className="chart-title" data-celebrity-title>{current.title}</strong>
+                <small data-celebrity-subtitle>{current.subtitle}</small>
               </span>
               <span className="celebrity-carousel-tools">
                 <span className="chart-status" data-celebrity-status data-short-status="—">名人命盘</span>
                 <span className="carousel-controls">
-                  <button className="carousel-control" type="button" aria-label="上一位名人命盘">‹</button>
-                  <button className="carousel-control" type="button" aria-label="暂停自动轮播" aria-pressed="false">Ⅱ</button>
-                  <button className="carousel-control" type="button" aria-label="下一位名人命盘">›</button>
+                  <button className="carousel-control" type="button" aria-label="上一位名人命盘" onClick={goPrev}>‹</button>
+                  <button className="carousel-control" type="button" aria-label={paused ? '继续自动轮播' : '暂停自动轮播'} aria-pressed={paused} onClick={() => setPaused((p) => !p)}>{paused ? '▶' : 'Ⅱ'}</button>
+                  <button className="carousel-control" type="button" aria-label="下一位名人命盘" onClick={goNext}>›</button>
                 </span>
               </span>
             </div>
             <div className="chart-slide" data-celebrity-slide aria-live="polite">
               <div className="chart-body">
                 <div className="four-pillars" data-celebrity-pillars>
-                  <div className="pillar">
-                    <span className="pillar-label">年柱</span>
-                    <span className="pillar-pair"><span className="metal">癸</span><span className="metal">酉</span></span>
-                    <span className="pillar-star">偏印</span>
-                  </div>
-                  <div className="pillar">
-                    <span className="pillar-label">月柱</span>
-                    <span className="pillar-pair"><span className="water">壬</span><span className="metal">戌</span></span>
-                    <span className="pillar-star">正印</span>
-                  </div>
-                  <div className="pillar active">
-                    <span className="pillar-label">日柱</span>
-                    <span className="pillar-pair"><span className="metal">丁</span><span className="earth">未</span></span>
-                    <span className="pillar-star">日主</span>
-                  </div>
-                  <div className="pillar">
-                    <span className="pillar-label">时柱</span>
-                    <span className="pillar-pair"><span className="water">壬</span><span className="water">寅</span></span>
-                    <span className="pillar-star">正印</span>
-                  </div>
+                  {current.pillars.map((p, idx) => (
+                    <div className={`pillar${idx === 2 ? ' active' : ''}`} key={idx}>
+                      <span className="pillar-label">{idx === 0 ? '年柱' : idx === 1 ? '月柱' : idx === 2 ? '日柱' : '时柱'}</span>
+                      <span className="pillar-pair"><span className={p.stemCls}>{p.stem}</span><span className={p.branchCls}>{p.branch}</span></span>
+                      <span className="pillar-star">{p.star}</span>
+                    </div>
+                  ))}
                 </div>
                 <div className="chart-elements">
                   <span className="element-strip-label">五行构成</span>
                   <div className="element-strip">
                     <div className="element-ring" data-celebrity-ring role="img" data-summary={`木\n偏弱`} style={{ background: 'conic-gradient(var(--wood) 0 28%, var(--fire) 28% 50%, var(--earth) 50% 72%, var(--metal) 72% 88%, var(--water) 88% 100%)' }} />
                     <ul className="element-legend" data-celebrity-legend>
-                      {[
-                        { key: 'wood', val: 18, max: 22 },
-                        { key: 'fire', val: 22, max: 22, strong: true },
-                        { key: 'earth', val: 22, max: 22, strong: true },
-                        { key: 'metal', val: 16, max: 22 },
-                        { key: 'water', val: 12, max: 22 },
-                      ].map((e) => (
+                      {current.legend.map((e) => (
                         <li className={`element-legend-row${e.strong ? ' is-strongest' : ''} ${e.key}`} key={e.key}>
-                          <span className="element-legend-name">{e.key === 'wood' ? '木' : e.key === 'fire' ? '火' : e.key === 'earth' ? '土' : e.key === 'metal' ? '金' : '水'}</span>
+                          <span className="element-legend-name">{EL_NAME[e.key]}</span>
                           <span className="element-legend-value">{e.val}%</span>
                           <span className="element-legend-meter"><i style={{ width: `${(e.val / e.max) * 100}%` }} /></span>
                         </li>
                       ))}
                     </ul>
                   </div>
-                  <p className="chart-verdict" data-celebrity-copy>印星成势，吸收多于输出；火土得用，把握住表达节奏是这一生的功课。</p>
+                  <p className="chart-verdict" data-celebrity-copy>{current.verdict}</p>
                 </div>
               </div>
               <div className="chart-footer">
                 <span className="carousel-dots" data-celebrity-dots role="group" aria-label="选择名人命盘">
                   {celebrities.map((c, i) => (
-                    <button key={c.id} className={`carousel-dot${i === 0 ? ' is-active' : ''}`} aria-label={`第 ${i + 1} 位 ${c.name}`} />
+                    <button
+                      key={c.id}
+                      className={`carousel-dot${i === currentIndex ? ' is-active' : ''}`}
+                      aria-label={`第 ${i + 1} 位 ${c.name}`}
+                      aria-current={i === currentIndex ? 'true' : undefined}
+                      onClick={() => setCurrentIndex(i)}
+                    />
                   ))}
                 </span>
-                <Link className="btn btn-small" data-celebrity-link to={`/celebrity/${celebrities[0].id}`}>
+                <Link className="btn btn-small" data-celebrity-link to={`/celebrity/${current.id}`}>
                   查看完整命盘 <span aria-hidden="true">›</span>
                 </Link>
               </div>
@@ -192,9 +346,9 @@ export function Home() {
             <details className="chart-basis">
               <summary>五行判断依据与出生数据</summary>
               <div className="chart-basis-body">
-                <p>判断依据：天干各计一分，地支按藏干加权，月令加倍。条形长度呈现结构层次，不是旺衰百分比。</p>
-                <p data-celebrity-basis>1893-12-26 · 出生时刻据史料推定为辰时（07:00–09:00）。本盘仅作结构展示，真实工程由 bazi-core 在浏览器本地实算。</p>
-                <p data-celebrity-source>史料出处：《毛泽东年谱（1893-1949）》中央文献出版社，2013。</p>
+                <p>判断依据：天干各自计一分，地支按藏干加权，月令加倍。条形长度呈现结构层次，不是旺衰百分比。</p>
+                <p data-celebrity-basis>{current.basis}</p>
+                <p data-celebrity-source>{current.source}</p>
               </div>
             </details>
           </section>
@@ -284,7 +438,7 @@ export function Home() {
         </article>
 
         <article className="paper-card method-panel" id="method">
-          <div className="section-heading"><h2 className="section-title">知命 Clarity 的分析方法</h2><Link to="/about#method">完整方法说明 <span aria-hidden="true">›</span></Link></div>
+          <div className="section-heading"><h2 className="section-title">知命 Clarity 的分析方法</h2><Link to="/learn">完整方法说明 <span aria-hidden="true">›</span></Link></div>
           <div className="method-flow">
             <div className="method-step">
               <div className="method-symbol"><span className="method-icon" aria-hidden="true">▤</span></div>
@@ -303,7 +457,7 @@ export function Home() {
           </div>
           <div className="method-note">
             <span className="icon" aria-hidden="true">🛡</span>
-            <span>分析边界：每条结论都标注它从哪个干支、哪个月令得出，可核对；我们不用命盘推导吉凶与医疗、投资决策。</span>
+            <span>分析边界：每条结论都标注它从哪个干支、哪个月令得出，可核对；我们不用盘面推导吉凶与医疗、投资决策。</span>
           </div>
         </article>
       </section>
@@ -312,7 +466,7 @@ export function Home() {
       <section className="shell" style={{ marginTop: 'var(--section-gap)', marginBottom: 'var(--section-gap)' }}>
         <div className="product-note">
           <span className="icon" aria-hidden="true">🛡</span>
-          <span>所有命理内容仅供娱乐参考，不构成医疗、投资、法律或婚恋决策依据。</span>
+          <span>所有命理内容仅供娱乐参考，不构成医疗、投资、法律或婚恋决策建议。</span>
         </div>
       </section>
     </div>

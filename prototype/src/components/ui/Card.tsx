@@ -3,6 +3,7 @@
 // 使用方：  所有页面
 // 对外暴露：<Card> / <CardHeader> / <CardBody> / <CardFooter>
 // 纪律：    默认 paper-card；带 hover-lift 效果走 paper-card-hover；可选 bordered 加金色描边
+// 内边距对齐 token（§1.1.7 --card-pad 语义）：sm=16px(p-3) / md=24px(p-6) / lg=32px(p-8)
 // ============================================================
 
 import type { HTMLAttributes, ReactNode } from 'react'
@@ -17,9 +18,9 @@ interface CardProps extends HTMLAttributes<HTMLDivElement> {
 
 const paddingMap = {
   none: '',
-  sm: 'p-3',
-  md: 'p-4',
-  lg: 'p-6',
+  sm: 'p-3', // 16px —— --card-pad-sm
+  md: 'p-6', // 24px —— --card-pad
+  lg: 'p-8', // 32px —— --card-pad-lg
 }
 
 export function Card({
@@ -33,7 +34,7 @@ export function Card({
 }: CardProps) {
   // elevated 用于弹窗/抽屉；paper-card 用默认 + sheen；hover-lift 用 paper-card-hover
   const base = elevated
-    ? 'bg-elevated rounded-md shadow-overlay border border-line-soft'
+    ? 'bg-paper-soft rounded-md shadow-overlay border border-line-soft'
     : hoverLift
     ? 'paper-card paper-card-hover'
     : 'paper-card'

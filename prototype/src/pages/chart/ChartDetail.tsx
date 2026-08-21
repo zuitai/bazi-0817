@@ -5,13 +5,28 @@
 // 纪律：    report-shell / decor-bamboo / report-layout / report-main / paper-card / panel / chart-panel / four-pillars / pillar-detail / luck-track / year-row / insight-card / report-aside / aside-card / evidence-list / boundary-list / chapter-list 全部 1:1 复刻
 // ============================================================
 
-import { Link, useParams } from 'react-router-dom'
-import { mockChart } from '../../mocks/chartDetail'
+import { useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { toast } from '../../components/ui/Toast'
+import { mockChart, mockChartSecond } from '../../mocks/chartDetail'
+
+// 两份示意盘面：示例用户 / 示例伙伴（原型演示，非 bazi-core 实算）
+const charts = [mockChart, mockChartSecond]
 
 export function ChartDetail() {
   const { id } = useParams()
-  const chart = mockChart
+  const navigate = useNavigate()
+  // 切换命盘的当前索引；id 缺省时落回第一份
+  const [activeIndex, setActiveIndex] = useState(0)
+  const chart = charts[activeIndex] ?? charts[0]
   void id
+
+  // 切换命盘：更新当前盘并在 url 参数上反映（chart/:id），示意盘只做切换提示
+  const switchChart = (index: number) => {
+    setActiveIndex(index)
+    navigate(`/chart/${charts[index].id}`)
+    toast.info(`已切换：${charts[index].ownerName}的示意盘面`)
+  }
 
   const pillars = [
     { key: 'year', label: '年柱', p: chart.yearPillar, isDay: false },
@@ -26,8 +41,7 @@ export function ChartDetail() {
       <div className="content-layer">
         <nav className="breadcrumb" aria-label="面包屑">
           <Link to="/">首页</Link><span aria-hidden="true">/</span>
-          <Link to="/me">我的空间</Link><span aria-hidden="true">/</span>
-          <span>我的命盘</span>
+          <span aria-current="page">我的命盘</span>
         </nav>
 
         <div className="report-layout">
@@ -56,10 +70,10 @@ export function ChartDetail() {
                 <Link className="btn btn-primary" data-action-report to="/chart/demo/report">
                   <span aria-hidden="true">📄</span>查看完整报告
                 </Link>
-                <button className="btn btn-gold" type="button" data-action-export aria-describedby="export-panel">
+                <button className="btn btn-gold" type="button" data-action-export onClick={() => toast.success('导出 PDF 已生成（原型演示）')}>
                   <span aria-hidden="true">⬇</span><span data-export-label>导出 PDF</span>
                 </button>
-                <button className="btn" type="button" data-action-edit>
+                <button className="btn" type="button" data-action-edit onClick={() => toast.info('编辑功能待上线')}>
                   <span aria-hidden="true">✎</span>编辑命盘
                 </button>
                 <Link className="btn" to="/chart/new">
@@ -72,9 +86,9 @@ export function ChartDetail() {
 
               <nav className="chart-people" data-chart-people aria-label="切换命盘">
                 <span className="chart-people-label">切换：</span>
-                <button className="chart-person is-active" type="button"><b>示例用户</b><small>我的命盘 · 1990-06-15</small></button>
-                <button className="chart-person" type="button"><b>示例伙伴</b><small>1992-09-08</small></button>
-                <button className="chart-person is-add" type="button"><b>＋</b><small>新建一份</small></button>
+                <button type="button" className={`chart-person${activeIndex === 0 ? ' is-active' : ''}`} onClick={() => switchChart(0)} aria-pressed={activeIndex === 0}><b>示例用户</b><small>我的命盘 · 1990-06-15</small></button>
+                <button type="button" className={`chart-person${activeIndex === 1 ? ' is-active' : ''}`} onClick={() => switchChart(1)} aria-pressed={activeIndex === 1}><b>示例伙伴</b><small>1992-09-08</small></button>
+                <button type="button" className="chart-person is-add" onClick={() => navigate('/chart/new')}><b>＋</b><small>新建一份</small></button>
               </nav>
             </header>
 
@@ -113,8 +127,8 @@ export function ChartDetail() {
                     {pillars.map((pp) => (
                       <tr key={pp.key}>
                         <th scope="row">{pp.label}</th>
-                        <td><span className="cell-ganzhi">{pp.p.stem}</span><br /><small style={{ color: 'var(--ink-muted)' }}>{pp.p.stemWuxing}</small></td>
-                        <td><span className="cell-ganzhi">{pp.p.branch}</span><br /><small style={{ color: 'var(--ink-muted)' }}>{pp.p.branchWuxing}</small></td>
+                        <td><span className="cell-ganzhi">{pp.p.stem}</span><br /><span className="text-ink-muted">{pp.p.stemWuxing}</span></td>
+                        <td><span className="cell-ganzhi">{pp.p.branch}</span><br /><span className="text-ink-muted">{pp.p.branchWuxing}</span></td>
                         <td>
                           <span className="hidden-stems">
                             {pp.p.hidden.map((h, idx) => (
@@ -229,7 +243,7 @@ export function ChartDetail() {
                       dy.stem === '癸' ? '正印' : dy.stem === '甲' ? '比肩' : dy.stem === '乙' ? '劫财' : dy.stem === '丙' ? '食神' : dy.stem === '丁' ? '伤官' : dy.stem === '戊' ? '偏财' : dy.stem === '己' ? '正财' : dy.stem === '庚' ? '七杀' : '正官'
                     }</span>
                     <span className="luck-age">{dy.summary}</span>
-                    <span className="luck-years">{2024 + dy.startAge - 3}–{2024 + dy.endAge - 3 + 9}</span>
+                    <span className="luck-years">{dy.startAge}–{dy.endAge} 岁</span>
                     {i === 2 ? <em className="tag-now">现在</em> : null}
                   </li>
                 ))}
@@ -306,7 +320,7 @@ export function ChartDetail() {
           <aside className="report-aside">
             <section className="paper-card aside-card" aria-labelledby="h-evidence">
               <h2 className="aside-heading" id="h-evidence">
-                <span aria-hidden="true">�</span>判断依据
+                <span aria-hidden="true">▤</span>判断依据
               </h2>
               <p className="aside-sub">每条结论对应命盘上的哪个事实，都列在这里，方便你逐项核对。</p>
               <div className="evidence-list" data-evidence-list>
@@ -354,7 +368,7 @@ export function ChartDetail() {
                 <li><strong>日主强弱</strong>只是结构判断，不等于固定性格；不能据此推导吉凶或具体事件。</li>
                 <li><strong>五行条形</strong>呈现结构层次，不是旺衰百分比；条形最短的未必是最弱，要结合藏干加权看。</li>
                 <li><strong>大运 / 流年</strong>只列干支与时间区间，每一步是否有利要结合整张盘与现实条件判断，本页不评价。</li>
-                <li>本页不给出医疗、投资、法律、婚恋建议；命理内容仅供娱乐参考。</li>
+                <li>本页不给出医疗、投资、法律、婚恋建议；命理分析仅供娱乐参考。</li>
               </ul>
             </section>
 
@@ -402,7 +416,7 @@ export function ChartDetail() {
 
         <p className="disclaimer">
           <span aria-hidden="true">🛡</span>
-          <span>所有命理内容仅供娱乐参考，不构成医疗、投资、法律或婚恋决策依据。</span>
+          <span>所有命理内容仅供娱乐参考，不构成医疗、投资、法律或婚恋决策建议。</span>
         </p>
       </div>
     </main>

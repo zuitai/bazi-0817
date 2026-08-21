@@ -2,15 +2,47 @@
 // 文件作用：学习中心文章详情页（1:1 复刻旧项目 learn-day-master.html 与 learn 详情）
 // 使用方：  路由 /learn/:slug
 // 对外暴露：<LearnDetail>
-// 纪律：    article-page / article-layout / article-toc / toc-card / article-main / article-header / article-lead / article-section / evidence-chips / action-list / article-tools / related-list 全部 1:1 复刻
+// 纪律：    article-page / article-layout / article-toc / ... 全部 1:1 复刻
+// 数据真源：文章元信息（标题/分类/时长/摘要）从 LearnList 的 learnArticles 单源读取；
+//           本页只扩展「完整正文」字典。slug 无正文时退回通用的逐篇摘要详情，保证标题不错位。
+// XSS：  不再用 dangerouslySetInnerHTML，正文以 JSX 渲染（原来 <strong> 拆成 <strong> 元素片段）
 // ============================================================
 
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { toast } from '../../components/ui/Toast'
+import {
+  learnArticles,
+  learnFavSet,
+  learnReadSet,
+  toggleFav,
+  toggleRead,
+} from './LearnList'
 
-const articles: Record<string, {
-  title: string; cat: string; minutes: number; author: string; updated: string; saved: boolean;
-  sections: { h: string; p: string[] }[];
-  basis: string[]; actions: { range: string; title: string; p: string }[];
+/** 将段落字符串里的 <strong>…</strong> 解析为 JSX 片段（只承认强标签，不执行任何内联脚本 / 事件属性） */
+function parseStrongText(text: string) {
+  // 按 <strong>…</strong> 段切分，仅承认强标签，其余一律原文可见
+  const parts = text.split(/<strong>|<\/strong>/)
+  return parts.map((p, i) =>
+    i % 2 === 1 ? (
+      <strong key={i}>{p}</strong>
+    ) : (
+      <span key={i}>{p}</span>
+    ),
+  )
+}
+
+/** 详情页正文真源：只放有完整正文的文章；uses 该 slug 不在里面时走 getFallbackArticle */
+const DETAILS: Record<string, {
+  title: string
+  cat: string
+  minutes: number
+  author: string
+  updated: string
+  saved: boolean
+  sections: { h: string; p: string[] }[]
+  basis: string[]
+  actions: { range: string; title: string; p: string }[]
 }> = {
   'day-master': {
     title: '八字中的日主是什么：从五行理解你的核心倾向',
@@ -91,8 +123,40 @@ const articles: Record<string, {
 
 export function LearnDetail() {
   const { slug } = useParams()
-  const article = (slug && articles[slug]) ? articles[slug] : articles['day-master']
+  // 该页文章（元信息来自 learnArticles 真源，正文来自 DETAILS，无正文时兜底）
+  const article = (() => {
+    const m = learnArticles.find((x) => x.slug === slug)
+    const full = DETAILS[slug || '']
+    if (full && m) return { meta: { ...full, title: m.title, cat: m.cat, minutes: m.minutes, saved: learnFavSet.has(slug!) }, sections: full.sections, basis: full.basis, actions: full.actions }
+    if (!full && m) return { meta: { title: m.title, cat: m.cat, minutes: m.minutes, author: '方法论组', updated: '2026-08-19', saved: learnFavSet.has(slug!) }, sections: [{ h: '本节要点', p: [m.summary] }], basis: [], actions: [] }
+    const fallback = DETAILS['day-master']
+    return { meta: { title: fallback.title, cat: fallback.cat, minutes: fallback.minutes, author: fallback.author, updated: fallback.updated, saved: learnFavSet.has('day-master') }, sections: fallback.sections, basis: fallback.basis, actions: fallback.actions }
+  })()
+  const curSlug = slug === undefined ? 'day-master' : (learnArticles.some((x) => x.slug === slug) ? slug : 'day-master')
   const tocList = article.sections.map((s, i) => ({ id: `s-${i + 1}`, title: s.h }))
+  const [doneTick, setDoneTick] = useState(0)
+  const [favTick, setFavTick] = useState(0)
+  void doneTick
+  void favTick
+  const faved = learnFavSet.has(curSlug)
+  const done = learnReadSet.has(curSlug)
+
+  /** 收藏切换：写共享集并对其点击处 aria-pressed 即时更新 */
+  const onSave = () => {
+    const now = toggleFav(curSlug)
+    setFavTick((t) => t + 1)
+    toast[now ? 'success' : 'info'](now ? `已收藏《${article.meta.title}》` : `已取消收藏《${article.meta.title}》`)
+  }
+  /** 已读本节：切换该篇已读标记并提示 */
+  const onDone = () => {
+    toggleRead(curSlug)
+    setDoneTick((t) => t + 1)
+    toast.success(done ? '已标记为未读' : '已标记为已读本节，返回列表后进度会刷新')
+  }
+  /** 回到顶部 */
+  const scrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
+  /** 记笔记：原型阶段只弹提示，不打开空 X */
+  const onNote = () => toast.info('会议记录功能即将上线，敬请期待')
 
   return (
     <main className="article-page">
@@ -107,41 +171,42 @@ export function LearnDetail() {
                 <a key={t.id} href={`#${t.id}`} aria-current={i === 0 ? 'location' : undefined}>{String(i + 1).padStart(2, '0')} · {t.title}</a>
               ))}
             </nav>
-            <button className="toc-save" type="button" aria-pressed={article.saved ? 'true' : 'false'}>
-              <span aria-hidden="true">☆</span>{article.saved ? '已收藏' : '收藏到我的清单'}
+            <button className="toc-save" type="button" aria-pressed={faved ? 'true' : 'false'} onClick={onSave}>
+              <span aria-hidden="true">{faved ? '★' : '☆'}</span>{faved ? '已收藏' : '收藏到我的清单'}
             </button>
           </div>
         </aside>
 
         <article className="article-main">
           <Link className="back-to-learning" to="/learn"><span aria-hidden="true">‹</span>返回学习中心</Link>
-          <div className="breadcrumb"><Link to="/learn">学习</Link><span>›</span><Link to="/learn">{article.cat}</Link><span>›</span><span>{article.title}</span></div>
+          <Link className="back-to-learning" to="/learn"><span aria-hidden="true">‹</span>返回学习中心</Link>
+          <div className="breadcrumb"><Link to="/learn">学习</Link><span>›</span><Link to="/learn">{article.meta.cat}</Link><span>›</span><span>{article.meta.title}</span></div>
           <header className="article-header">
-            <h1>{article.title}</h1>
+            <h1>{article.meta.title}</h1>
             <div className="article-meta">
-              <span className="author-mark" aria-hidden="true">{article.author.slice(0, 1)}</span>
-              <span>{article.author}</span>
+              <span className="author-mark" aria-hidden="true">{article.meta.author.slice(0, 1)}</span>
+              <span>{article.meta.author}</span>
               <span>·</span>
-              <span>分类：{article.cat}</span>
+              <span>分类：{article.meta.cat}</span>
               <span>·</span>
-              <span>{article.minutes} 分钟</span>
-              <span className="update">更新于 {article.updated}</span>
+              <span>{article.meta.minutes} 分钟</span>
+              <span className="update">更新于 {article.meta.updated}</span>
             </div>
-            <button className="article-save-button" type="button" aria-pressed={article.saved ? 'true' : 'false'}>
-              <span aria-hidden="true">☆</span>{article.saved ? '已收藏' : '收藏'}
+            <button className="article-save-button" type="button" aria-pressed={faved ? 'true' : 'false'} onClick={onSave}>
+              <span aria-hidden="true">{faved ? '★' : '☆'}</span>{faved ? '已收藏' : '收藏'}
             </button>
           </header>
           <section className="article-lead">
             <div>
               <strong>本节要点</strong>
-              <p>日主是你出生那天的天干，由公历日期唯一确定。日主不是"性格结论"，而是分析结构层次的起点：它帮你问两个问题——你盘里五行分布的重心在哪里；外部环境给压力或支持时，你的盘如何回应。</p>
+              <p>{article.sections[0]?.p[0]}</p>
             </div>
           </section>
 
           {article.sections.map((s, i) => (
             <section className="article-section" id={`s-${i + 1}`} key={i}>
               <h2>{String(i + 1).padStart(2, '0')} · {s.h}</h2>
-              {s.p.map((p, j) => <p key={j} dangerouslySetInnerHTML={{ __html: p }} />)}
+              {s.p.map((p, j) => <p key={j}>{parseStrongText(p)}</p>)}
             </section>
           ))}
 
@@ -179,9 +244,9 @@ export function LearnDetail() {
           </section>
 
           <div className="article-tools">
-            <button className="btn" type="button">↑ 回到顶部</button>
-            <button className="btn btn-read-done" type="button" data-done="true">✓ 已读本节</button>
-            <button className="btn" type="button">📝 记笔记</button>
+            <button className="btn" type="button" onClick={scrollTop}>↑ 回到顶部</button>
+            <button className="btn btn-read-done" type="button" data-done={done ? 'true' : 'false'} aria-pressed={done ? 'true' : 'false'} onClick={onDone}>✓ 已读本节</button>
+            <button className="btn" type="button" onClick={onNote}>📝 记笔记</button>
           </div>
 
           <nav className="article-nav">
@@ -207,7 +272,7 @@ export function LearnDetail() {
               {article.basis.slice(0, 2).map((b, i) => (
                 <article className="learning-card" key={i}>
                   <span className="learning-card-title">{b.split('：')[0] || `依据 ${i + 1}`}</span>
-                  <div className="learning-card-foot">{article.minutes} 分钟 · 阅读 ›</div>
+                  <div className="learning-card-foot">{article.meta.minutes} 分钟 · 阅读 ›</div>
                 </article>
               ))}
             </div>

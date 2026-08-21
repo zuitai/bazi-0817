@@ -83,5 +83,5 @@ export const reportMeta = {
   generatedAt: '2026-08-19 14:30',
   language: '简体中文',
   model: 'deepseek-chat (主)',
-  disclaimer: '仅供娱乐参考，不构成医疗、投资、法律或婚恋决策依据。',
+  disclaimer: '所有命理内容仅供娱乐参考，不构成医疗、投资、法律或婚恋决策建议。',
 }

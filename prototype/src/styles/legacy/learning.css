@@ -58,6 +58,11 @@ html{overflow-x:clip}
 
 /* ---------- 专题分组与收藏 ---------- */
 .learning-topic{margin-top:var(--space-8);scroll-margin-top:calc(var(--header-h) + var(--space-4))}.learning-topic:first-child{margin-top:0}.learning-topic-head{margin-bottom:var(--space-4);padding-bottom:var(--space-2);display:flex;align-items:flex-end;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line)}.learning-topic-head h3{margin:0;scroll-margin-top:calc(var(--header-h) + var(--space-6));font-family:var(--serif);font-size:var(--text-xl);letter-spacing:.06em}.learning-topic-head p{margin:var(--space-1) 0 0;max-width:var(--reading-max);text-wrap:pretty;color:var(--ink-muted);font-size:var(--text-2xs);line-height:var(--leading-snug)}.learning-topic-count{flex:0 0 auto;padding:3px 10px;border:1px solid var(--line);border-radius:var(--radius-full);background:rgba(252,248,239,.7);color:var(--ink-secondary);font-size:var(--text-2xs);white-space:nowrap}.learning-grid.is-compact-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.learning-fav-hint{grid-column:1/-1;margin:0;padding:15px 18px;border:1px dashed var(--line);border-radius:var(--radius-md);color:var(--ink-muted);font-size:var(--text-2xs)}
+/* 卡片收藏星按钮：reset 掉浏览器默认 button，hover 与焦点用品牌 token，避免裸 hex */
+.learning-fav{border:0;background:transparent;padding:4px 6px;cursor:pointer;line-height:1;font-size:16px;color:var(--ink-secondary);transition:color .15s}
+.learning-fav:hover{color:var(--gold-text)}
+.learning-fav:focus-visible{outline:2px solid var(--green-line);outline-offset:2px;border-radius:6px}
+.learning-fav[aria-pressed="true"]{color:var(--gold-text)}
 
 /* ---------- 文章页操作区 ---------- */
 .article-actions{margin-bottom:20px;display:flex;align-items:center;flex-wrap:wrap;gap:9px}.toc-progress-note{margin:9px 22px 0;color:var(--ink-muted);font-size:var(--text-2xs)}

@@ -22,3 +22,47 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* 徽标「警告金」：Badge tone=warn 专用 —— 与 gold(会员/数据) 区分，legacy 无此类，此处补
+   金色仅描边/背景，文字用 --gold-text（§1.1 金色纪律） */
+.meta-badge-warn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--gold-line);
+  border-radius: 999px;
+  background: var(--gold-soft);
+  color: var(--gold-text);
+  font-size: 12px;
+}
+
+/* ---------- 基础公共类（审计补充，legacy 缺失） ---------- */
+
+/* 楷体大标题：消费方已用 Tailwind 字号/行高，这里只定字体族与字距，避免字号双写冲突。
+   字体栈走 --serif（对齐 §1.1.2 大标题楷体）；字距 .04em 沿用 .btn 的既定惯例。 */
+.serif-title{
+  font-family:var(--serif);
+  letter-spacing:.04em;
+}
+
+/* 内容页容器：居中 + 最大宽 1440 居中 + 左右内边距。
+   直接引用 --shell-max / --shell-gutter（§1.1.7），gutter 已在 tokens.css 用
+   媒体查询收窄（1023px→28px、767px→24px），故这里不需重复写断点。 */
+.container-page{
+  max-width:var(--shell-max);
+  margin:0 auto;
+  padding-inline:var(--shell-gutter);
+}
+
+/* 卡片 hover 抬起：配合 .paper-card 使用。
+   hover/焦点时用 sheen 高光 + 抬升影并上移 1px，与 §1.1.6 卡片 hover 语义一致；
+   阴影沿用文件内既有变量（--sheen-top + --shadow-lifted），写法与 .paper-card 一致。 */
+.paper-card-hover{
+  transition:box-shadow .2s,transform .2s;
+}
+.paper-card-hover:hover,
+.paper-card-hover:focus-visible{
+  box-shadow:var(--sheen-top),var(--shadow-lifted);
+  transform:translateY(-1px);
+}

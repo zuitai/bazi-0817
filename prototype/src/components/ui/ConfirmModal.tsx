@@ -2,11 +2,14 @@
 // 文件作用：二次确认弹窗（管理端危险操作必须走这里，红色高危按钮 + 原因输入）
 // 使用方：  管理端封禁/删除/退款/改配置等危险动作
 // 对外暴露：<ConfirmModal>
-// 纪律：    UI 规范 §7：危险操作必须二次确认 + 原因输入（写入审计日志）
+// 纪律：    UI 规范 §7：危险操作必须二次确认 + 原因输入（写入审计日志）；
+//           无障碍 §8：用 useOverlay 接管 Esc / 外部点击 / 焦点陷阱，role=dialog aria-modal，
+//           打开默认 focus 到"取消"按钮，关闭还原焦点给触发元素
 // ============================================================
 
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { Button } from './Button'
+import { useOverlay } from './useOverlay'
 
 interface ConfirmModalProps {
   open: boolean
@@ -32,6 +35,8 @@ export function ConfirmModal({
   onCancel,
 }: ConfirmModalProps) {
   const [reason, setReason] = useState('')
+  const titleId = useId()
+  const { containerRef, overlayProps } = useOverlay({ open, onClose: onCancel })
 
   if (!open) return null
 
@@ -39,23 +44,30 @@ export function ConfirmModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* 遮罩 */}
-      <div className="absolute inset-0 bg-ink/40" onClick={onCancel} />
+      {/* 遮罩：装饰性 + 点击关闭（点击在 container 外 → 关闭，由 overlayProps 统一处理） */}
+      <div className="absolute inset-0 bg-ink/40" {...overlayProps} />
       {/* 弹窗本体 */}
-      <div className="relative bg-elevated border border-line rounded-md shadow-modal max-w-md w-full p-5">
-        <h3 className="text-lg text-ink mb-2 serif-title">{title}</h3>
+      <div
+        ref={containerRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="relative bg-paper-soft border border-line rounded-md shadow-modal max-w-md w-full p-5"
+      >
+        <h3 id={titleId} className="text-lg text-ink mb-2 serif-title">{title}</h3>
         <p className="text-base text-ink-secondary mb-4">{description}</p>
         {requireReason && (
           <textarea
             value={reason}
             onChange={(e) => setReason(e.target.value)}
+            aria-label="操作原因"
             placeholder="请输入操作原因（必填，将写入审计日志）"
             className="w-full bg-paper-soft border border-line-soft rounded-md p-3 text-base text-ink mb-4 focus:border-green focus:outline-none resize-none transition-colors"
             rows={3}
           />
         )}
         <div className="flex justify-end gap-2">
-          <Button variant="ghost" onClick={onCancel}>{cancelText}</Button>
+          <Button variant="ghost" onClick={onCancel} autoFocus>{cancelText}</Button>
           <Button
             variant={danger ? 'danger' : 'primary'}
             disabled={!canConfirm}

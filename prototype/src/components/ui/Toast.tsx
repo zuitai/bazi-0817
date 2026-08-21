@@ -2,7 +2,9 @@
 // 文件作用：Toast 极简实现（用全局事件总线 + 单一容器）—— 与旧项目风格一致
 // 使用方：  任何需要「操作成功/失败」反馈的页面
 // 对外暴露：toast.success / toast.error / toast.info 三个函数；<ToastHost /> 挂在 Layout
-// 纪律：    成功 = 绿；错误 = 红；信息 = 金色（与旧项目 meta-state/meta-badge-danger 对齐）
+// 纪律：    成功 = 绿；错误 = 红；信息 = 金色（与旧项目 meta-state/meta-badge-danger 对齐）；
+//           容器 aria-live=polite，错误单条 role=alert（§6 失败必须可见 / §8 无障碍）；
+//           每条右上角有关闭按钮；上限 5 条，超出挤掉最老；error 默认 5000ms，success/info 默认 2400ms
 // ============================================================
 
 import { useEffect, useState } from 'react'
@@ -23,14 +25,23 @@ function emit() {
   listeners.forEach((fn) => fn([...items]))
 }
 
-function push(type: ToastType, message: string) {
+function push(type: ToastType, message: string, duration?: number) {
   const id = ++toastCounter
   items = [...items, { id, type, message }]
+  // 上限 5 条：超出时移除最老的
+  if (items.length > 5) items = items.slice(1)
   emit()
+  const ms = duration ?? (type === 'error' ? 5000 : 2400)
   setTimeout(() => {
     items = items.filter((it) => it.id !== id)
     emit()
-  }, 2400)
+  }, ms)
+}
+
+/** 立即移除指定 id 的 toast（供手动关闭按钮调用） */
+function dismiss(id: number) {
+  items = items.filter((it) => it.id !== id)
+  emit()
 }
 
 export const toast = {
@@ -51,7 +62,11 @@ export function ToastHost() {
   }, [])
 
   return (
-    <div className="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none">
+    <div
+      className="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"
+      aria-live="polite"
+      aria-atomic="false"
+    >
       {list.map((it) => {
         const cls =
           it.type === 'success'
@@ -62,9 +77,20 @@ export function ToastHost() {
         return (
           <div
             key={it.id}
-            className={`px-4 py-2 border ${cls} rounded-md shadow-overlay text-base pointer-events-auto font-ui`}
+            role={it.type === 'error' ? 'alert' : 'status'}
+            className={`px-4 py-2 border ${cls} rounded-md shadow-overlay text-base pointer-events-auto font-ui flex items-start gap-2`}
           >
-            {it.message}
+            <span>{it.message}</span>
+            <button
+              type="button"
+              aria-label="关闭"
+              onClick={() => dismiss(it.id)}
+              className="shrink-0 ml-1 text-ink-muted hover:text-ink transition-colors"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+            </button>
           </div>
         )
       })}

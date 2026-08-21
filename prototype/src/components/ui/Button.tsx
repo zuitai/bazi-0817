@@ -1,8 +1,9 @@
 // ============================================================
-// 文件作用：通用按钮组件（主/次/金色/危险/锁定/幽灵 六种 variant）
+// 文件作用：通用按钮组件（主/次/金色/危险/锁定/幽灵 六种 variant；支持 loading 态）
 // 使用方：  所有页面
 // 对外暴露：<Button>
-// 纪律：    主按钮 = 绿色渐变（与旧项目一致）；锁定 = 灰描边；危险 = 红色；金色按钮仅作描边按钮使用
+// 纪律：    主按钮 = 绿色渐变（与旧项目一致）；锁定 = 灰描边；危险 = 红色；金色按钮仅作描边按钮使用；
+//           loading=true 时 aria-busy + 禁用 + 前置 spinner（§6 状态反馈）；lg 满足触控最小 44px（§1.1.7）
 // ============================================================
 
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
@@ -15,6 +16,8 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: Size
   icon?: ReactNode
   fullWidth?: boolean
+  /** 加载中：aria-busy + 禁用 + 前置 spinner（保留 children 文字） */
+  loading?: boolean
 }
 
 // 六种 variant 的视觉与文案纪律：主 = 绿色渐变 + 自带阴影；次 = 描边 + 浅绿 hover；金 = 金色描边；危险 = 红；锁 = 灰；幽灵 = 无背景
@@ -30,7 +33,7 @@ const variantClasses: Record<Variant, string> = {
 const sizeClasses: Record<Size, string> = {
   sm: 'btn-small',
   md: '',
-  lg: 'px-6 py-3 text-base',
+  lg: 'px-6 py-3 text-base min-h-[44px]', // min-h 满足触控硬约束 §1.1.7 --tap-min
 }
 
 export function Button({
@@ -38,6 +41,7 @@ export function Button({
   size = 'md',
   icon,
   fullWidth = false,
+  loading = false,
   className = '',
   children,
   ...rest
@@ -46,9 +50,24 @@ export function Button({
   return (
     <button
       className={`${variantClasses[variant]} ${sizeClasses[size]} ${widthClass} ${className}`}
+      aria-busy={loading || undefined}
+      disabled={loading || (rest.disabled ?? false)}
       {...rest}
     >
       {variant === 'locked' && <span aria-hidden>🔒</span>}
+      {loading && (
+        <svg
+          className="inline-block animate-spin"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.4 0 0 5.4 0 12h4z" />
+        </svg>
+      )}
       {icon}
       {children}
     </button>

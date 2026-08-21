@@ -34,10 +34,16 @@ export const mockChatHistory: ChatMessage[] = [
   },
 ]
 
+// 追问额度单一真源：页面所有额度显示都从这里取，禁止页面内散硬编码数字
+// quotaUsed 由总数减剩余反推（任务书批次 3b：没有 used 就用 remaining 反推），
+// 由此保证「已用 + 剩余 = 总数」恒成立，避免出现 X9「12/20 与 30/18」这类冲突。
 export const chatMeta = {
   title: '追问对话',
   quotaText: '本月追问剩余',
   quotaTotal: 30,
   quotaRemaining: 18,
+  quotaUsed: 30 - 18, // 已用 = 总数 - 剩余，单一推导口
+  resetText: '2026-08-01 重置',
+  quotaNote: '本月 1 日重置 · 年度会员每月 30 次 · 累计追问 63 次',
   streamingHint: '思考中…',
 }

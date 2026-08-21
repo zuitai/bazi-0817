@@ -20,13 +20,13 @@ export const hourOptions = [
 ]
 
 export const timezoneOptions = [
-  { value: 'Asia/Shanghai', label: '北京时间 (UTC+8)' },
-  { value: 'Asia/Hong_Kong', label: '香港时间 (UTC+8)' },
-  { value: 'Asia/Taipei', label: '台北时间 (UTC+8)' },
-  { value: 'Asia/Tokyo', label: '东京时间 (UTC+9)' },
-  { value: 'Asia/Seoul', label: '首尔时间 (UTC+9)' },
-  { value: 'Europe/London', label: '伦敦时间 (UTC+0)' },
-  { value: 'America/New_York', label: '纽约时间 (UTC-5/-4)' },
+  { value: 'Asia/Shanghai', label: 'GMT+8 · 北京时间' },
+  { value: 'Asia/Hong_Kong', label: 'GMT+8 · 香港时间' },
+  { value: 'Asia/Taipei', label: 'GMT+8 · 台北时间' },
+  { value: 'Asia/Tokyo', label: 'GMT+9 · 日本标准时间' },
+  { value: 'Asia/Seoul', label: 'GMT+9 · 韩国标准时间' },
+  { value: 'Europe/London', label: 'GMT+0 · 英国时间' },
+  { value: 'America/New_York', label: 'GMT-5 · 东部时间' },
 ]
 
 // 子时换日流派

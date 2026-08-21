@@ -3,15 +3,90 @@
 // 使用方：  路由 /chart/new
 // 对外暴露：<ChartNew>
 // 纪律：    onboarding-page / onboarding-main / flow-toolbar / onboarding-layout / page-heading / flow-mode / create-context / form-card / form-card h2 .step-no / field-row / field-shell / accuracy-options / topic-options / privacy-callout / onboarding-guide / preview-pillars / fact / element-bars 全部 1:1 复刻
+// 扩展：    表单改为受控 + onSubmit 校验（无原生 action，SPA 内跳转）；D5 高级选项折叠区绑定 mocks/chartForm；动态日期上限；
+//           实时预览区与表单输入直接对应的项联动；说明：四柱/五行/大运为示意占位，真实由 bazi-core 实算（README 明确原型不接 bazi-core）
 // ============================================================
 
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
+import { timezoneOptions, ziShiOptions, nianJieOptions, yueJieOptions } from '../../mocks/chartForm'
 
 export function ChartNew() {
+  const navigate = useNavigate()
+  // 受控表单值：姓名/日期/时间/城市/时区/经度 与 高级规则
+  const [personName, setPersonName] = useState('林遥')
+  const [birthDate, setBirthDate] = useState('1994-08-17')
+  const [birthTime, setBirthTime] = useState('08:00')
+  const [birthCity, setBirthCity] = useState('杭州')
+  const [timezone, setTimezone] = useState('Asia/Shanghai')
+  const [manualLongitude, setManualLongitude] = useState('')
   const [timeUnknown, setTimeUnknown] = useState(false)
   const [solarCorrection, setSolarCorrection] = useState(true)
   const [manualCity, setManualCity] = useState(false)
+  // D5 高级规则：子时换日 / 年界线 / 月界线（默认夜子时 + 立春 + 节气）
+  const [ziShiRule, setZiShiRule] = useState('yezishi')
+  const [nianJieRule, setNianJieRule] = useState('lichun')
+  const [yueJieRule, setYueJieRule] = useState('jieqi')
+  // 表单内联错误
+  const [formStatus, setFormStatus] = useState('')
+
+  // 出生日期上限：今天（动态，避免硬编码 2026-12-31）
+  const today = new Date().toISOString().slice(0, 10)
+  const MIN_DATE = '1900-01-01'
+
+  // D5 所选规则的展示文案（满足"盘面标注所用规则"规范精神）
+  const ziShiLabel = ziShiOptions.find((o) => o.value === ziShiRule)?.label ?? ziShiRule
+  const nianJieLabel = nianJieOptions.find((o) => o.value === nianJieRule)?.label ?? nianJieRule
+  const yueJieLabel = yueJieOptions.find((o) => o.value === yueJieRule)?.label ?? yueJieRule
+
+  // 清空重填：受控字段回到默认初始值，同时清空错误
+  const handleReset = () => {
+    setPersonName('林遥')
+    setBirthDate('1994-08-17')
+    setBirthTime('08:00')
+    setBirthCity('杭州')
+    setTimezone('Asia/Shanghai')
+    setManualLongitude('')
+    setTimeUnknown(false)
+    setSolarCorrection(true)
+    setManualCity(false)
+    setZiShiRule('yezishi')
+    setNianJieRule('lichun')
+    setYueJieRule('jieqi')
+    setFormStatus('')
+  }
+
+  // 出生日期即时代校验：选未来日期立即提示
+  const handleDateChange = (v: string) => {
+    setBirthDate(v)
+    if (v && v >= MIN_DATE && v > today) {
+      setFormStatus('出生日期不能晚于今天（' + today + '）')
+    } else {
+      setFormStatus('')
+    }
+  }
+
+  // 提交校验：必填、日期区间、城市、时区；通过后跳转
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    if (!personName.trim()) { setFormStatus('请填写姓名或称呼'); return }
+    if (!birthDate) { setFormStatus('请选择出生日期'); return }
+    if (birthDate < MIN_DATE) { setFormStatus('出生日期不能早于 1900-01-01'); return }
+    if (birthDate > today) { setFormStatus('出生日期不能晚于今天'); return }
+    if (!birthTime) { setFormStatus('请选择出生时间'); return }
+    if (!birthCity) { setFormStatus('请选择出生城市'); return }
+    if (manualCity && !manualLongitude.trim()) { setFormStatus('请填写出生地经度'); return }
+    if (!timezone) { setFormStatus('请选择出生地时区'); return }
+    setFormStatus('')
+    // 成功：跳转到演示命盘
+    navigate('/chart/demo')
+  }
+
+  // 选派：手动经度时展示经度输入
+  const changeCity = (v: string) => {
+    setBirthCity(v)
+    setManualCity(v === '__manual__')
+  }
 
   return (
     <div className="onboarding-page">
@@ -34,10 +109,10 @@ export function ChartNew() {
 
               <div className="create-context">
                 <div><strong>已按你的账户资料预填</strong><span>为家人、伴侣或客户创建时，把下面的信息改成对方的即可。</span></div>
-                <button className="btn btn-small" id="reset-form" type="button">清空重填</button>
+                <button className="btn btn-small" id="reset-form" type="button" onClick={handleReset}>清空重填</button>
               </div>
 
-              <form className="paper-card form-card" id="chart-form" action="/chart/demo" method="get" noValidate>
+              <form className="paper-card form-card" id="chart-form" noValidate onSubmit={handleSubmit}>
                 <p className="required-note"><span className="required-mark" aria-hidden="true">*</span> 为必填信息</p>
 
                 <h2><span className="step-no">1</span>这份命盘属于谁</h2>
@@ -45,7 +120,7 @@ export function ChartNew() {
                 <div className="field-row">
                   <div className="field-group">
                     <label className="field-label" htmlFor="person-name">姓名或称呼 <span className="required-mark" aria-hidden="true">*</span></label>
-                    <div className="field-shell"><span aria-hidden="true">�</span><input className="field-input" id="person-name" name="personName" type="text" defaultValue="林遥" maxLength={20} autoComplete="off" aria-describedby="person-name-help" required /><span /></div>
+                    <div className="field-shell"><span aria-hidden="true">👤</span><input className="field-input" id="person-name" name="personName" type="text" maxLength={20} autoComplete="off" aria-describedby="person-name-help" value={personName} onChange={(e) => setPersonName(e.target.value)} required /><span /></div>
                     <p className="field-help" id="person-name-help">用于命盘列表与报告标题，例如「陈慧兰」。</p>
                   </div>
                   <div className="field-group">
@@ -77,12 +152,12 @@ export function ChartNew() {
                 <div className="field-row">
                   <div className="field-group">
                     <label className="field-label" htmlFor="birth-date">出生日期 <span className="required-mark" aria-hidden="true">*</span></label>
-                    <div className="field-shell"><span aria-hidden="true">📅</span><input className="field-input" id="birth-date" name="birthDate" type="date" defaultValue="1994-08-17" min="1900-01-01" max="2026-12-31" aria-describedby="birth-date-help" required /><span /></div>
+                    <div className="field-shell"><span aria-hidden="true">📅</span><input className="field-input" id="birth-date" name="birthDate" type="date" min={MIN_DATE} max={today} aria-describedby="birth-date-help" value={birthDate} onChange={(e) => handleDateChange(e.target.value)} required /><span /></div>
                     <p className="field-help" id="birth-date-help">填公历日期；年柱以立春换年，由引擎自动处理。</p>
                   </div>
                   <div className="field-group">
                     <label className="field-label" htmlFor="birth-time">出生时间 <span className="required-mark" aria-hidden="true">*</span></label>
-                    <div className="field-shell"><span aria-hidden="true">⏱</span><input className="field-input" id="birth-time" name="birthTime" type="time" defaultValue="08:00" aria-describedby="birth-time-help" required disabled={timeUnknown} /><span /></div>
+                    <div className="field-shell"><span aria-hidden="true">⏱</span><input className="field-input" id="birth-time" name="birthTime" type="time" aria-describedby="birth-time-help" value={birthTime} onChange={(e) => setBirthTime(e.target.value)} required disabled={timeUnknown} /><span /></div>
                     <p className="field-help" id="birth-time-help">用出生证明或医院记录上的钟表时间最准。</p>
                     <p className={`inline-check${timeUnknown ? ' is-on' : ''}`}><input id="time-unknown" name="timeUnknown" type="checkbox" aria-describedby="time-unknown-help" checked={timeUnknown} onChange={(e) => setTimeUnknown(e.target.checked)} /><label htmlFor="time-unknown">不确定具体时辰</label></p>
                     <p className="field-degrade" data-time-degrade hidden={!timeUnknown} style={timeUnknown ? { display: 'block' } : undefined}>{timeUnknown ? '已按未知时辰生成：年月日三柱与五行结构照常，时柱留空。' : ''}</p>
@@ -106,10 +181,10 @@ export function ChartNew() {
 
                 <div className="field-group">
                   <label className="field-label" htmlFor="birth-city">出生城市 <span className="required-mark" aria-hidden="true">*</span></label>
-                  <div className="field-shell"><span aria-hidden="true">📍</span><select className="field-select" id="birth-city" name="birthCity" aria-describedby="birth-city-help" required defaultValue="杭州" onChange={(e) => setManualCity(e.target.value === '__manual__')}>
+                  <div className="field-shell"><span aria-hidden="true">📍</span><select className="field-select" id="birth-city" name="birthCity" aria-describedby="birth-city-help" required value={birthCity} onChange={(e) => changeCity(e.target.value)}>
                     <optgroup label="中国内地">
                       <option value="北京">北京</option><option value="天津">天津</option><option value="上海">上海</option>
-                      <option value="杭州" selected>杭州</option><option value="苏州">苏州</option><option value="南京">南京</option>
+                      <option value="杭州">杭州</option><option value="苏州">苏州</option><option value="南京">南京</option>
                       <option value="青岛">青岛</option><option value="郑州">郑州</option><option value="武汉">武汉</option>
                       <option value="长沙">长沙</option><option value="广州">广州</option><option value="深圳">深圳</option>
                       <option value="福州">福州</option><option value="厦门">厦门</option><option value="成都">成都</option>
@@ -130,20 +205,15 @@ export function ChartNew() {
                 {manualCity && (
                   <div className="field-group" id="manual-longitude-group">
                     <label className="field-label" htmlFor="manual-longitude">出生地经度 <span className="required-mark" aria-hidden="true">*</span></label>
-                    <div className="field-shell"><span aria-hidden="true">�</span><input className="field-input" id="manual-longitude" name="manualLongitude" type="number" inputMode="decimal" step="0.01" min="-180" max="180" placeholder="120.15" aria-describedby="manual-longitude-help" /><span /></div>
+                    <div className="field-shell"><span aria-hidden="true">🗺</span><input className="field-input" id="manual-longitude" name="manualLongitude" type="number" inputMode="decimal" step="0.01" min="-180" max="180" placeholder="120.15" aria-describedby="manual-longitude-help" value={manualLongitude} onChange={(e) => setManualLongitude(e.target.value)} /><span /></div>
                     <p className="field-help" id="manual-longitude-help">东经填正数、西经填负数，保留两位小数即可（例：杭州 120.15，洛杉矶 -118.24）。地图应用里长按出生地即可读到经度。留空则按所选时区的中央经线计算。</p>
                   </div>
                 )}
 
                 <div className="field-group">
                   <label className="field-label" htmlFor="timezone">出生地时区 <span className="required-mark" aria-hidden="true">*</span></label>
-                  <div className="field-shell"><span aria-hidden="true">⏱</span><select className="field-select" id="timezone" name="timezone" aria-describedby="timezone-help" required defaultValue="Asia/Shanghai">
-                    <option value="Asia/Shanghai">GMT+8 · 北京时间</option>
-                    <option value="Asia/Hong_Kong">GMT+8 · 香港时间</option>
-                    <option value="Asia/Taipei">GMT+8 · 台北时间</option>
-                    <option value="Asia/Tokyo">GMT+9 · 日本标准时间</option>
-                    <option value="Europe/London">GMT+0 · 英国时间</option>
-                    <option value="America/Los_Angeles">GMT-8 · 太平洋时间</option>
+                  <div className="field-shell"><span aria-hidden="true">⏱</span><select className="field-select" id="timezone" name="timezone" aria-describedby="timezone-help" required value={timezone} onChange={(e) => setTimezone(e.target.value)}>
+                    {timezoneOptions.map((z) => <option key={z.value} value={z.value}>{z.label}</option>)}
                   </select><span aria-hidden="true">⌄</span></div>
                   <p className="field-help" id="timezone-help">选择城市时会自动跟随，跨境出生可以手动改。</p>
                 </div>
@@ -162,6 +232,32 @@ export function ChartNew() {
                     <span>按经度与均时差把钟表时间换成当地真太阳时，时柱以校正后的时刻为准。</span>
                   </div>
                 </div>
+
+                <details className="advanced-rules" aria-describedby="advanced-rules-note">
+                  <summary>高级选项（排盘规则）</summary>
+                  <p className="advanced-rules-hint" id="advanced-rules-note">默认：夜子时 + 立春 + 节气。</p>
+                  <div className="advanced-rules-grid">
+                    <div className="field-group">
+                      <label className="field-label" htmlFor="zishi-rule">子时换日流派</label>
+                      <div className="field-shell"><select className="field-select" id="zishi-rule" name="zishiRule" value={ziShiRule} onChange={(e) => setZiShiRule(e.target.value)}>
+                        {ziShiOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                      </select><span aria-hidden="true">⌄</span></div>
+                    </div>
+                    <div className="field-group">
+                      <label className="field-label" htmlFor="nianjie-rule">年干支界线</label>
+                      <div className="field-shell"><select className="field-select" id="nianjie-rule" name="nianJieRule" value={nianJieRule} onChange={(e) => setNianJieRule(e.target.value)}>
+                        {nianJieOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                      </select><span aria-hidden="true">⌄</span></div>
+                    </div>
+                    <div className="field-group">
+                      <label className="field-label" htmlFor="yuejie-rule">月干支界线</label>
+                      <div className="field-shell"><select className="field-select" id="yuejie-rule" name="yueJieRule" value={yueJieRule} onChange={(e) => setYueJieRule(e.target.value)}>
+                        {yueJieOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                      </select><span aria-hidden="true">⌄</span></div>
+                    </div>
+                  </div>
+                  <p className="advanced-rules-status" data-rule-status aria-live="polite">当前规则：{ziShiLabel} · {nianJieLabel} · {yueJieLabel}</p>
+                </details>
 
                 <div className="form-divider" />
                 <h2><span className="step-no">4</span>关注主题（可多选）</h2>
@@ -189,7 +285,7 @@ export function ChartNew() {
                   <p className="field-error" id="topics-error" aria-live="polite" />
                 </fieldset>
 
-                <p className="form-status" id="form-status" role="status" aria-live="polite" />
+                <p className="form-status" id="form-status" role="status" aria-live="polite">{formStatus}</p>
 
                 <div className="privacy-callout">
                   <div className="privacy-icon"><span aria-hidden="true">🔒</span></div>
@@ -214,10 +310,13 @@ export function ChartNew() {
                   <div className="preview-pillar"><span className="preview-pillar-label">时柱</span><span className="preview-pillar-pair"><span className="metal">庚</span><span className="earth">辰</span></span></div>
                 </div>
                 <dl className="preview-facts" data-preview-facts>
+                  <div><dt>出生日期</dt><dd>{birthDate}</dd></div>
+                  <div><dt>出生时间</dt><dd>{timeUnknown ? '未知时辰' : birthTime}</dd></div>
+                  <div><dt>出生地</dt><dd>{birthCity === '__manual__' ? (manualLongitude ? `经度 ${manualLongitude}` : '手动经度') : birthCity}</dd></div>
+                  <div><dt>真太阳时</dt><dd>{solarCorrection ? '-14 分（已启用）' : '未启用'}</dd></div>
                   <div className="is-key"><dt>日主</dt><dd>乙木</dd></div>
                   <div className="is-key"><dt>月令</dt><dd>申金</dd></div>
                   <div><dt>时辰</dt><dd>辰时 07:00–09:00</dd></div>
-                  <div><dt>真太阳时</dt><dd>-14 分（已启用）</dd></div>
                   <div><dt>起运</dt><dd>3 岁 1 个月 · 逆排</dd></div>
                   <div><dt>首步大运</dt><dd>癸未（3–12 岁）</dd></div>
                 </dl>
@@ -237,7 +336,7 @@ export function ChartNew() {
                   </div>
                   <p className="preview-boundary">条形长度呈现结构层次，不是旺衰百分比。</p>
                 </div>
-                <p className="preview-warning" data-preview-warning hidden />
+                <p className="preview-warning" data-preview-warning>{timeUnknown ? '已按未知时辰处理：时柱与依赖时柱的推断将跳过。' : ''}</p>
               </section>
 
               <section className="paper-card guide-card">

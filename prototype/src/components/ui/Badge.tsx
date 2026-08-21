@@ -2,7 +2,9 @@
 // 文件作用：徽标组件（状态/会员/趋势标签）—— 与旧项目 meta-state/meta-badge 对齐
 // 使用方：  所有列表、卡片
 // 对外暴露：<Badge>
-// 纪律：    绿色 = 状态/趋势吉；金色 = 会员/数据徽章；红色 = 危险/趋势忌；灰 = 中性
+// 纪律：    绿色 = 状态/趋势吉（meta-state）；金色 = 会员/数据徽章（meta-badge）；
+//           红色 = 危险/趋势忌（meta-badge-danger）；灰 = 中性；
+//           tone=warn 独立"警告金色" meta-badge-warn（与 gold 区分，gold = 会员/数据，warn = 警告提示）
 // ============================================================
 
 import type { ReactNode } from 'react'
@@ -30,7 +32,7 @@ const toneClasses: Record<Tone, string> = {
   gold: 'meta-badge',
   green: 'meta-state',
   success: 'meta-state',
-  warn: 'meta-badge',
+  warn: 'meta-badge-warn',
   danger: 'meta-badge-danger',
   'good-soft': 'meta-state',
   'bad-soft': 'meta-badge-danger',

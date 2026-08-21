@@ -7,6 +7,9 @@
 
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { compatDimensions, compatResult } from '../mocks/compat'
+import { UnlockGuideModal } from '../components/ui/UnlockGuideModal'
+import { Button } from '../components/ui/Button'
 
 const people = [
   { id: 'lin-yao', name: '林遥', dm: '乙木', theme: '事业与节奏', birth: '1994-08-17 08:00' },
@@ -74,9 +77,69 @@ const decisionText: Record<string, string> = {
   水: '先流动再收口：倾向保留多个选项，等时机成熟才收敛，害怕过早定死。',
 }
 
+// 雷达图占位（无真实六维）时不再使用；取 compatDimensions 真源渲染
+
+/**
+ * 六维雷达图：把「协调值」（0-100）按最大 100 映射为同心多边形半径，
+ * 用 SVG + <polygon> 手绘，5 环中心网格 + 六角轴均等。颜色走 brand green。
+ * 参数：dims = 六维数据条目；仅作结构倾向展示，不作判断依据。
+ */
+function RadarChart({ dims }: { dims: typeof compatDimensions }) {
+  // 画布 / 几何常量：半径 R 对应满分 100，画布 260x260，中心 (cx,cy)
+  const cx = 130
+  const cy = 130
+  const R = 96
+  // 六维起始角从正上方 -90° 起，均分 60° 夹角
+  const angle = (i: number) => ((i * 60 - 90) * Math.PI) / 180
+  const pt = (i: number, r: number) => ({ x: cx + r * Math.cos(angle(i)), y: cy + r * Math.sin(angle(i)) })
+  // 中心网格环：5 环
+  const rings = [0.2, 0.4, 0.6, 0.8, 1]
+  // 数据多边形顶点：value/100 映射半径，均等角分布
+  const dataPoints = dims.map((d, i) => pt(i, (d.value / 100) * R)).map((p) => `${p.x},${p.y}`).join(' ')
+  const maxPoints = dims.map((_, i) => pt(i, R)).map((p) => `${p.x},${p.y}`).join(' ')
+
+  return (
+    <svg
+      viewBox="0 0 260 260"
+      role="img"
+      aria-label={`合盘协调度雷达图，六维：${dims.map((d) => `${d.label} ${d.value}分`).join('、')}`}
+      className="w-full h-auto max-w-[320px] mx-auto"
+    >
+      {/* 中心 5 环网格（纸面描边，弱化视觉重量） */}
+      {rings.map((r) => (
+        <polygon
+          key={r}
+          points={dims.map((_, i) => pt(i, R * r)).map((p) => `${p.x},${p.y}`).join(' ')}
+          fill="none"
+          stroke="var(--green-line)"
+          strokeWidth="1"
+          opacity="0.5"
+        />
+      ))}
+      {/* 6 根轴 */}
+      {dims.map((_, i) => {
+        const p = pt(i, R)
+        return <line key={i} x1={cx} y1={cy} x2={p.x} y2={p.y} stroke="var(--green-line)" strokeWidth="1" opacity="0.5" />
+      })}
+      {/* 满分外沿 */}
+      <polygon points={maxPoints} fill="none" stroke="var(--green-line)" strokeWidth="1" />
+      {/* 数据面：绿色主 + 低透明纸面填充 */}
+      <polygon points={dataPoints} fill="var(--green)" fillOpacity="0.16" stroke="var(--green)" strokeWidth="2" strokeLinejoin="round" />
+      {/* 各维顶点圆点 */}
+      {dims.map((d, i) => {
+        const p = pt(i, (d.value / 100) * R)
+        return <circle key={d.label} cx={p.x} cy={p.y} r="3" fill="var(--green)" />
+      })}
+    </svg>
+  )
+}
+
 export function Compat() {
   const [leftId, setLeftId] = useState('lin-yao')
   const [rightId, setRightId] = useState('partner')
+  // 解锁引导弹窗开关（点锁定入口才打开；评分与总览数字始终可见）
+  const [unlockOpen, setUnlockOpen] = useState(false)
+  const isLocked = compatResult.locked
 
   const left = people.find((p) => p.id === leftId) || people[0]
   const right = people.find((p) => p.id === rightId) || people[1]
@@ -173,6 +236,50 @@ export function Compat() {
           {renderChart(right, rightPillars)}
         </div>
 
+        {/* ===== 合盘总评：大分数 + 六维雷达图（数据真源来自 mocks/compat） ===== */}
+        <section className="paper-card panel" aria-labelledby="rating-title">
+          <h2 className="panel-title flex items-center gap-2" id="rating-title">
+            <span aria-hidden="true">😊</span>合盘总评
+            <em className="tag-computed">实算</em>
+          </h2>
+          <div className="grid gap-6 md:grid-cols-[auto_1fr] items-center">
+            {/* 大分数：视觉焦点 */}
+            <div className="flex flex-col items-center gap-2 text-center md:pr-8">
+              <span className="serif-title text-ink" data-rating-score>
+                <span className="font-display text-display-figure leading-none">{compatResult.score}</span>
+                <span className="text-lg text-ink-muted ml-1">分</span>
+              </span>
+              <span className="rounded-full bg-green-soft px-3 py-1 text-xs font-bold text-green" data-rating-level>
+                {compatResult.level}
+              </span>
+              {/* 详细逐维解读上锁；评分与总览分数保留可见 */}
+              {isLocked && (
+                <Button variant="locked" size="sm" onClick={() => setUnlockOpen(true)} className="mt-2">
+                  AI 深度解读（会员）
+                </Button>
+              )}
+            </div>
+            {/* 六维雷达图 + 图例 */}
+            <div className="min-w-0">
+              <RadarChart dims={compatDimensions} />
+              <div className="mt-4 grid grid-cols-3 sm:grid-cols-6 gap-2 text-center">
+                {compatDimensions.map((d) => (
+                  <div key={d.label} className="flex flex-col items-center gap-1">
+                    <span className="inline-block w-2 h-2 rounded-full bg-green" aria-hidden="true" />
+                    <span className="text-2xs text-ink-secondary leading-tight">{d.label}</span>
+                    <span className="text-3xs text-ink-muted">{d.value}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+          {/* 融合免责：本页唯一的结构倾向免责，避免与下方「结构对照」重复 */}
+          <p className="compat-note">
+            <strong>分析边界：</strong>
+            评分与雷达图是双方四柱、月令与五行结构做生克映射后的协调倾向，仅作结构性的参照，判断「合不合」，不作预测，也不作为感情、关系或任何人生决策的依据。关系走向取决于现实里的沟通、选择与共同经营，同一组结构可以走成完全不同的两个人。
+          </p>
+        </section>
+
         <section className="paper-card panel" aria-labelledby="compare-title">
           <h2 className="panel-title" id="compare-title">
             <span aria-hidden="true">❤</span>结构对照
@@ -190,13 +297,20 @@ export function Compat() {
               <p className="compare-basis">依据：日主五行{left.dm.slice(-1)}与{right.dm.slice(-1)}的固有倾向；实际决策还取决于月令与十神组合，这里只给方向。</p>
             </article>
             <article className="paper-card compare-card">
-              <h3><span aria-hidden="true">�</span>容易起摩擦的位置</h3>
+              <h3><span aria-hidden="true">⚑</span>容易起摩擦的位置</h3>
               <p>{frictionText[frictionKey] || `月令环境不同（未土 vs 未土），压力点通常出现在「各自觉得理所当然的默认值」上——先把默认值说出来，比猜对方的意图有效。`}</p>
               <p className="compare-basis">依据：日主五行 {left.dm.slice(-1)}×{right.dm.slice(-1)} 与月令 未土×未土 的结构对照。</p>
             </article>
           </div>
-          <p className="compat-note"><strong>分析边界：</strong>这里的三组对比只来自双方日主、月令与五行结构的生克关系，属于「结构上的倾向」，不是对某段关系的判断。关系走向取决于现实里的沟通、选择与共同经营；同一组结构可以走成完全不同的两个人。</p>
         </section>
+
+        {/* 解锁引导弹窗（useOverlay 桥接 Esc / 外部点击 / 焦点陷阱） */}
+        <UnlockGuideModal
+          open={unlockOpen}
+          onClose={() => setUnlockOpen(false)}
+          featureName="AI 深度解读（会员）"
+          benefit="结合双方大运与十神组合，给出逐维的结构性建议"
+        />
       </div>
     </main>
   )

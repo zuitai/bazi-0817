@@ -8,6 +8,14 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { meChartHistory, meUser } from '../mocks/me'
+import { meQuotaMeta } from '../mocks/meorders'
+
+// 会员档文案：按 meUser.membership 推导，与 Orders 页保持一致（monthly=月度 / yearly=年度）
+const PLAN_NAME: Record<string, string> = {
+  free: '未订阅',
+  monthly: '月度会员',
+  yearly: '年度会员',
+}
 
 const chartList = [
   { id: 'lin-yao', name: '林遥', relation: '我的命盘', dm: '乙木', mc: '申金', theme: '事业与节奏', birth: '1994-08-17 08:00', updated: '2026-07-24', read: '6/10', progress: 60, color: 'green' },
@@ -21,7 +29,7 @@ const activity = [
   { time: '2026-07-25 21:14', tag: '追问', text: '追问了', em: '「乙木在申月是不是特别累」' },
   { time: '2026-07-25 07:52', tag: '每日', text: '每日指引打卡第 31 天，并记下了当天的感受' },
   { time: '2026-07-24 22:41', tag: '报告', text: '读完第 06 章', em: '「关系与人际互动」' },
-  { time: '2026-07-24 10:03', tag: '订单', isOrder: true, text: '开通年度会员，订单 ', em: 'ZM20260724100312', href: '/admin/orders#order-ZM20260724100312' },
+  { time: '2026-07-24 10:03', tag: '订单', isOrder: true, text: '开通年度会员，订单 ', em: 'ZM20260724100312', href: '/me/orders#order-ZM20260724100312' },
   { time: '2026-07-24 09:48', tag: '命盘', isChart: true, text: '按真太阳时重算了自己的时柱，出生地校正为杭州' },
   { time: '2026-07-23 21:58', tag: '追问', text: '追问了', em: '「秋天做决定是不是该慢一点」' },
   { time: '2026-07-22 20:12', tag: '学习', text: '读完', em: '《十神关系怎么看得懂》', sub: '，本月第 9 篇' },
@@ -38,6 +46,9 @@ const recentQuestions = [
 
 export function Me() {
   const [menuOpen, setMenuOpen] = useState(false)
+  // 追问额度：以 meQuotaMeta 为真源，与 Orders 页同口径（已用 = 总额 - 剩余）
+  const quotaUsed = meQuotaMeta.total - meQuotaMeta.remaining
+  const planName = PLAN_NAME[meUser.membership] ?? '未订阅'
 
   return (
     <div className="dashboard-shell desktop-shell">
@@ -57,15 +68,15 @@ export function Me() {
           <a href="/chart/demo"><span className="icon" aria-hidden="true">📅</span>我的命盘</a>
           <a href="/chart/demo/report"><span className="icon" aria-hidden="true">📄</span>我的报告</a>
           <a href="/chart/demo/chat"><span className="icon" aria-hidden="true">💬</span>AI 追问</a>
-          <a href="/admin/orders"><span className="icon" aria-hidden="true">💼</span>订单与额度</a>
+          <a href="/me/orders"><span className="icon" aria-hidden="true">💼</span>订单与额度</a>
           <a href="/me/settings"><span className="icon" aria-hidden="true">⚙</span>设置与隐私</a>
         </nav>
         <div className="plan-card">
-          <strong>年度会员</strong>
-          <span>有效期至 <time dateTime="2027-07-24">2027-07-24</time></span>
+          <strong>{planName}</strong>
+          <span>有效期至 <time dateTime="2026-09-15">2026-09-15</time></span>
           <div className="plan-actions">
             <Link className="btn btn-small" to="/pricing">查看权益</Link>
-            <Link className="btn btn-small" to="/admin/orders">管理订阅</Link>
+            <Link className="btn btn-small" to="/me/orders">管理订阅</Link>
           </div>
         </div>
       </aside>
@@ -78,7 +89,7 @@ export function Me() {
               <a href="/chart/demo">我的命盘</a>
               <a href="/chart/demo/report">我的报告</a>
               <a href="/chart/demo/chat">AI 追问</a>
-              <a href="/admin/orders">订单与额度</a>
+              <a href="/me/orders">订单与额度</a>
               <a href="/me/settings">设置与隐私</a>
               <a href="/pricing">会员权益</a>
             </div>
@@ -89,7 +100,7 @@ export function Me() {
               <h1><span data-greeting>下午好</span>，<span data-greet-name>林遥</span></h1>
               <p>你已保存 4 份命盘，本月读完 6 章报告、追问 12 次；每日指引已连续 31 天。</p>
             </div>
-            <span className="meta-badge"><span aria-hidden="true">✓</span>年度会员 · 有效期至 2027-07-24</span>
+            <span className="meta-badge"><span aria-hidden="true">✓</span>{planName} · 有效期至 2026-09-15</span>
           </header>
 
           <section className="summary-grid" aria-label="今日概览">
@@ -121,9 +132,9 @@ export function Me() {
             <article className="paper-card summary-card quota-card">
               <div className="summary-label"><span aria-hidden="true">💬</span>追问额度</div>
               <p className="quota-lead">本月已用</p>
-              <div className="quota-number">12<small> / 20 次</small></div>
-              <div className="quota-meter-bar" role="progressbar" aria-label="本月追问额度" aria-valuemin={0} aria-valuemax={20} aria-valuenow={12} aria-valuetext="已用 12 次，共 20 次"><i style={{ width: '60%' }} /></div>
-              <p className="quota-copy">剩余 8 次 · <time dateTime="2026-08-01" data-quota-reset>2026-08-01</time> 重置</p>
+              <div className="quota-number">{quotaUsed}<small> / {meQuotaMeta.total} 次</small></div>
+              <div className="quota-meter-bar" role="progressbar" aria-label="本月追问额度" aria-valuemin={0} aria-valuemax={meQuotaMeta.total} aria-valuenow={quotaUsed} aria-valuetext={`已用 ${quotaUsed} 次，共 ${meQuotaMeta.total} 次`}><i style={{ width: `${(quotaUsed / meQuotaMeta.total) * 100}%` }} /></div>
+              <p className="quota-copy">剩余 {meQuotaMeta.remaining} 次 · <time dateTime={meQuotaMeta.resetDay} data-quota-reset>{meQuotaMeta.resetDay}</time> 重置</p>
               <Link className="quota-link" to="/chart/demo/chat">去追问<span aria-hidden="true">›</span></Link>
             </article>
           </section>
@@ -143,12 +154,12 @@ export function Me() {
 
           <section className="paper-card dashboard-section" aria-labelledby="month-title">
             <div className="section-heading">
-              <h2 className="section-title" id="month-title"><span aria-hidden="true">�</span>本月概览</h2>
-              <Link className="view-all" to="/admin/orders#quota">额度明细<span aria-hidden="true">›</span></Link>
+              <h2 className="section-title" id="month-title"><span aria-hidden="true">📊</span>本月概览</h2>
+              <Link className="view-all" to="/me/orders#quota">额度明细<span aria-hidden="true">›</span></Link>
             </div>
             <dl className="stat-row">
               <div className="stat-cell"><dt>读完章节</dt><dd>6 <small>章</small></dd></div>
-              <div className="stat-cell"><dt>AI 追问</dt><dd>12 <small>次 / 20</small></dd></div>
+              <div className="stat-cell"><dt>AI 追问</dt><dd>{quotaUsed} <small>次 / {meQuotaMeta.total}</small></dd></div>
               <div className="stat-cell"><dt>每日指引</dt><dd>31 <small>天连续</small></dd></div>
               <div className="stat-cell"><dt>学习文章</dt><dd>9 <small>篇</small></dd></div>
             </dl>
@@ -183,7 +194,7 @@ export function Me() {
           <section className="paper-card dashboard-section" aria-labelledby="activity-title">
             <div className="section-heading">
               <h2 className="section-title" id="activity-title"><span aria-hidden="true">⏱</span>最近活动</h2>
-              <Link className="view-all" to="/admin/orders">订单与额度<span aria-hidden="true">›</span></Link>
+              <Link className="view-all" to="/me/orders">订单与额度<span aria-hidden="true">›</span></Link>
             </div>
             <ol className="activity-list">
               {activity.map((a, i) => (
@@ -199,7 +210,7 @@ export function Me() {
           <section className="bottom-grid">
             <article className="paper-card recent-card" aria-labelledby="questions-title">
               <h2 id="questions-title"><span aria-hidden="true">💬</span>最近的 AI 追问</h2>
-              <p style={{ margin: '0 0 12px', color: 'var(--ink-muted)', fontSize: 'var(--text-2xs)', lineHeight: 'var(--leading-snug)' }}>本月已用 12 / 20 次，剩余 8 次。追问记录已同步到你的账户。</p>
+              <p style={{ margin: '0 0 12px', color: 'var(--ink-muted)', fontSize: 'var(--text-2xs)', lineHeight: 'var(--leading-snug)' }}>本月已用 {quotaUsed} / {meQuotaMeta.total} 次，剩余 {meQuotaMeta.remaining} 次。追问记录已同步到你的账户。</p>
               <table className="question-table">
                 <thead>
                   <tr><th scope="col">问题</th><th scope="col">时间</th><th scope="col">状态</th></tr>

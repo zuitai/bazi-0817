@@ -19,6 +19,9 @@ import { Compat } from './pages/Compat'
 import { Calendar } from './pages/Calendar'
 import { Daily } from './pages/Daily'
 import { Me } from './pages/Me'
+import { Pricing } from './pages/pricing/Pricing'
+import { Orders } from './pages/me/Orders'
+import { Settings } from './pages/me/Settings'
 import { LearnList } from './pages/learn/LearnList'
 import { LearnDetail } from './pages/learn/LearnDetail'
 import { CelebrityList } from './pages/celebrity/CelebrityList'
@@ -53,6 +56,9 @@ export const router = createBrowserRouter(
         { path: 'calendar', element: <Calendar /> },
         { path: 'daily', element: <Daily /> },
         { path: 'me', element: <Me /> },
+        { path: 'pricing', element: <Pricing /> },
+        { path: 'me/orders', element: <Orders /> },
+        { path: 'me/settings', element: <Settings /> },
         { path: 'learn', element: <LearnList /> },
         { path: 'learn/:slug', element: <LearnDetail /> },
         { path: 'celebrity', element: <CelebrityList /> },

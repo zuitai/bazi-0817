@@ -1,0 +1,170 @@
+// ============================================================
+// 文件作用：会员定价页（/pricing）—— 把全站挂着的定价入口真正落地
+// 使用方：  src/router.tsx（UserLayout children 内注册 pricing 路由）
+// 对外暴露：<Pricing>
+// 纪律：    desktop-shell + container-page 视觉；用 Card/Button/Badge；
+//           金额与次数只从 mocks/pricing.ts 真源读取，页面不裸硬编码；
+//           禁裸 hex，颜色/字号全走设计令牌；免责不承诺、不绝对化。
+// ============================================================
+
+import { Card } from '../../components/ui/Card'
+import { Button } from '../../components/ui/Button'
+import { Badge } from '../../components/ui/Badge'
+import { toast } from '../../components/ui/Toast'
+import { pricePlans, priceAddons, priceFAQ, priceBenefitMeta } from '../../mocks/pricing'
+import { meUser } from '../../mocks/me'
+
+// 会员档位展示名（对齐 me.ts / Orders.tsx，避免页面另造）
+const PLAN_NAME: Record<string, string> = {
+  free: '未订阅',
+  monthly: '月度会员',
+  yearly: '年度会员',
+}
+
+// 演示购买：不接支付，仅提示不可真实扣款（任务书约定，不跳支付/不放贷）
+function handleUpgrade(name: string) {
+  toast.info(`这是演示原型，不会真实扣款。您选择的「${name}」仅作交互演示。`)
+}
+
+export function Pricing() {
+  // 当前会员档位（mock 读 meUser.membership），用于「现有会员提示」
+  const activePlan = PLAN_NAME[meUser.membership] ?? '未订阅'
+  const isMember = meUser.membership !== 'free'
+
+  return (
+    <main className="container-page py-5" id="main">
+      {/* ============ 页头 ============ */}
+      <header className="text-center mb-10" style={{ marginTop: 'var(--page-gap)' }}>
+        <span className="text-2xs uppercase tracking-widest text-ink-muted mb-2 block">会员与权益</span>
+        <h1 className="serif-title text-4xl text-ink-strong mb-3">解锁完整解读</h1>
+        <p className="text-lg text-ink-secondary leading-snug" style={{ maxWidth: 560, margin: '0 auto' }}>
+          排盘免费、报告逐章解读。会员解锁完整报告的付费内容，并附 PDF 导出与每月追问额度，看清可核对的人生节律。
+        </p>
+      </header>
+
+      {/* ============ 三方案定价卡 ============ */}
+      <section className="grid gap-6 lg:grid-cols-3" aria-label="会员价格方案">
+        {pricePlans.map((plan) => {
+          const isRecommended = !!plan.recommended
+          const priceText = plan.key === 'free' ? '¥0' : plan.key === 'yearly' ? `¥${plan.yearlyPrice}` : `¥${plan.monthlyPrice}`
+          const period =
+            plan.key === 'yearly'
+              ? ' / 年'
+              : plan.key === 'monthly'
+              ? ' / 月'
+              : ''
+          return (
+            <Card
+              key={plan.key}
+              hoverLift
+              bordered={isRecommended}
+              className={`relative flex flex-col ${isRecommended ? 'shadow-sheen-lifted ring-2 ring-green' : ''}`}
+              padding="lg"
+            >
+              {isRecommended && (
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                  <Badge tone="gold">推荐</Badge>
+                </div>
+              )}
+              <div className="mb-4">
+                <h3 className="text-xl font-semibold mb-1">{plan.name}</h3>
+                <div className="flex items-baseline gap-2">
+                  <span className="text-display-figure text-ink" aria-label={`${priceText}${period}`}>
+                    {priceText}
+                    <span className="text-md text-ink-muted">{period}</span>
+                  </span>
+                </div>
+                {plan.key === 'yearly' && (
+                  <p className="text-2xs text-ink-muted mt-1">
+                    约 ¥{plan.monthlyPrice}/月 · 一次支付
+                  </p>
+                )}
+                {plan.key === 'monthly' && (
+                  <Badge tone="green" className="mt-1">
+                    {priceBenefitMeta.chatMonthly} 次追问 / 月
+                  </Badge>
+                )}
+              </div>
+              <ul className="space-y-2 mb-6 text-sm text-ink-secondary flex-1">
+                {plan.features.map((f) => (
+                  <li key={f} className="flex gap-2">
+                    <span aria-hidden="true" className="text-green">✓</span>
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
+              <Button
+                variant={plan.key === 'free' ? 'secondary' : 'primary'}
+                fullWidth
+                size="lg"
+                onClick={() => handleUpgrade(plan.name)}
+              >
+                {plan.cta}
+              </Button>
+            </Card>
+          )
+        })}
+      </section>
+
+      {/* ============ 现有会员提示 ============ */}
+      {isMember && (
+        <p className="text-center text-sm text-ink-muted mt-8" role="note">
+          您当前为<strong className="text-green">{activePlan}</strong>
+          （有效期至 {meUser.membershipExpireAt}），以下权益已生效。
+        </p>
+      )}
+
+      {/* ============ 追问加量包 ============ */}
+      <section className="mt-12" aria-labelledby="addons-title">
+        <h2 className="text-2xl text-center mb-2" id="addons-title">追问加量包</h2>
+        <p className="text-center text-sm text-ink-muted mb-6">
+          当本月 {priceBenefitMeta.chatMonthly} 次 AI 追问用完，可小额叠加；演示环境不产生真实扣款，叠加后追问额度立即可用。
+        </p>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {priceAddons.map((addon) => (
+            <Card key={addon.id} hoverLift padding="md">
+              <div className="flex items-center justify-between mb-2">
+                <strong className="text-md">{addon.name}</strong>
+                <span className="text-md text-green font-semibold">¥{addon.price}</span>
+              </div>
+              <p className="text-xs text-ink-muted mb-3">{addon.note}</p>
+              <Button variant="secondary" size="sm" fullWidth onClick={() => handleUpgrade(addon.name)}>
+                加购今日
+              </Button>
+            </Card>
+          ))}
+        </div>
+      </section>
+
+      {/* ============ 常见问题 FAQ ============ */}
+      <section className="mt-12" aria-labelledby="faq-title">
+        <h2 className="text-2xl text-center mb-4" id="faq-title">购买前常见问题</h2>
+        <div className="space-y-3" style={{ maxWidth: 'var(--reading-max)', margin: '0 auto' }}>
+          {priceFAQ.map((item) => (
+            <details key={item.q} className="paper-card p-4">
+              <summary className="cursor-pointer font-semibold text-md">{item.q}</summary>
+              <p className="mt-2 text-sm text-ink-secondary">{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      {/* ============ 主购买引导 CTA ============ */}
+      <section className="text-center mt-14 mb-10">
+        <Badge tone="gold">会员权益</Badge>
+        <h2 className="text-3xl mt-3">现在开通，立即解锁完整解读</h2>
+        <p className="text-sm text-ink-muted mt-2">
+          演示原型，不会真实扣款；开通后会员与追问额度即时生效。
+        </p>
+        <div className="mt-5">
+          <Button size="lg" onClick={() => handleUpgrade('升级会员')} aria-haspopup="dialog">
+            升级会员
+          </Button>
+        </div>
+        <p className="mt-4 text-xs text-ink-muted">
+          所有命理内容仅供娱乐参考，不构成医疗、投资、法律或婚恋决策建议。
+        </p>
+      </section>
+    </main>
+  )
+}
