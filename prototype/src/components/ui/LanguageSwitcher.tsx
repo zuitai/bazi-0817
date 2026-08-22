@@ -3,7 +3,8 @@
 // 使用方：  UserLayout 顶栏
 // 对外暴露：<LanguageSwitcher>
 // 纪律：    当前项 = 绿色高亮 + 字色变绿（与旧项目语言菜单一致）；
-//           用 useOverlay 接管外部点击关闭 + Esc 关闭（§8）；
+//           用 useOverlay 接管 Esc 关闭 + document 级外点关闭（§8）——
+//           下拉没有遮罩层，必须走 closeOnOutsidePointer 才能外点关闭（遮罩方案对它无效）；
 //           当前语言读/写 localStorage（key: lang），解析失败兜底 zh-Hans；
 //           触发按钮 aria-haspopup="listbox"，下拉 ul[role=listbox] + 项 role=option
 // ============================================================
@@ -36,7 +37,8 @@ export function LanguageSwitcher() {
   const { containerRef } = useOverlay({
     open,
     onClose: () => setOpen(false),
-    trapFocus: false, // 下拉框无需焦点陷阱，仅外部点击 + Esc
+    trapFocus: false, // 下拉框无需焦点陷阱
+    closeOnOutsidePointer: true, // 无遮罩浮层：靠 document 级 pointerdown 实现外点关闭
   })
 
   return (

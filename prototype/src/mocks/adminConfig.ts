@@ -1,8 +1,18 @@
 // ============================================================
-// 文件作用：管理端配置管理 mock（模型/订阅/排盘默认规则/提示词模板 多 Tab）
-// 使用方：  src/pages/admin/AdminConfig.tsx
-// 对外暴露：adminConfig
+// 文件作用：管理端配置管理 mock（模型/订阅/排盘默认规则/提示词模板 多 Tab + 五语言中文映射）
+// 使用方：  src/pages/admin/AdminConfig.tsx、src/pages/admin/AdminContent.tsx
+// 对外暴露：adminConfig、langLabelZh
 // ============================================================
+
+// 五语言键 → 中文展示名（管理端铁律"界面不出现英文标签"的单一真源：
+// 提示词模板 Tab 与内容管理多语言 Tab 均从这里取，避免两处各写一份）
+export const langLabelZh: Record<string, string> = {
+  'zh-Hans': '简体中文',
+  'zh-Hant': '繁體中文',
+  en: '英语',
+  ja: '日语',
+  ko: '韩语',
+}
 
 export const adminConfig = {
   model: [
@@ -11,8 +21,9 @@ export const adminConfig = {
     { key: 'deepseek-reasoner', label: 'DeepSeek Reasoner（特殊）', enabled: false, weight: 5 },
   ],
   subscription: {
-    monthlyCents: 4900,
-    yearlyCents: 49900,
+    // 定价口径（2026-08-21 拍板）：月 ¥39 / 年 ¥328，与用户端 pricing 严格一致
+    monthlyCents: 3900,
+    yearlyCents: 32800,
     currency: 'CNY',
     trialDays: 0,
     paywallNotice: 'AI 内容全部需付费解锁；非会员可见试读摘要。',

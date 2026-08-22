@@ -3,11 +3,14 @@
 // 使用方：  路由 /login
 // 对外暴露：<Login>
 // 纪律：    auth-page / auth-shell / auth-intro / auth-panel / oauth-row / auth-divider / auth-tabs / auth-form / auth-field / auth-input-shell / password-toggle / code-button / terms-label 全部 1:1 复刻
-// 扩展：    密码/验证码/重置表单已加内联校验与 SPA 跳转（不再无校验直连 /me）；密码可显示/隐藏；重置成功显示回执
+// 扩展：    密码/验证码/重置表单已加内联校验与 SPA 跳转（不再无校验直连 /me）；密码可显示/隐藏；重置成功显示回执；
+//           「创建一个新账户」为诚实占位（注册尚未上线，点击 toast 说明，不再挂无人读取的 ?register=1 死链）；
+//           Apple 登录继续前必须勾选《服务条款》；「获取验证码」先校验手机号格式再进入倒计时；
+//           登录方式 Tab 带 role=tabpanel 关联与 ←/→ 方向键切换；微信二维码配 mm:ss 真实倒计时
 // ============================================================
 
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { toast } from '../components/ui/Toast'
 
 export function Login() {
@@ -27,7 +30,31 @@ export function Login() {
   // 清空所有内联错误
   const clearErrors = () => setErrors({})
 
+  // —— 微信二维码倒计时：进入微信视图时从 5:00 开始递减，到 0 提示过期，刷新重置 ——
+  const QR_TOTAL_SECONDS = 300
+  const [qrSecondsLeft, setQrSecondsLeft] = useState(QR_TOTAL_SECONDS)
+  useEffect(() => {
+    if (view !== 'wechat') return
+    setQrSecondsLeft(QR_TOTAL_SECONDS)
+    const timer = window.setInterval(() => {
+      setQrSecondsLeft((s) => (s > 0 ? s - 1 : 0))
+    }, 1000)
+    return () => window.clearInterval(timer)
+  }, [view])
+  // mm:ss 格式（分钟不补零，对齐「有效期 5:00」的读法）
+  const qrTimeLabel = `${Math.floor(qrSecondsLeft / 60)}:${String(qrSecondsLeft % 60).padStart(2, '0')}`
+
+  // 验证码倒计时：仅在校验通过后启动
   const handleSendCode = () => {
+    // 先校验手机号格式，不合格则内联报错且不进入倒计时
+    const phoneInput = document.getElementById('login-phone') as HTMLInputElement | null
+    const phone = (phoneInput?.value ?? '').trim()
+    if (!/^1\d{10}$/.test(phone)) {
+      setErrors({ 'login-phone': phone ? '请输入 11 位有效手机号' : '请先输入手机号' })
+      phoneInput?.focus()
+      return
+    }
+    clearErrors()
     setSending(true)
     setCountdown(60)
     const id = window.setInterval(() => {
@@ -40,6 +67,17 @@ export function Login() {
         return c - 1
       })
     }, 1000)
+  }
+
+  // 登录方式 Tab：←/→ 在两个 Tab 间循环切换并把焦点移过去（§8 键盘可操作）
+  const TAB_KEYS = ['password', 'code'] as const
+  const handleTablistKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+    e.preventDefault()
+    const idx = TAB_KEYS.indexOf(tab)
+    const nextKey = TAB_KEYS[(idx + (e.key === 'ArrowRight' ? 1 : TAB_KEYS.length - 1)) % TAB_KEYS.length]
+    setTab(nextKey)
+    document.getElementById(`login-tab-${nextKey}`)?.focus()
   }
 
   // 邮箱格式：简单正则校验
@@ -124,13 +162,21 @@ export function Login() {
               </div>
               <div className="auth-divider">或使用账号登录</div>
 
-              <div className="auth-tabs" role="tablist" aria-label="登录方式">
-                <button className="auth-tab" type="button" role="tab" aria-selected={tab === 'password'} onClick={() => setTab('password')} id="login-tab-password">密码登录</button>
-                <button className="auth-tab" type="button" role="tab" aria-selected={tab === 'code'} onClick={() => setTab('code')} id="login-tab-code">验证码登录</button>
+              <div className="auth-tabs" role="tablist" aria-label="登录方式" onKeyDown={handleTablistKeyDown}>
+                <button
+                  className="auth-tab" type="button" role="tab"
+                  aria-selected={tab === 'password'} aria-controls="login-panel-password"
+                  tabIndex={tab === 'password' ? 0 : -1}
+                  onClick={() => setTab('password')} id="login-tab-password">密码登录</button>
+                <button
+                  className="auth-tab" type="button" role="tab"
+                  aria-selected={tab === 'code'} aria-controls="login-panel-code"
+                  tabIndex={tab === 'code' ? 0 : -1}
+                  onClick={() => setTab('code')} id="login-tab-code">验证码登录</button>
               </div>
 
               {tab === 'password' && (
-                <form className="auth-form" data-auth-form="login" noValidate onSubmit={handlePasswordSubmit}>
+                <form className="auth-form" data-auth-form="login" noValidate role="tabpanel" id="login-panel-password" aria-labelledby="login-tab-password" onSubmit={handlePasswordSubmit}>
                   <div className="auth-field">
                     <label htmlFor="login-email">邮箱</label>
                     <div className="auth-input-shell"><span aria-hidden="true">📧</span><input id="login-email" name="email" type="email" placeholder="name@example.com" required onChange={clearErrors} /><span /></div>
@@ -151,7 +197,7 @@ export function Login() {
               )}
 
               {tab === 'code' && (
-                <form className="auth-form" data-code-login noValidate onSubmit={handleCodeSubmit}>
+                <form className="auth-form" data-code-login noValidate role="tabpanel" id="login-panel-code" aria-labelledby="login-tab-code" onSubmit={handleCodeSubmit}>
                   <div className="auth-field">
                     <label htmlFor="login-phone">手机号</label>
                     <div className="auth-input-shell"><span aria-hidden="true">👤</span><input id="login-phone" name="phone" type="tel" inputMode="numeric" maxLength={11} placeholder="11 位手机号" required onChange={clearErrors} /><span /></div>
@@ -168,7 +214,8 @@ export function Login() {
                 </form>
               )}
 
-              <p className="auth-switch">还没有账户？ <Link to="/login?register=1">创建一个新账户</Link></p>
+              {/* 注册尚未上线：诚实占位（toast 说明），替换原先无人读取的 ?register=1 死链 */}
+              <p className="auth-switch">还没有账户？ <button className="text-button" type="button" onClick={() => toast.info('注册即将上线，敬请期待')}>创建一个新账户</button></p>
               <p className="auth-legal">登录即表示你同意<button className="text-button" type="button" onClick={() => toast.info('服务条款文档即将上线')}>《服务条款》</button>与<button className="text-button" type="button" onClick={() => toast.info('隐私政策文档即将上线')}>《隐私政策》</button>。你可以随时导出或删除全部数据。</p>
             </div>
           )}
@@ -218,8 +265,12 @@ export function Login() {
                     })}
                   </svg>
                 </div>
-                <p className="qr-meta">二维码有效期 <b>5:00</b></p>
-                <button className="btn btn-small" type="button" onClick={() => toast.success('二维码已刷新')}><span aria-hidden="true">🔄</span>刷新二维码</button>
+                <p className="qr-meta">
+                  {qrSecondsLeft > 0
+                    ? <>二维码有效期 <b>{qrTimeLabel}</b></>
+                    : '二维码已过期，请点击下方刷新'}
+                </p>
+                <button className="btn btn-small" type="button" onClick={() => { setQrSecondsLeft(QR_TOTAL_SECONDS); toast.success('二维码已刷新') }}><span aria-hidden="true">🔄</span>刷新二维码</button>
               </div>
               <p className="auth-hint is-spaced">授权后我们只会获取你的微信昵称与头像，不会获取好友关系或聊天内容。</p>
               <p className="auth-switch">无法扫码？<button className="text-button" type="button" onClick={() => { setView('main'); setTab('code') }}>改用手机验证码登录</button></p>
@@ -240,7 +291,14 @@ export function Login() {
               <div className="auth-form is-spaced">
                 <label className="terms-label" htmlFor="apple-hide-email"><input id="apple-hide-email" type="checkbox" defaultChecked /><span>隐藏我的真实邮箱，改用 Apple 转发地址</span></label>
                 <label className="terms-label" htmlFor="apple-terms-register"><input id="apple-terms-register" type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} /><span>我已阅读并同意<button className="text-button" type="button" onClick={() => toast.info('服务条款文档即将上线')}>《服务条款》</button>与<button className="text-button" type="button" onClick={() => toast.info('隐私政策文档即将上线')}>《隐私政策》</button>。</span></label>
-                <button className="btn btn-primary auth-submit" type="button" onClick={() => navigate('/me')}><span aria-hidden="true">✓</span>继续</button>
+                <button
+                  className="btn btn-primary auth-submit" type="button"
+                  onClick={() => {
+                    // 继续 = 模拟 Apple 授权成功；未勾选条款时拦截并给出可见反馈（不静默）
+                    if (!agreed) { toast.error('请先阅读并同意《服务条款》与《隐私政策》'); return }
+                    navigate('/me')
+                  }}
+                ><span aria-hidden="true">✓</span>继续</button>
               </div>
             </div>
           )}

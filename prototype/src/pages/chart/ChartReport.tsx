@@ -6,12 +6,20 @@
 //           chapter-paper / evidence-chips / luck-section / luck-step / evidence-sidebar / save-note 保留；
 //           首屏生成状态机（GeneratingSkeleton → 完成；失败重试 + 取消兜底）；reportSections 5 章 locked 折叠为会员解锁（UnlockGuideModal）；
 //           章节目录当前章高亮 + 快捷跳转锚点；导出 PDF / 收藏接 toast；命盘标签真实切换
+// 批次 A：  超时守卫移入 startGenerating（重试后新链同样受守卫）；person-select 接 useOverlay
+//           （Esc / 外点关闭，无遮罩浮层走 closeOnOutsidePointer）；目录「会员章」🔒 由 section.locked 驱动；
+//           toc-feedback 播报章节切换；阅读进度随滚动回写（scrollspy + rAF 节流），完成态显示「已读完」；
+//           smooth 滚动尊重 prefers-reduced-motion；锚点补 scroll-margin-top 防 sticky 头遮挡；
+//           「约 1–2 分钟」「查看缓存版」改为诚实表述；收藏点击后置实心并禁用；
+//           首屏生成链的启动与定时器清理合入同一 effect（StrictMode 双挂载安全，
+//           打回修复：原 startedRef 防重入会在 dev 双执行序列下永久卡死生成中）
 // ============================================================
 
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { GeneratingSkeleton } from '../../components/ui/GeneratingSkeleton'
 import { UnlockGuideModal } from '../../components/ui/UnlockGuideModal'
+import { useOverlay } from '../../components/ui/useOverlay'
 import { toast } from '../../components/ui/Toast'
 import { reportSections, reportMeta, type ReportSection } from '../../mocks/report'
 
@@ -19,11 +27,11 @@ import { reportSections, reportMeta, type ReportSection } from '../../mocks/repo
 type Phase = 'generating' | 'failed' | 'done'
 /** 生成骨架展示时长（原型示意；真实为 AI 流式生成） */
 const GEN_MS = 1600
-/** 生成超时（原型抢占式：超 30s 提示重试） */
+/** 生成超时守卫时长（§6：页面内任何"生成中"超过 30 秒 → 提示可能超时并可取消） */
 const GEN_TIMEOUT_MS = 30000
 
 // ---------- 目录章节 ----------
-interface NavChapter { id: string; no: string; name: string }
+interface NavChapter { id: string; no: string; name: string; locked: boolean }
 
 // ---------- 命盘切换（mock 仅一份 reportSections；此处分标签示意真实切换，正文共用同一份原型数据） ----------
 const personTabs = [
@@ -32,15 +40,26 @@ const personTabs = [
   { key: 'zhouyan', name: '周砚', relation: '伴侣', birthDate: '1992-05-06', tag: '未读' },
 ]
 
-/** 由 reportSections 派生侧栏目录（章节横向序即当前章跳转目标） */
+/** 由 reportSections 派生侧栏目录（章节横向序即当前章跳转目标；locked 随真源透传驱动 🔒 展示） */
 function buildChapters(sections: ReportSection[]): NavChapter[] {
-  return sections.map((sec, ix) => ({ id: sec.id, no: String(ix + 1).padStart(2, '0'), name: sec.title }))
+  return sections.map((sec, ix) => ({ id: sec.id, no: String(ix + 1).padStart(2, '0'), name: sec.title, locked: sec.locked }))
+}
+
+/** 用户偏好减弱动效时改用瞬时跳转（§8：prefers-reduced-motion 下禁用滚动动画） */
+function prefersReducedMotion(): boolean {
+  return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
 /** 单个章节正文：免费摘要 + 依据；locked 时正文折叠为会员引导 */
 function ChapterCard({ section, onUnlock, current }: { section: ReportSection; onUnlock: (s: ReportSection) => void; current: boolean }) {
   return (
-    <article className={`paper-card p-4 sm:p-6${current ? ' border border-line-strong' : ''}`} id={section.id} aria-current={current ? 'true' : undefined}>
+    // scroll-margin-top：锚点落点让开 sticky 头部高度（与 report.css 中 .block 的既有先例同口径）
+    <article
+      className={`paper-card p-4 sm:p-6${current ? ' border border-line-strong' : ''}`}
+      id={section.id}
+      style={{ scrollMarginTop: 'calc(var(--header-h) + var(--space-4))' }}
+      aria-current={current ? 'true' : undefined}
+    >
       <h2 className="serif-title text-xl text-ink flex items-center gap-2">
         <span className="text-ink-muted">{section.icon}</span> {section.title}
       </h2>
@@ -78,51 +97,99 @@ export function ChartReport() {
   const [unlockFor, setUnlockFor] = useState<ReportSection | null>(null)
   const [activeTab, setActiveTab] = useState(0)
   const [currentChapter, setCurrentChapter] = useState<string>(reportSections[0]?.id ?? '')
+  const [readPercent, setReadPercent] = useState(0) // 阅读进度百分比（scrollspy 回写）
+  const [tocAnnounce, setTocAnnounce] = useState('') // 目录 aria-live 播报文本
   const [personOpen, setPersonOpen] = useState(false) // 命盘下拉展开
+  const [favorited, setFavorited] = useState(false) // 收藏状态（一次性）
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const guardRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const doneRef = useRef<boolean>(false)
+  const spyTickingRef = useRef(false)
 
   const chapters = buildChapters(reportSections)
   const activePerson = personTabs[activeTab]
 
-  // 清理定时器
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
+  // 命盘下拉的交互三件套：Esc 关闭 + document 级外点关闭（无遮罩浮层的标准接法，
+  // 与 LanguageSwitcher 同款）；下拉无需焦点陷阱
+  const { containerRef: personSelectRef } = useOverlay<HTMLDivElement>({
+    open: personOpen,
+    onClose: () => setPersonOpen(false),
+    trapFocus: false,
+    closeOnOutsidePointer: true,
+  })
 
-  // 首屏进入生成态；抢占式超时 ≥30s 仍未完成 → 失败重试
+  // 首屏进入生成链：启动与清理合入同一个 effect——React 18 StrictMode（dev）下
+  // effect 按 setup→cleanup→setup 双执行，cleanup 清掉定时器后重挂 setup 会自然
+  // 重启生成链；不能用 startedRef 之类防重入标记，否则「定时器被模拟卸载清光 +
+  // 重挂不再重启」会让页面永久卡在生成中。生产单次挂载行为不变。
   useEffect(() => {
     startGenerating()
-    const guard = setTimeout(() => { if (!doneRef.current) doFail() }, GEN_TIMEOUT_MS)
-    return () => clearTimeout(guard)
+    return () => {
+      // 卸载 / StrictMode 模拟卸载：生成主定时器 + 超时守卫一并清
+      if (timer.current) clearTimeout(timer.current)
+      if (guardRef.current) clearTimeout(guardRef.current)
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // 进入生成态
+  // 完成态启动 scrollspy：正文滚动时回写「当前章高亮 + 阅读进度条」，rAF 节流
+  useEffect(() => {
+    if (phase !== 'done') return
+    /** 判定线（视口 35% 高度）之上最近的章节即当前章；滚到页底记 100% */
+    const update = () => {
+      spyTickingRef.current = false
+      const line = window.innerHeight * 0.35
+      let idx = 0
+      reportSections.forEach((sec, i) => {
+        const el = document.getElementById(sec.id)
+        if (el && el.getBoundingClientRect().top <= line) idx = i
+      })
+      if (reportSections[idx]) setCurrentChapter(reportSections[idx].id)
+      const doc = document.documentElement
+      const atBottom = window.scrollY + window.innerHeight >= doc.scrollHeight - 40
+      setReadPercent(atBottom ? 100 : Math.round(((idx + 1) / Math.max(reportSections.length, 1)) * 100))
+    }
+    const onScroll = () => {
+      if (spyTickingRef.current) return
+      spyTickingRef.current = true
+      requestAnimationFrame(update)
+    }
+    update() // 进入完成态先校准一次
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [phase])
+
+  // 进入生成态；超时守卫在链内注册——首屏与每次「重试」的新链都各自带守卫
   function startGenerating() {
     doneRef.current = false
     setPhase('generating')
     if (timer.current) clearTimeout(timer.current)
+    if (guardRef.current) clearTimeout(guardRef.current)
     timer.current = setTimeout(() => { doneRef.current = true; setPhase('done') }, GEN_MS)
+    guardRef.current = setTimeout(() => { if (!doneRef.current) doFail() }, GEN_TIMEOUT_MS)
   }
 
   // 失败（显式，供抢占超时 / 取消使用）
   function doFail() {
     if (timer.current) clearTimeout(timer.current)
+    if (guardRef.current) clearTimeout(guardRef.current)
     setPhase('failed')
   }
 
-  // 取消 / 超时：进入失败，给「重试 / 查看缓存」
+  // 取消 / 超时：进入失败，给「重试 / 先浏览免费摘要」（GeneratingSkeleton 内置秒表超 30s 后取消按钮出现，直达此处）
   const handleCancelGenerate = () => {
     doFail()
     toast.info('生成已暂停，可点「重试」继续')
   }
 
-  // 失败区按钮：重试
+  // 失败区按钮：重试（startGenerating 内会重新挂守卫）
   const handleRetry = () => startGenerating()
 
-  // 章节跳转：设当前章 + 滚动到锚点
-  const jumpToChapter = (sec: ReportSection) => {
-    setCurrentChapter(sec.id)
-    document.getElementById(sec.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  // 章节跳转：设当前章 + 播报 + 滚动到锚点（减弱动效偏好下用瞬时定位）
+  const jumpToChapter = (ch: NavChapter) => {
+    setCurrentChapter(ch.id)
+    setTocAnnounce(`已跳转到第 ${ch.no} 章 · ${ch.name}`)
+    document.getElementById(ch.id)?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })
   }
 
   // 命盘切换（真实切换标签；正文共用同一份原型，切换后标题与 toast 反映）
@@ -135,9 +202,15 @@ export function ChartReport() {
   // 解锁入口 → 弹会员引导
   const openUnlock = (sec: ReportSection) => setUnlockFor(sec)
 
-  // 导出 / 收藏：接入 toast
+  // 导出 PDF：toast 占位
   const exportPdf = () => toast.info('导出 PDF（原型演示，已进入生成队列）')
-  const favorite = () => toast.success('已收藏本份报告（原型演示）')
+
+  // 收藏：一次性动作，收藏后置实心并禁用（不再可重复触发）
+  const favorite = () => {
+    if (favorited) return
+    setFavorited(true)
+    toast.success('已收藏本份报告（原型演示）')
+  }
 
   return (
     <div className="reader-shell desktop-shell">
@@ -145,9 +218,9 @@ export function ChartReport() {
       <aside className="chapter-sidebar">
         <div className="reading-head">
           <span className="reading-label">阅读进度</span>
-          <span className="reading-percent">{phase === 'done' ? '自由' : '—'}</span>
+          <span className="reading-percent">{phase === 'done' ? (readPercent >= 100 ? '已读完' : `${readPercent}%`) : '—'}</span>
         </div>
-        <span className="progress-track"><span style={{ width: phase === 'done' ? '100%' : '0%' }} /></span>
+        <span className="progress-track"><span style={{ width: phase === 'done' ? `${readPercent}%` : '0%' }} /></span>
         <p className="reading-count">共 {chapters.length} 章</p>
 
         <div className="toc-title">报告目录<small>{chapters.length} 章</small></div>
@@ -160,22 +233,21 @@ export function ChartReport() {
                 type="button"
                 className={`chapter-link${isCurrent ? ' is-current' : ''}`}
                 data-current={isCurrent ? 'true' : undefined}
-                onClick={() => {
-                  const sec = reportSections.find((s) => s.id === ch.id)
-                  if (sec) jumpToChapter(sec)
-                }}
+                onClick={() => jumpToChapter(ch)}
               >
                 <span className="chapter-no">{ch.no}</span>
                 <span className="chapter-link-main">
                   <span className="chapter-name">{ch.name}</span>
-                  <span className="chapter-time">会员章</span>
+                  {/* 会员/免费标记由数据真源 section.locked 驱动，不再硬编码 */}
+                  <span className="chapter-time">{ch.locked ? '会员章' : '免费章'}</span>
                 </span>
-                <em className="chapter-state">🔒</em>
+                {ch.locked && <em className="chapter-state">🔒</em>}
               </button>
             )
           })}
         </nav>
-        <p className="toc-feedback" role="status" aria-live="polite" />
+        {/* 章节切换播报区（读屏用户通过 aria-live 感知跳转结果） */}
+        <p className="toc-feedback" role="status" aria-live="polite">{tocAnnounce}</p>
         <Link className="back-report" to="/chart/new"><span aria-hidden="true">＋</span>为新的人创建命盘</Link>
       </aside>
 
@@ -186,21 +258,22 @@ export function ChartReport() {
         {/* 命盘切换 */}
         <div className="person-switcher" data-person-switcher>
           <label className="person-select-label" htmlFor="person-select">当前阅读：</label>
-          <div className="person-select">
-            <button className="person-select-trigger" type="button" aria-haspopup="true" aria-expanded={personOpen} onClick={() => setPersonOpen((v) => !v)}>
+          <div className={`person-select${personOpen ? ' is-open' : ''}`} ref={personSelectRef}>
+            <button className="person-select-trigger" type="button" aria-haspopup="listbox" aria-expanded={personOpen} onClick={() => setPersonOpen((v) => !v)}>
               <span className="person-select-current">
                 <strong>{activePerson.name} · 分章报告</strong>
                 <small>{activePerson.relation} · {activePerson.birthDate} · {activePerson.tag}</small>
               </span>
               <span className="person-select-chevron" aria-hidden="true"><span>⌄</span></span>
             </button>
-            <div className="person-select-panel" hidden={!personOpen}>
+            <div className="person-select-panel" role="listbox" aria-label="选择命盘" hidden={!personOpen}>
               <div className="person-select-list">
                 <div className="person-group-label">我的命盘 <span>{personTabs.length}</span></div>
                 {personTabs.map((tab, idx) => (
                   <button
                     key={tab.key}
                     type="button"
+                    role="option"
                     className={`person-option${activeTab === idx ? ' is-active' : ''}`}
                     aria-selected={activeTab === idx}
                     onClick={() => switchPerson(idx)}
@@ -231,13 +304,21 @@ export function ChartReport() {
             </div>
             <div className="head-actions">
               <button className="btn btn-small" type="button" onClick={exportPdf}><span aria-hidden="true">⬇</span>导出 PDF</button>
-              <button className="btn btn-small" type="button" onClick={favorite}><span aria-hidden="true">☆</span>收藏</button>
+              <button
+                className="btn btn-small"
+                type="button"
+                onClick={favorite}
+                disabled={favorited}
+                aria-pressed={favorited}
+              >
+                <span aria-hidden="true">{favorited ? '★' : '☆'}</span>{favorited ? '已收藏' : '收藏'}
+              </button>
               <Link className="btn btn-small btn-quiet" to="/pricing"><span aria-hidden="true">🛡</span>会员权益</Link>
             </div>
           </header>
         </div>
 
-        {/* 生成态 */}
+        {/* 生成态（骨架内置秒表超 30s 自动出现「取消」，回调真实可达） */}
         {phase === 'generating' && (
           <div className="chapter-paper">
             <GeneratingSkeleton
@@ -246,7 +327,8 @@ export function ChartReport() {
               cancellable
               onCancel={handleCancelGenerate}
             />
-            <p className="reading-count" role="status" aria-live="polite">AI 正在整合 {chapters.length} 个章节（约 1–2 分钟）</p>
+            {/* 时长表述与 GEN_MS 一致，不夸大等待时间 */}
+            <p className="reading-count" role="status" aria-live="polite">AI 正在整合 {chapters.length} 个章节（原型演示约 {Math.ceil(GEN_MS / 1000)} 秒完成）</p>
           </div>
         )}
 
@@ -254,10 +336,11 @@ export function ChartReport() {
         {phase === 'failed' && (
           <div className="paper-card p-4 sm:p-6 mt-4 border border-red-line bg-red-soft">
             <p className="serif-title text-lg text-ink">报告生成失败</p>
-            <p className="text-sm text-ink-secondary mt-1">请检查网络后重试，也可先查看已生成章节。</p>
+            <p className="text-sm text-ink-secondary mt-1">请检查网络后重试，也可先浏览已完成章节的免费摘要。</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <button className="btn btn-primary" type="button" onClick={handleRetry}>重试</button>
-              <button className="btn" type="button" onClick={() => setPhase('done')}>查看缓存版</button>
+              {/* 诚实措辞：此处实际渲染的是各章免费摘要部分，并非完整缓存 */}
+              <button className="btn" type="button" onClick={() => setPhase('done')}>先浏览免费摘要</button>
             </div>
           </div>
         )}

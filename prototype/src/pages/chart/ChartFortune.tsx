@@ -2,13 +2,16 @@
 // 文件作用：大运流年页（时间轴 + 8 步逐年 + 流年卡 + AI 深度解读会员块）
 // 使用方：  路由 /chart/:id/fortune
 // 对外暴露：<ChartFortune>
-// 纪律：    时间轴绿圆点（与规范一致）；趋势色点 + 文字标签；
-//           非会员点「AI 深度解读」→ 弹解锁引导（UnlockGuideModal）；锁定区「解锁完整解读」→ 生成骨架（GeneratingSkeleton）→ 完成展示会员解读占位；
-//           取消兜底返回锁定态（loading → 完成 / 取消）
+// 纪律：    时间轴绿圆点移动端与桌面均显示（移动端为简化竖线结构）；
+//           趋势色点 + 文字标签；
+//           所有 AI 生成入口（含锁定区主 CTA）一律先弹 UnlockGuideModal，
+//           弹窗内点"开通并解锁"（onConfirm → startGenerating）确认后才进入生成，
+//           禁止直通生成（老板拍板项，见 docs/决策/2026-08-21）；
+//           状态机四态：locked / generating / done / error，失败可重试；
+//           页头展示人物与日主口径，不暴露对用户无意义的盘面 ID
 // ============================================================
 
 import { useEffect, useRef, useState } from 'react'
-import { useParams } from 'react-router-dom'
 import { Card } from '../../components/ui/Card'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
@@ -19,39 +22,45 @@ import { fortuneSteps, liunianList } from '../../mocks/fortune'
 
 const trendTone = { 吉: 'good-soft', 平: 'neutral-soft', 忌: 'bad-soft' } as const
 
-// 释义生成阶段：锁定 / 生成中 / 已完成
-type AiPhase = 'locked' | 'generating' | 'done'
+// 释义生成阶段：锁定 / 生成中 / 已完成 / 失败
+type AiPhase = 'locked' | 'generating' | 'done' | 'error'
 /** 生成骨架展示时长（原型示意，真实为 AI 流式生成） */
 const AI_DONE_MS = 1200
 
-// 会员深度解读结果占位（纯示意，实际由 AI 生成）
+// 会员深度解读结果占位（纯示意，实际由 AI 生成；十神措辞与乙木日主口径一致）
 const aiDeepRead = {
   title: 'AI 深度解读 · 近 12 年流年节奏',
   lead: '这一份盘以喜用神补水、木为主线。流年的吉忌是结构框架，具体应对需结合现实条件参考。',
   points: [
-    { year: '2026 · 丙午', text: '火旺泄木、又逢食神主事，输出通道打开，宜把上半年铺开的事收成几个可交付的结果。', tone: '结构倾向偏忙' },
-    { year: '2027 · 丁未', text: '官杀（火）持续偏重，节奏上宜守不宜攻；上半年提前安排复盘与减负。', tone: '结构倾向偏紧' },
+    { year: '2026 · 丙午', text: '火旺泄木、又逢伤官主事，输出通道打开，宜把上半年铺开的事收成几个可交付的结果。', tone: '结构倾向偏忙' },
+    { year: '2027 · 丁未', text: '食伤（火）持续泄秀，节奏上宜守不宜攻；上半年提前安排复盘与减负。', tone: '结构倾向偏紧' },
     { year: '2030 · 庚戌', text: '正官透出、财库入库，规则感与稳定回报的倾向变强，适合把资源归拢。', tone: '结构倾向偏稳' },
   ],
 }
 
 export function ChartFortune() {
-  const { id } = useParams()
   // 解锁引导弹窗开关（UnlockGuideModal 内部已用 useOverlay 桥接 Esc/外部点击/焦点陷阱）
   const [unlockOpen, setUnlockOpen] = useState(false)
   const [phase, setPhase] = useState<AiPhase>('locked')
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // 生成尝试计数：驱动「每第 3 次模拟失败」的确定性演示规则
+  const attempts = useRef(0)
 
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
 
-  // 进入生成态：先骨架，到时后直接进「完成」
+  // 进入生成态：先骨架，到时后进「完成」或「失败」。
+  // 原型演示规则：每第 3 次生成模拟一次失败（确定性、可复现），
+  // 用于展示 error 态与重试分支；真实工程中由接口结果驱动。
   const startGenerating = () => {
+    attempts.current += 1
+    const willFail = attempts.current % 3 === 0
     setPhase('generating')
     if (timer.current) clearTimeout(timer.current)
-    timer.current = setTimeout(() => setPhase('done'), AI_DONE_MS)
+    timer.current = setTimeout(() => setPhase(willFail ? 'error' : 'done'), AI_DONE_MS)
   }
 
-  // 付费墙入口 / 锁定区的解锁入口 → 弹窗（生成中禁止重复触发）
+  // 所有解锁入口（付费墙按钮 / 锁定区主 CTA / 了解会员）统一先弹引导弹窗，
+  // 生成中禁止重复触发；弹窗内不做任何直通生成。
   const handleUnlockClick = () => {
     if (phase === 'generating') return
     setUnlockOpen(true)
@@ -68,7 +77,8 @@ export function ChartFortune() {
     <div className="container-page py-5">
       <span className="eyebrow">大运流年</span>
       <h1 className="page-title text-ink mt-2 mb-1">大运流年</h1>
-      <p className="text-base text-ink-secondary mb-5">盘面 ID：{id} · 基于扶抑法喜忌评估</p>
+      {/* 人物与口径展示，替代对用户无意义的盘面 ID */}
+      <p className="text-base text-ink-secondary mb-5">林遥 · 乙木日主 · 基于扶抑法喜忌评估</p>
 
       <Card bordered padding="lg">
         <div className="section-heading">
@@ -76,13 +86,13 @@ export function ChartFortune() {
           <span className="text-2xs text-ink-muted">每步 10 年 · 共 8 步</span>
         </div>
         <div className="relative">
-          {/* 时间轴线（绿色） */}
-          <div className="absolute left-4 top-0 bottom-0 w-px bg-green-line hidden md:block" />
+          {/* 时间轴线（绿色）：移动端也保留简化竖线结构，桌面加宽左移 */}
+          <div className="absolute left-2 md:left-4 top-0 bottom-0 w-px bg-green-line" />
           <div className="space-y-3">
             {fortuneSteps.map((s) => (
-              <div key={s.decade} className="md:pl-10 relative">
-                {/* 时间轴圆点（绿色） */}
-                <span className="hidden md:block absolute left-2.5 top-3 w-3 h-3 rounded-full bg-green border-2 border-paper-soft" />
+              <div key={s.decade} className="pl-6 md:pl-10 relative">
+                {/* 时间轴圆点（绿色）：移动端小号、桌面大号，均与轴线对齐 */}
+                <span className="absolute left-1 md:left-2.5 top-3 w-2 h-2 md:w-3 md:h-3 rounded-full bg-green border-2 border-paper-soft" />
                 <div className="paper-card p-3">
                   <div className="flex items-center justify-between gap-3 flex-wrap">
                     <div>
@@ -134,6 +144,18 @@ export function ChartFortune() {
           />
         )}
 
+        {/* 失败区：可见的错误反馈 + 重试（§6 失败必须可见且可重试） */}
+        {phase === 'error' && (
+          <div className="rounded-md border border-red-line bg-red-soft p-4">
+            <p className="text-sm text-red font-bold">解读生成失败，可能是网络波动。</p>
+            <p className="text-2xs text-ink-secondary mt-1">本次未产生任何额度扣减，可直接重试。</p>
+            <div className="flex flex-wrap gap-2 mt-3">
+              <Button variant="secondary" size="sm" onClick={startGenerating}>重试</Button>
+              <Button variant="ghost" size="sm" onClick={() => setPhase('locked')}>返回</Button>
+            </div>
+          </div>
+        )}
+
         {/* 完成区：会员解读占位 */}
         {phase === 'done' && (
           <div className="space-y-4">
@@ -158,14 +180,14 @@ export function ChartFortune() {
           </div>
         )}
 
-        {/* 锁定区：未解锁时显示付费引导 + 解锁入口 */}
+        {/* 锁定区：未解锁时显示付费引导 + 解锁入口（主 CTA 同样先弹窗，不直通生成） */}
         {phase === 'locked' && (
           <div className="space-y-4">
             <p className="text-sm text-ink-secondary leading-relaxed">
               会员可解锁近 12 年流年与 8 步大运的逐段深度解读：结合喜用神、十神结构与现实节奏，给出方向性提示，不作为固定结论。
             </p>
             <div className="flex flex-wrap gap-2">
-              <Button variant="locked" size="sm" onClick={startGenerating}>
+              <Button variant="locked" size="sm" onClick={handleUnlockClick}>
                 <span aria-hidden>🔒</span>
                 解锁完整解读
               </Button>
@@ -175,10 +197,13 @@ export function ChartFortune() {
         )}
       </Card>
 
-      {/* 解锁引导弹窗：UnlockGuideModal 内部已用 useOverlay 桥接（Esc / 外部点击 / 焦点陷阱） */}
+      {/* 解锁引导弹窗：UnlockGuideModal 内部已用 useOverlay 桥接（Esc / 外部点击 / 焦点陷阱）；
+          onConfirm 接 startGenerating —— 用户在弹窗内点"开通并解锁"确认后，
+          关闭弹窗并立即进入生成态，完成「先弹窗、确认后再生成」链路的最后一环 */}
       <UnlockGuideModal
         open={unlockOpen}
         onClose={() => setUnlockOpen(false)}
+        onConfirm={startGenerating}
         featureName="AI 深度解读（会员）"
         benefit="查看近 12 年流年与 8 步大运的逐段方向性解读"
       />

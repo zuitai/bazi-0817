@@ -21,16 +21,21 @@ const PLAN_NAME: Record<string, string> = {
   yearly: '年度会员',
 }
 
-// 订单状态徽章映射（paid=已支付 / pending=进行中 / refunded=已退款）
-const ORDER_STATUS: Record<string, { label: string; tone: 'green' | 'warn' | 'danger' }> = {
-  paid: { label: '已支付', tone: 'green' },
-  pending: { label: '进行中', tone: 'warn' },
-  refunded: { label: '已退款', tone: 'danger' },
+// 订单状态徽章映射（paid=已支付 / pending=进行中 / refunded=已退款）；
+// tone 落地到徽标配色：green=默认绿、warn=金色警示、danger=红（is-* 类在 account.css）
+const ORDER_STATUS: Record<string, { label: string; tone: 'green' | 'warn' | 'danger'; cls: string }> = {
+  paid: { label: '已支付', tone: 'green', cls: '' },
+  pending: { label: '进行中', tone: 'warn', cls: ' is-pending' },
+  refunded: { label: '已退款', tone: 'danger', cls: ' is-refunded' },
 }
 
 export function Orders() {
   const [openOrder, setOpenOrder] = useState<string | null>(null)
   const activePlan = PLAN_NAME[meUser.membership] ?? '未订阅'
+  // free 档没有「有效期」概念：相关段落整体隐藏
+  const isFree = meUser.membership === 'free'
+  // 有效期兜底写法统一：本文件内只在这里取一次
+  const expireAt = meUser.membershipExpireAt ?? ''
   const used = meQuotaMeta.total - meQuotaMeta.remaining
   const usedPct = Math.round((used / meQuotaMeta.total) * 100)
 
@@ -49,16 +54,21 @@ export function Orders() {
           </div>
         </div>
         <nav className="side-nav" aria-label="账户导航">
-          <a href="/me"><span className="icon" aria-hidden="true">░</span>概览</a>
-          <a href="/chart/demo"><span className="icon" aria-hidden="true">📅</span>我的命盘</a>
-          <a href="/chart/demo/report"><span className="icon" aria-hidden="true">📄</span>我的报告</a>
-          <a href="/chart/demo/chat"><span className="icon" aria-hidden="true">💬</span>AI 追问</a>
-          <a className="active" aria-current="page" href="/me/orders"><span className="icon" aria-hidden="true">💼</span>订单与额度</a>
-          <a href="/me/settings"><span className="icon" aria-hidden="true">⚙</span>设置与隐私</a>
+          {/* 站内跳转一律走 Link（SPA 路由）；概览图标用正常图标，不再用 ░ 占位 */}
+          <Link to="/me"><span className="icon" aria-hidden="true">🏠</span>概览</Link>
+          <Link to="/chart/demo"><span className="icon" aria-hidden="true">📅</span>我的命盘</Link>
+          <Link to="/chart/demo/report"><span className="icon" aria-hidden="true">📄</span>我的报告</Link>
+          <Link to="/chart/demo/chat"><span className="icon" aria-hidden="true">💬</span>AI 追问</Link>
+          <Link className="active" aria-current="page" to="/me/orders"><span className="icon" aria-hidden="true">💼</span>订单与额度</Link>
+          <Link to="/me/settings"><span className="icon" aria-hidden="true">⚙</span>设置与隐私</Link>
         </nav>
         <div className="plan-card">
           <strong>{activePlan}</strong>
-          <span>有效期至 <time dateTime={meUser.membershipExpireAt ?? ''}>{meUser.membershipExpireAt}</time></span>
+          {isFree ? (
+            <span>当前无生效订阅</span>
+          ) : (
+            <span>有效期至 <time dateTime={expireAt}>{expireAt}</time></span>
+          )}
           <div className="plan-actions">
             <Link className="btn btn-small" to="/pricing">查看权益</Link>
             <Link className="btn btn-small" to="/pricing">管理订阅</Link>
@@ -71,12 +81,12 @@ export function Orders() {
           <details className="mobile-profile-menu">
             <summary>账户与空间导航</summary>
             <div>
-              <a href="/me">概览</a>
-              <a href="/chart/demo">我的命盘</a>
-              <a href="/chart/demo/report">我的报告</a>
-              <a href="/chart/demo/chat">AI 追问</a>
-              <a href="/me/orders">订单与额度</a>
-              <a href="/me/settings">设置与隐私</a>
+              <Link to="/me">概览</Link>
+              <Link to="/chart/demo">我的命盘</Link>
+              <Link to="/chart/demo/report">我的报告</Link>
+              <Link to="/chart/demo/chat">AI 追问</Link>
+              <Link to="/me/orders">订单与额度</Link>
+              <Link to="/me/settings">设置与隐私</Link>
             </div>
           </details>
 
@@ -85,7 +95,10 @@ export function Orders() {
               <h1>订单与额度</h1>
               <p>管理你的订阅套餐、AI 追问额度与历史订单。</p>
             </div>
-            <span className="meta-badge"><span aria-hidden="true">✓</span>{activePlan} · 有效期至 {meUser.membershipExpireAt}</span>
+            <span className="meta-badge">
+              <span aria-hidden="true">✓</span>{activePlan}
+              {!isFree && ` · 有效期至 ${expireAt}`}
+            </span>
           </header>
 
           {/* 订阅 / 会员卡 */}
@@ -93,7 +106,9 @@ export function Orders() {
             <article className="paper-card summary-card">
               <div className="summary-label"><span aria-hidden="true">🧾</span>当前套餐</div>
               <span className="plan-badge"><span className="icon" aria-hidden="true">✓</span>{activePlan}</span>
-              <p className="quota-copy" style={{ margin: 'var(--space-2) 0 0' }}>有效期至 <time dateTime={meUser.membershipExpireAt}>{meUser.membershipExpireAt}</time></p>
+              {!isFree && (
+                <p className="quota-copy" style={{ margin: 'var(--space-2) 0 0' }}>有效期至 <time dateTime={expireAt}>{expireAt}</time></p>
+              )}
               <p className="quota-copy">会员与 AI 追问额度随套餐生效。</p>
               <Link className="quota-link" to="/pricing">管理订阅<span aria-hidden="true">›</span></Link>
             </article>
@@ -132,7 +147,8 @@ export function Orders() {
                         <small>{o.id} · <time dateTime={o.date}>{o.date}</time></small>
                       </span>
                       <span className="order-amount">¥{o.amount}</span>
-                      <span className={`order-status${o.status === 'refunded' ? ' is-refunded' : ''}`}>{st.label}</span>
+                      {/* 状态徽标配色由 ORDER_STATUS.cls 落地（pending=金、refunded=红） */}
+                      <span className={`order-status${st.cls}`}>{st.label}</span>
                       <span className="order-toggle" aria-hidden="true">{open ? '▲' : '▼'}</span>
                     </button>
                     {open && (

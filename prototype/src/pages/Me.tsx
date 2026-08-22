@@ -9,6 +9,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { meChartHistory, meUser } from '../mocks/me'
 import { meQuotaMeta } from '../mocks/meorders'
+// 学习进度口径与 LearnList 对齐：已读篇数直接取共享真源集合，不再写死「9 篇」
+import { learnReadSet } from './learn/LearnList'
 
 // 会员档文案：按 meUser.membership 推导，与 Orders 页保持一致（monthly=月度 / yearly=年度）
 const PLAN_NAME: Record<string, string> = {
@@ -32,7 +34,7 @@ const activity = [
   { time: '2026-07-24 10:03', tag: '订单', isOrder: true, text: '开通年度会员，订单 ', em: 'ZM20260724100312', href: '/me/orders#order-ZM20260724100312' },
   { time: '2026-07-24 09:48', tag: '命盘', isChart: true, text: '按真太阳时重算了自己的时柱，出生地校正为杭州' },
   { time: '2026-07-23 21:58', tag: '追问', text: '追问了', em: '「秋天做决定是不是该慢一点」' },
-  { time: '2026-07-22 20:12', tag: '学习', text: '读完', em: '《十神关系怎么看得懂》', sub: '，本月第 9 篇' },
+  { time: '2026-07-22 20:12', tag: '学习', text: '读完', em: '《十神快速对照》', sub: '，本月第 9 篇' },
   { time: '2026-07-19 22:07', tag: '报告', text: '导出了 ', em: '陈慧兰-完整报告-20260719.pdf' },
   { time: '2026-07-18 15:26', tag: '命盘', isChart: true, text: '把陈慧兰的报告主题调整为', em: '健康与关系' },
 ]
@@ -64,16 +66,20 @@ export function Me() {
           </div>
         </div>
         <nav className="side-nav" aria-label="账户导航">
+          {/* 站内跳转一律走 Link（SPA 路由），仅页内锚点保留 a */}
           <a className="active" aria-current="page" href="#overview"><span className="nav-mark" aria-hidden="true"><i /><i /><i /><i /></span>概览</a>
-          <a href="/chart/demo"><span className="icon" aria-hidden="true">📅</span>我的命盘</a>
-          <a href="/chart/demo/report"><span className="icon" aria-hidden="true">📄</span>我的报告</a>
-          <a href="/chart/demo/chat"><span className="icon" aria-hidden="true">💬</span>AI 追问</a>
-          <a href="/me/orders"><span className="icon" aria-hidden="true">💼</span>订单与额度</a>
-          <a href="/me/settings"><span className="icon" aria-hidden="true">⚙</span>设置与隐私</a>
+          <Link to="/chart/demo"><span className="icon" aria-hidden="true">📅</span>我的命盘</Link>
+          <Link to="/chart/demo/report"><span className="icon" aria-hidden="true">📄</span>我的报告</Link>
+          <Link to="/chart/demo/chat"><span className="icon" aria-hidden="true">💬</span>AI 追问</Link>
+          <Link to="/me/orders"><span className="icon" aria-hidden="true">💼</span>订单与额度</Link>
+          <Link to="/me/settings"><span className="icon" aria-hidden="true">⚙</span>设置与隐私</Link>
         </nav>
         <div className="plan-card">
           <strong>{planName}</strong>
-          <span>有效期至 <time dateTime="2026-09-15">2026-09-15</time></span>
+          {/* 有效期与 meUser 同源，不再写死 */}
+          {meUser.membership !== 'free' && (
+            <span>有效期至 <time dateTime={meUser.membershipExpireAt}>{meUser.membershipExpireAt}</time></span>
+          )}
           <div className="plan-actions">
             <Link className="btn btn-small" to="/pricing">查看权益</Link>
             <Link className="btn btn-small" to="/me/orders">管理订阅</Link>
@@ -86,21 +92,26 @@ export function Me() {
           <details className="mobile-profile-menu" open={menuOpen} onToggle={(e) => setMenuOpen((e.target as HTMLDetailsElement).open)}>
             <summary>账户与空间导航</summary>
             <div>
-              <a href="/chart/demo">我的命盘</a>
-              <a href="/chart/demo/report">我的报告</a>
-              <a href="/chart/demo/chat">AI 追问</a>
-              <a href="/me/orders">订单与额度</a>
-              <a href="/me/settings">设置与隐私</a>
-              <a href="/pricing">会员权益</a>
+              <Link to="/chart/demo">我的命盘</Link>
+              <Link to="/chart/demo/report">我的报告</Link>
+              <Link to="/chart/demo/chat">AI 追问</Link>
+              <Link to="/me/orders">订单与额度</Link>
+              <Link to="/me/settings">设置与隐私</Link>
+              <Link to="/pricing">会员权益</Link>
             </div>
           </details>
 
           <header className="welcome" id="overview">
             <div>
-              <h1><span data-greeting>下午好</span>，<span data-greet-name>林遥</span></h1>
-              <p>你已保存 4 份命盘，本月读完 6 章报告、追问 12 次；每日指引已连续 31 天。</p>
+              {/* 问候称呼与侧栏昵称同一身份：统一取 meUser.nickname */}
+              <h1><span data-greeting>下午好</span>，<span data-greet-name>{meUser.nickname}</span></h1>
+              {/* 追问次数用额度真源 quotaUsed（=2），不再写死 12 */}
+              <p>你已保存 4 份命盘，本月读完 6 章报告、追问 {quotaUsed} 次；每日指引已连续 31 天。</p>
             </div>
-            <span className="meta-badge"><span aria-hidden="true">✓</span>{planName} · 有效期至 2026-09-15</span>
+            <span className="meta-badge">
+              <span aria-hidden="true">✓</span>{planName}
+              {meUser.membership !== 'free' && ` · 有效期至 ${meUser.membershipExpireAt}`}
+            </span>
           </header>
 
           <section className="summary-grid" aria-label="今日概览">
@@ -149,7 +160,8 @@ export function Me() {
                 已读 6 / 10 章
               </p>
             </div>
-            <Link className="btn btn-primary btn-small" to="/chart/demo/report?chapter=07">继续读第 07 章 <span aria-hidden="true">›</span></Link>
+            {/* ChartReport 目前不消费 ?chapter 参数（跨页问题已上报），这里先降级为不带参数的入口 */}
+            <Link className="btn btn-primary btn-small" to="/chart/demo/report">继续读第 07 章 <span aria-hidden="true">›</span></Link>
           </section>
 
           <section className="paper-card dashboard-section" aria-labelledby="month-title">
@@ -161,7 +173,7 @@ export function Me() {
               <div className="stat-cell"><dt>读完章节</dt><dd>6 <small>章</small></dd></div>
               <div className="stat-cell"><dt>AI 追问</dt><dd>{quotaUsed} <small>次 / {meQuotaMeta.total}</small></dd></div>
               <div className="stat-cell"><dt>每日指引</dt><dd>31 <small>天连续</small></dd></div>
-              <div className="stat-cell"><dt>学习文章</dt><dd>9 <small>篇</small></dd></div>
+              <div className="stat-cell"><dt>学习文章</dt><dd>{learnReadSet.size} <small>篇已读</small></dd></div>
             </dl>
           </section>
 
@@ -172,7 +184,8 @@ export function Me() {
             </div>
             <div className="chart-grid">
               {chartList.map((c) => (
-                <Link className="chart-item" key={c.id} to={`/chart/demo/report?person=${c.id}`}>
+                // ChartReport 目前不消费 ?person 参数（跨页问题已上报），这里先降级为不带参数的入口
+                <Link className="chart-item" key={c.id} to="/chart/demo/report">
                   <div className={`chart-art ${c.color}`}><span aria-hidden="true">{c.id === 'lin-yao' ? '📖' : c.id === 'mother' ? '⛰' : c.id === 'partner' ? '❤' : '💼'}</span></div>
                   <div className="chart-body">
                     <h3>{c.name} <span className="chart-relation">{c.relation}</span></h3>
@@ -201,7 +214,12 @@ export function Me() {
                 <li className="activity-item" key={i}>
                   <span className="activity-time"><time dateTime={a.time}>{a.time}</time></span>
                   <span className={`activity-tag${a.isOrder ? ' is-order' : ''}${a.isChart ? ' is-chart' : ''}`}>{a.tag}</span>
-                  <span className="activity-text">{a.text}<em>{a.em}</em>{a.sub}{a.href ? <a href={a.href}>{a.em}</a> : null}</span>
+                  <span className="activity-text">
+                    {a.text}
+                    {/* 有链接的条目只渲染链接版一次（原来 em 渲染两遍），且站内跳转走 Link */}
+                    {a.href ? <Link to={a.href}>{a.em}</Link> : <em>{a.em}</em>}
+                    {a.sub}
+                  </span>
                 </li>
               ))}
             </ol>
@@ -219,7 +237,8 @@ export function Me() {
                   {recentQuestions.map((q) => (
                     <tr key={q.q}>
                       <td>{q.q}</td>
-                      <td><time dateTime={`2026-${q.time.replace('-', '-')}T${q.time}`}>{q.time}</time></td>
+                      {/* dateTime 合法格式：把「07-25 21:14」拼成 2026-07-25T21:14 */}
+                      <td><time dateTime={`2026-${q.time.replace(' ', 'T')}`}>{q.time}</time></td>
                       <td className="answered"><span aria-hidden="true">✓</span>已回答</td>
                     </tr>
                   ))}
@@ -245,6 +264,9 @@ export function Me() {
               </Link>
             </article>
           </section>
+
+          {/* 页脚标准免责一行（UI 规范 §5 全站统一口径） */}
+          <p className="text-center mt-5 text-3xs text-ink-muted">所有命理内容仅供娱乐参考，不构成医疗、投资、法律或婚恋决策建议。</p>
         </div>
       </main>
     </div>

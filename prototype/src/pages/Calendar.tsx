@@ -31,6 +31,13 @@ const trendTone = { 吉: 'good-soft', 平: 'neutral-soft', 忌: 'bad-soft' } as 
 /** 「今天」取哪一天（日历 month 为 2026-08；原型固定取 19 作示意今日） */
 const TODAY_DAY = 19
 
+/**
+ * 周视图取「今天所在的周」：mock 月历按周一打头平铺，
+ * 今天在第 Math.floor((TODAY_DAY-1)/7)+1 行，取该行 7 天（不再固定切前 7 天导致今日高亮消失）
+ */
+const WEEK_START = Math.floor((TODAY_DAY - 1) / 7) * 7 + 1
+const WEEK_DAYS = calendarMonth.slice(WEEK_START - 1, WEEK_START + 6)
+
 /** 给日期格一个语义化无障碍 label 前缀 */
 function dayKey(day: number) {
   return `${day} 日`
@@ -57,11 +64,12 @@ export function Calendar() {
           <h1 className="page-title text-ink mt-2 mb-1">运势日历</h1>
           <p className="text-base text-ink-secondary">{calendarMeta.month} · 基于{calendarMeta.school}喜忌评估</p>
         </div>
-        <div className="flex gap-1 border border-line-soft rounded-md overflow-hidden bg-paper-soft">
+        <div className="flex gap-1 border border-line-soft rounded-md overflow-hidden bg-paper-soft" role="group" aria-label="切换视图">
           {(['week', 'month', 'year'] as ViewMode[]).map((v) => (
             <button
               key={v}
               onClick={() => setView(v)}
+              aria-pressed={view === v}
               className={`px-3 py-1.5 text-2xs transition-colors ${view === v ? 'bg-green-deep text-paper-on-dark' : 'bg-paper-soft text-ink hover:bg-paper-sunk'}`}
             >
               {v === 'week' ? calendarMeta.weekView : v === 'month' ? calendarMeta.monthView : calendarMeta.yearView}
@@ -70,12 +78,13 @@ export function Calendar() {
         </div>
       </div>
 
-      {/* 今日 / 选中日趋势提示（无障碍 status，点选/切换后即时更新） */}
+      {/* 今日 / 选中日趋势提示（无障碍 status，点选/切换后即时更新）：
+          直接展示该日的趋势与一句话说明，不再硬拼「{branch}水润局」 */}
       {selected && (
         <div role="status" aria-live="polite" className="mt-4 flex items-center gap-2 text-sm text-ink-secondary">
           <span className={`w-2.5 h-2.5 rounded-full ${trendClass[selected.trend]}`} aria-hidden="true" />
           <span>
-            {dayTip} · <span className="text-ink">{selected.branch}水润局，{selected.hint}</span>
+            {dayTip}日 · <span className="text-ink">{selected.hint}</span>
           </span>
         </div>
       )}
@@ -85,12 +94,13 @@ export function Calendar() {
           <>
             <div className="flex items-center gap-4 mb-4 text-2xs">
               <div className="flex items-center gap-1.5"><span className={`w-3 h-3 rounded-full ${trendClass.吉}`} aria-hidden="true" /><span className="text-ink">吉</span></div>
-              <div className="flex items-center gap-1.5"><span className={`w-3 h-3 rounded-full ${trendClass.平}`} aria-hidden="true" /><span className="text-ink-secondary">平</span></div>
+              <div className="flex items-center gap-1.5"><span className={`w-3 h-3 rounded-full ${trendClass.平}`} aria-hidden="true" /><span className="text-ink">平</span></div>
               <div className="flex items-center gap-1.5"><span className={`w-3 h-3 rounded-full ${trendClass.忌}`} aria-hidden="true" /><span className="text-ink">忌</span></div>
             </div>
             <div className="grid grid-cols-7 gap-2">
               {['一', '二', '三', '四', '五', '六', '日'].map((w) => (
-                <div key={w} className="text-2xs text-ink-secondary text-center py-1 serif-title" style={{ fontSize: '14px' }}>{w}</div>
+                // 表头字号走 token 类（text-xs = 14px），不再内联 fontSize
+                <div key={w} className="text-xs text-ink-secondary text-center py-1 serif-title">{w}</div>
               ))}
               {calendarMonth.map((d) => {
                 const isToday = d.day === TODAY_DAY
@@ -119,8 +129,9 @@ export function Calendar() {
         )}
         {view === 'week' && (
           <div className="space-y-2">
-            <p className="text-base text-ink-secondary mb-2">本周（示意 7 天）</p>
-            {calendarMonth.slice(0, 7).map((d) => {
+            {/* 周视图取今天所在的那一行（WEEK_START 由 TODAY_DAY 推导），今日高亮保持可见 */}
+            <p className="text-base text-ink-secondary mb-2">本周（{calendarMeta.month} · {WEEK_START}–{WEEK_START + WEEK_DAYS.length - 1} 日）</p>
+            {WEEK_DAYS.map((d) => {
               const isToday = d.day === TODAY_DAY
               const isSelected = d.day === selectedDay
               return (
@@ -165,7 +176,8 @@ export function Calendar() {
         <Button variant="locked" onClick={() => setUnlockOpen(true)}>{calendarMeta.aiUnlock}</Button>
       </div>
 
-      <p className="text-center mt-3 text-3xs text-ink-muted">所有内容仅供娱乐参考 · 不构成决策建议</p>
+      {/* 免责句：统一为 UI 规范 §5 全站标准句 */}
+      <p className="text-center mt-3 text-3xs text-ink-muted">所有命理内容仅供娱乐参考，不构成医疗、投资、法律或婚恋决策建议。</p>
 
       {/* 解锁引导弹窗（UnlockGuideModal 内部已用 useOverlay 桥接 Esc / 外部点击 / 焦点陷阱） */}
       <UnlockGuideModal

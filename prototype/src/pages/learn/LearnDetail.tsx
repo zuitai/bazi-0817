@@ -1,11 +1,11 @@
 // ============================================================
-// 文件作用：学习中心文章详情页（1:1 复刻旧项目 learn-day-master.html 与 learn 详情）
+// 文件作用：学习中心文章详情页（复刻旧项目 learn-day-master.html 与 learn 详情）
 // 使用方：  路由 /learn/:slug
 // 对外暴露：<LearnDetail>
-// 纪律：    article-page / article-layout / article-toc / ... 全部 1:1 复刻
-// 数据真源：文章元信息（标题/分类/时长/摘要）从 LearnList 的 learnArticles 单源读取；
-//           本页只扩展「完整正文」字典。slug 无正文时退回通用的逐篇摘要详情，保证标题不错位。
-// XSS：  不再用 dangerouslySetInnerHTML，正文以 JSX 渲染（原来 <strong> 拆成 <strong> 元素片段）
+// 数据真源：标题/分类/时长等元信息一律从 LearnList 的 learnArticles 单源读取（长/短标题全站同口径）；
+//           本页只扩展「完整正文」字典；slug 不在真源时给「未找到」空态，禁止静默显示其他文章；
+//           上一篇/下一篇按 learnArticles 序列动态计算，到头回列表
+// XSS：  正文以 JSX 渲染（<strong> 拆成元素片段），不使用 dangerouslySetInnerHTML
 // ============================================================
 
 import { useState } from 'react'
@@ -13,6 +13,7 @@ import { Link, useParams } from 'react-router-dom'
 import { toast } from '../../components/ui/Toast'
 import {
   learnArticles,
+  levelLabel,
   learnFavSet,
   learnReadSet,
   toggleFav,
@@ -32,25 +33,17 @@ function parseStrongText(text: string) {
   )
 }
 
-/** 详情页正文真源：只放有完整正文的文章；uses 该 slug 不在里面时走 getFallbackArticle */
+/** 详情页正文真源：只放有完整正文的文章；标题/分类/时长等元信息一律以 learnArticles 为准 */
 const DETAILS: Record<string, {
-  title: string
-  cat: string
-  minutes: number
   author: string
   updated: string
-  saved: boolean
   sections: { h: string; p: string[] }[]
   basis: string[]
   actions: { range: string; title: string; p: string }[]
 }> = {
   'day-master': {
-    title: '八字中的日主是什么：从五行理解你的核心倾向',
-    cat: '日主 · 入门',
-    minutes: 12,
     author: '方法论组',
     updated: '2026-07-12',
-    saved: true,
     sections: [
       {
         h: '为什么把日主放在第一位',
@@ -88,12 +81,8 @@ const DETAILS: Record<string, {
     ],
   },
   'tiangan-dizhi': {
-    title: '天干地支基础：从 22 个字开始',
-    cat: '入门',
-    minutes: 8,
     author: '方法论组',
     updated: '2026-06-04',
-    saved: false,
     sections: [
       {
         h: '天干与地支是什么',
@@ -123,29 +112,28 @@ const DETAILS: Record<string, {
 
 export function LearnDetail() {
   const { slug } = useParams()
-  // 该页文章（元信息来自 learnArticles 真源，正文来自 DETAILS，无正文时兜底）
-  const article = (() => {
-    const m = learnArticles.find((x) => x.slug === slug)
-    const full = DETAILS[slug || '']
-    if (full && m) return { meta: { ...full, title: m.title, cat: m.cat, minutes: m.minutes, saved: learnFavSet.has(slug!) }, sections: full.sections, basis: full.basis, actions: full.actions }
-    if (!full && m) return { meta: { title: m.title, cat: m.cat, minutes: m.minutes, author: '方法论组', updated: '2026-08-19', saved: learnFavSet.has(slug!) }, sections: [{ h: '本节要点', p: [m.summary] }], basis: [], actions: [] }
-    const fallback = DETAILS['day-master']
-    return { meta: { title: fallback.title, cat: fallback.cat, minutes: fallback.minutes, author: fallback.author, updated: fallback.updated, saved: learnFavSet.has('day-master') }, sections: fallback.sections, basis: fallback.basis, actions: fallback.actions }
-  })()
-  const curSlug = slug === undefined ? 'day-master' : (learnArticles.some((x) => x.slug === slug) ? slug : 'day-master')
-  const tocList = article.sections.map((s, i) => ({ id: `s-${i + 1}`, title: s.h }))
+  // 元信息只认 learnArticles 真源：不在列表里的 slug 一律走「未找到」空态
+  const meta = learnArticles.find((x) => x.slug === slug)
+  const curSlug = meta?.slug ?? ''
+  const full = meta ? DETAILS[meta.slug] : undefined
+
+  // 真源序列上的上一篇 / 下一篇：到头则回列表，不再出现「下一篇指向自己」
+  const idx = meta ? learnArticles.findIndex((x) => x.slug === meta.slug) : -1
+  const prevArticle = idx > 0 ? learnArticles[idx - 1] : undefined
+  const nextArticle = idx >= 0 && idx < learnArticles.length - 1 ? learnArticles[idx + 1] : undefined
+
   const [doneTick, setDoneTick] = useState(0)
   const [favTick, setFavTick] = useState(0)
   void doneTick
   void favTick
-  const faved = learnFavSet.has(curSlug)
-  const done = learnReadSet.has(curSlug)
+  const faved = curSlug !== '' && learnFavSet.has(curSlug)
+  const done = curSlug !== '' && learnReadSet.has(curSlug)
 
   /** 收藏切换：写共享集并对其点击处 aria-pressed 即时更新 */
   const onSave = () => {
     const now = toggleFav(curSlug)
     setFavTick((t) => t + 1)
-    toast[now ? 'success' : 'info'](now ? `已收藏《${article.meta.title}》` : `已取消收藏《${article.meta.title}》`)
+    toast[now ? 'success' : 'info'](now ? `已收藏《${meta!.title}》` : `已取消收藏《${meta!.title}》`)
   }
   /** 已读本节：切换该篇已读标记并提示 */
   const onDone = () => {
@@ -153,10 +141,33 @@ export function LearnDetail() {
     setDoneTick((t) => t + 1)
     toast.success(done ? '已标记为未读' : '已标记为已读本节，返回列表后进度会刷新')
   }
-  /** 回到顶部 */
-  const scrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
-  /** 记笔记：原型阶段只弹提示，不打开空 X */
-  const onNote = () => toast.info('会议记录功能即将上线，敬请期待')
+  /** 回到顶部：尊重系统「减弱动效」偏好（UI 规范 §8） */
+  const scrollTop = () => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' })
+  }
+  /** 记笔记：原型阶段只弹提示，不打开空页 */
+  const onNote = () => toast.info('笔记功能即将上线，当前为演示预览')
+
+  // ——「未找到」空态：无效 slug 不再静默显示其他文章——
+  if (!meta) {
+    return (
+      <main className="article-page">
+        <img className="decor-bamboo" src="/assets/bamboo.svg" alt="" />
+        <img className="decor-mountains" src="/assets/mountains.svg" alt="" />
+        <div className="learning-empty" role="status">
+          <h2>没有找到这篇文章</h2>
+          <p>「{slug}」不在学习中心的文章列表里，可能已下线或链接有误。</p>
+          <Link className="btn btn-primary" to="/learn"><span aria-hidden="true">‹</span> 返回学习中心</Link>
+        </div>
+      </main>
+    )
+  }
+
+  // 有完整正文用正文；没有则给通用的逐篇摘要详情（保证标题不错位）
+  const sections = full?.sections ?? [{ h: '本节要点', p: [meta.summary] }]
+  const basis = full?.basis ?? []
+  const actions = full?.actions ?? []
 
   return (
     <main className="article-page">
@@ -167,8 +178,8 @@ export function LearnDetail() {
           <div className="toc-card">
             <h2>本节目录</h2>
             <nav className="toc-links" aria-label="本节目录">
-              {tocList.map((t, i) => (
-                <a key={t.id} href={`#${t.id}`} aria-current={i === 0 ? 'location' : undefined}>{String(i + 1).padStart(2, '0')} · {t.title}</a>
+              {sections.map((s, i) => (
+                <a key={i} href={`#s-${i + 1}`} aria-current={i === 0 ? 'location' : undefined}>{String(i + 1).padStart(2, '0')} · {s.h}</a>
               ))}
             </nav>
             <button className="toc-save" type="button" aria-pressed={faved ? 'true' : 'false'} onClick={onSave}>
@@ -179,18 +190,18 @@ export function LearnDetail() {
 
         <article className="article-main">
           <Link className="back-to-learning" to="/learn"><span aria-hidden="true">‹</span>返回学习中心</Link>
-          <Link className="back-to-learning" to="/learn"><span aria-hidden="true">‹</span>返回学习中心</Link>
-          <div className="breadcrumb"><Link to="/learn">学习</Link><span>›</span><Link to="/learn">{article.meta.cat}</Link><span>›</span><span>{article.meta.title}</span></div>
+          {/* 面包屑中间的分类项只是定位提示，不带筛选参数故不做链接（避免「点了没反应/丢失上下文」） */}
+          <div className="breadcrumb"><Link to="/learn">学习</Link><span>›</span><span>{meta.cat}</span><span>›</span><span aria-current="page">{meta.title}</span></div>
           <header className="article-header">
-            <h1>{article.meta.title}</h1>
+            <h1>{meta.title}</h1>
             <div className="article-meta">
-              <span className="author-mark" aria-hidden="true">{article.meta.author.slice(0, 1)}</span>
-              <span>{article.meta.author}</span>
+              <span className="author-mark" aria-hidden="true">{(full?.author ?? '方法论组').slice(0, 1)}</span>
+              <span>{full?.author ?? '方法论组'}</span>
               <span>·</span>
-              <span>分类：{article.meta.cat}</span>
+              <span>分类：{meta.cat}</span>
               <span>·</span>
-              <span>{article.meta.minutes} 分钟</span>
-              <span className="update">更新于 {article.meta.updated}</span>
+              <span>{meta.minutes} 分钟</span>
+              <span className="update">更新于 {full?.updated ?? '2026-08-19'}</span>
             </div>
             <button className="article-save-button" type="button" aria-pressed={faved ? 'true' : 'false'} onClick={onSave}>
               <span aria-hidden="true">{faved ? '★' : '☆'}</span>{faved ? '已收藏' : '收藏'}
@@ -199,48 +210,51 @@ export function LearnDetail() {
           <section className="article-lead">
             <div>
               <strong>本节要点</strong>
-              <p>{article.sections[0]?.p[0]}</p>
+              <p>{sections[0]?.p[0]}</p>
             </div>
           </section>
 
-          {article.sections.map((s, i) => (
+          {sections.map((s, i) => (
             <section className="article-section" id={`s-${i + 1}`} key={i}>
               <h2>{String(i + 1).padStart(2, '0')} · {s.h}</h2>
               {s.p.map((p, j) => <p key={j}>{parseStrongText(p)}</p>)}
             </section>
           ))}
 
-          <section className="article-section" id="basis">
-            <h2>判断依据</h2>
-            <ol className="evidence-chips">
-              {article.basis.map((b, i) => <li key={i}>{b}</li>)}
-            </ol>
-          </section>
+          {basis.length > 0 && (
+            <section className="article-section" id="basis">
+              <h2>判断依据</h2>
+              <ol className="evidence-chips">
+                {basis.map((b, i) => <li key={i}>{b}</li>)}
+              </ol>
+            </section>
+          )}
 
-          <section className="article-section" id="actions">
-            <h2>可以怎么做</h2>
-            <div className="action-list">
-              {article.actions.map((a, i) => (
-                <article className="action-item" key={i}>
-                  <span className="action-range">{a.range}</span>
-                  <div>
-                    <strong>{a.title}</strong>
-                    <p>{a.p}</p>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
+          {actions.length > 0 && (
+            <section className="article-section" id="actions">
+              <h2>可以怎么做</h2>
+              <div className="action-list">
+                {actions.map((a, i) => (
+                  <article className="action-item" key={i}>
+                    <span className="action-range">{a.range}</span>
+                    <div>
+                      <strong>{a.title}</strong>
+                      <p>{a.p}</p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
 
           <section className="article-section" id="boundary">
             <h2>分析边界</h2>
-            <p>本文用于解释日主的概念与使用方法，不构成对个人性格或未来的预测。日主只是分析的起点，结论需要结合月令、其它干支与现实条件一起判断。</p>
+            <p>本文用于解释命理概念与使用方法，不构成对个人性格或未来的预测。任何单一概念都只是分析的起点，结论需要结合月令、其它干支与现实条件一起判断。</p>
           </section>
 
           <section className="article-section" id="quiz">
             <h2>练一练</h2>
-            <p>本节附有 3 道判断题，每题 4 选 1。完成后系统会标记你已读本节。</p>
-            <Link className="btn btn-primary" to="/learn">去做练习 →</Link>
+            <p>本节的配套练习整理中，上线后会出现在这里；现在可以先点下方「✓ 已读本节」记录学习进度。</p>
           </section>
 
           <div className="article-tools">
@@ -250,33 +264,52 @@ export function LearnDetail() {
           </div>
 
           <nav className="article-nav">
-            <Link to="/learn" className="article-nav-cell">
-              <span className="article-nav-label">← 上一篇</span>
-              <span className="article-nav-title">返回学习中心</span>
-              <span className="article-nav-meta">回到全部内容</span>
-            </Link>
-            <Link to="/learn/shishen" className="article-nav-cell">
-              <span className="article-nav-label">下一篇 →</span>
-              <span className="article-nav-title">十神快速对照</span>
-              <span className="article-nav-meta">6 分钟 · 入门</span>
-            </Link>
+            {prevArticle ? (
+              <Link to={`/learn/${prevArticle.slug}`} className="article-nav-cell">
+                <span className="article-nav-label">← 上一篇</span>
+                <span className="article-nav-title">{prevArticle.title}</span>
+                <span className="article-nav-meta">{prevArticle.minutes} 分钟 · {levelLabel(prevArticle.level)}</span>
+              </Link>
+            ) : (
+              <Link to="/learn" className="article-nav-cell is-hub">
+                <span className="article-nav-label">← 上一篇</span>
+                <span className="article-nav-title">这已经是第一篇</span>
+                <span className="article-nav-meta">返回学习中心查看全部内容</span>
+              </Link>
+            )}
+            {nextArticle ? (
+              <Link to={`/learn/${nextArticle.slug}`} className="article-nav-cell">
+                <span className="article-nav-label">下一篇 →</span>
+                <span className="article-nav-title">{nextArticle.title}</span>
+                <span className="article-nav-meta">{nextArticle.minutes} 分钟 · {levelLabel(nextArticle.level)}</span>
+              </Link>
+            ) : (
+              <Link to="/learn" className="article-nav-cell is-hub">
+                <span className="article-nav-label">下一篇 →</span>
+                <span className="article-nav-title">这已经是最后一篇</span>
+                <span className="article-nav-meta">返回学习中心查看全部内容</span>
+              </Link>
+            )}
           </nav>
 
-          <p className="article-disclaimer"><span aria-hidden="true">🛡</span>所有命理内容仅供娱乐参考，不构成医疗、投资、法律或婚恋决策依据。</p>
+          <p className="article-disclaimer"><span aria-hidden="true">🛡</span>所有命理内容仅供娱乐参考，不构成医疗、投资、法律或婚恋决策建议。</p>
         </article>
 
         <aside className="article-side">
-          <section className="side-card">
-            <h2>本节依据</h2>
-            <div className="related-list">
-              {article.basis.slice(0, 2).map((b, i) => (
-                <article className="learning-card" key={i}>
-                  <span className="learning-card-title">{b.split('：')[0] || `依据 ${i + 1}`}</span>
-                  <div className="learning-card-foot">{article.meta.minutes} 分钟 · 阅读 ›</div>
-                </article>
-              ))}
-            </div>
-          </section>
+          {/* 依据卡空态处理：没有判断依据数据就整块不渲染，不留空壳标题 */}
+          {basis.length > 0 && (
+            <section className="side-card">
+              <h2>本节依据</h2>
+              <div className="related-list">
+                {basis.slice(0, 2).map((b, i) => (
+                  <article className="learning-card" key={i}>
+                    <span className="learning-card-title">{b.split('：')[0] || `依据 ${i + 1}`}</span>
+                    {/* 这是依据摘录而非可点文章，不放「阅读 ›」误导点击 */}
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
 
           <section className="side-card">
             <h2>概念地图</h2>
@@ -286,7 +319,7 @@ export function LearnDetail() {
           <section className="side-card tool-card">
             <div className="tool-icon" aria-hidden="true">🧮</div>
             <h3>边学边用</h3>
-            <p>把你刚刚理解的日主放进你的命盘，看它在四柱中的位置。</p>
+            <p>把你刚刚理解的概念放进你的命盘，看它在四柱中的位置。</p>
             <Link to="/chart/demo">打开我的命盘 →</Link>
           </section>
         </aside>

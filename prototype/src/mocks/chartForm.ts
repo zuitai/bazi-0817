@@ -1,23 +1,11 @@
 // ============================================================
-// 文件作用：创建命盘页 mock（时辰选项、时区选项、流派选项）
+// 文件作用：创建命盘页 mock（时区选项、排盘规则流派选项）
 // 使用方：  src/pages/chart/ChartNew.tsx
-// 对外暴露：hourOptions、timezoneOptions、ruleOptions
+// 对外暴露：timezoneOptions、ziShiOptions、nianJieOptions、yueJieOptions
+// 说明：    旧版导出的 hourOptions 无任何消费方（出生时间用 <input type="time">，
+//           不走时辰下拉），已按死代码清理移除；
+//           时区选项覆盖城市列表全部城市（含洛杉矶 America/Los_Angeles）
 // ============================================================
-
-export const hourOptions = [
-  { value: 'zi', label: '子时 (23:00-01:00)' },
-  { value: 'chou', label: '丑时 (01:00-03:00)' },
-  { value: 'yin', label: '寅时 (03:00-05:00)' },
-  { value: 'mao', label: '卯时 (05:00-07:00)' },
-  { value: 'chen', label: '辰时 (07:00-09:00)' },
-  { value: 'si', label: '巳时 (09:00-11:00)' },
-  { value: 'wu', label: '午时 (11:00-13:00)' },
-  { value: 'wei', label: '未时 (13:00-15:00)' },
-  { value: 'shen', label: '申时 (15:00-17:00)' },
-  { value: 'you', label: '酉时 (17:00-19:00)' },
-  { value: 'xu', label: '戌时 (19:00-21:00)' },
-  { value: 'hai', label: '亥时 (21:00-23:00)' },
-]
 
 export const timezoneOptions = [
   { value: 'Asia/Shanghai', label: 'GMT+8 · 北京时间' },
@@ -27,6 +15,7 @@ export const timezoneOptions = [
   { value: 'Asia/Seoul', label: 'GMT+9 · 韩国标准时间' },
   { value: 'Europe/London', label: 'GMT+0 · 英国时间' },
   { value: 'America/New_York', label: 'GMT-5 · 东部时间' },
+  { value: 'America/Los_Angeles', label: 'GMT-8 · 洛杉矶时间' },
 ]
 
 // 子时换日流派

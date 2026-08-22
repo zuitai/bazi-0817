@@ -4,6 +4,9 @@
 // 对外暴露：<Pricing>
 // 纪律：    desktop-shell + container-page 视觉；用 Card/Button/Badge；
 //           金额与次数只从 mocks/pricing.ts 真源读取，页面不裸硬编码；
+//           当前会员档位动态读 meUser.membership（兼容任意值）：命中的档卡标
+//           「当前方案」徽标、CTA 改「续费」；价格数字用 sr-only 文本 + aria-hidden
+//           视觉层的结构承载（裸 span aria-label 在部分读屏下不稳定）；
 //           禁裸 hex，颜色/字号全走设计令牌；免责不承诺、不绝对化。
 // ============================================================
 
@@ -46,6 +49,8 @@ export function Pricing() {
       <section className="grid gap-6 lg:grid-cols-3" aria-label="会员价格方案">
         {pricePlans.map((plan) => {
           const isRecommended = !!plan.recommended
+          // 当前档位：与 meUser.membership 命中即标「当前方案」；免费档无「续费」概念
+          const isCurrentPlan = plan.key === meUser.membership && plan.key !== 'free'
           const priceText = plan.key === 'free' ? '¥0' : plan.key === 'yearly' ? `¥${plan.yearlyPrice}` : `¥${plan.monthlyPrice}`
           const period =
             plan.key === 'yearly'
@@ -66,17 +71,26 @@ export function Pricing() {
                   <Badge tone="gold">推荐</Badge>
                 </div>
               )}
+              {isCurrentPlan && (
+                <div className="absolute -top-3 right-4">
+                  <Badge tone="green">当前方案</Badge>
+                </div>
+              )}
               <div className="mb-4">
                 <h3 className="text-xl font-semibold mb-1">{plan.name}</h3>
                 <div className="flex items-baseline gap-2">
-                  <span className="text-display-figure text-ink" aria-label={`${priceText}${period}`}>
-                    {priceText}
-                    <span className="text-md text-ink-muted">{period}</span>
+                  {/* 价格结构：sr-only 完整读法 + aria-hidden 视觉层（裸 span aria-label 支持不稳） */}
+                  <span className="text-display-figure text-ink">
+                    <span className="sr-only">{`${priceText}${period}`}</span>
+                    <span aria-hidden="true">
+                      {priceText}
+                      <span className="text-md text-ink-muted">{period}</span>
+                    </span>
                   </span>
                 </div>
                 {plan.key === 'yearly' && (
                   <p className="text-2xs text-ink-muted mt-1">
-                    约 ¥{plan.monthlyPrice}/月 · 一次支付
+                    约 ¥{Math.round(plan.monthlyPrice)}/月 · 一次支付
                   </p>
                 )}
                 {plan.key === 'monthly' && (
@@ -97,9 +111,9 @@ export function Pricing() {
                 variant={plan.key === 'free' ? 'secondary' : 'primary'}
                 fullWidth
                 size="lg"
-                onClick={() => handleUpgrade(plan.name)}
+                onClick={() => handleUpgrade(isCurrentPlan ? `续费${plan.name}` : plan.name)}
               >
-                {plan.cta}
+                {isCurrentPlan ? '续费' : plan.cta}
               </Button>
             </Card>
           )
@@ -129,7 +143,7 @@ export function Pricing() {
               </div>
               <p className="text-xs text-ink-muted mb-3">{addon.note}</p>
               <Button variant="secondary" size="sm" fullWidth onClick={() => handleUpgrade(addon.name)}>
-                加购今日
+                立即加购
               </Button>
             </Card>
           ))}

@@ -2,11 +2,14 @@
 // 文件作用：管理端全局布局（左侧功能导航 + 顶部管理员身份 + 主体 + Toast）
 // 使用方：  所有管理端页面（/admin/*）
 // 对外暴露：<AdminLayout>
-// 纪律：    界面固定中文，标签/按钮/状态/筛选一律中文，不出现英文标签；视觉与用户端共享 paper-card 风格但左侧导航独立简洁
+// 纪律：    界面固定中文，标签/按钮/状态/筛选一律中文，不出现英文标签；
+//           视觉上有意复用用户端 brand-logo / paper-card 等 token 类（UI 规范 §7 允许简洁表格风，
+//           此处保留纸墨基调但不用东方装饰元素——属有意取舍，非遗漏）；
+//           「退出登录」toast 反馈后跳回管理端登录页
 // ============================================================
 
-import { Link, NavLink, Outlet } from 'react-router-dom'
-import { ToastHost } from '../components/ui/Toast'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { ToastHost, toast } from '../components/ui/Toast'
 
 // 导航项：模块数 11（登录 + 10 项侧栏），与需求总览 §4 一致
 const adminNavItems = [
@@ -23,6 +26,14 @@ const adminNavItems = [
 ]
 
 export function AdminLayout() {
+  const navigate = useNavigate()
+
+  /** 退出登录：toast 反馈后跳回管理端登录页（原型无真实会话，仅示意流转） */
+  function handleLogout() {
+    toast.info('已退出登录（原型占位）')
+    navigate('/admin/login')
+  }
+
   return (
     <div className="min-h-screen flex bg-paper text-ink font-reading">
       {/* 左侧导航 */}
@@ -62,7 +73,7 @@ export function AdminLayout() {
           <div className="flex items-center gap-4 text-xs text-ink-secondary font-ui">
             <span>管理员：<span className="text-ink font-bold">owner@bazi.local</span></span>
             <Link to="/" className="hover:text-green transition-colors">返回站点</Link>
-            <button className="hover:text-red transition-colors">退出登录</button>
+            <button className="hover:text-red transition-colors" onClick={handleLogout}>退出登录</button>
           </div>
         </header>
 

@@ -3,7 +3,9 @@
 // 使用方：  表单页（创建命盘、登录、配置等）
 // 对外暴露：<Input> / <Select> / <Textarea>
 // 纪律：    focus 边框改为绿色（金色 hover 已弃用，与旧项目一致）；label 用 htmlFor 绑定 input 的 useId（无障碍 §8）；
-//           错误/帮助文案用 text-2xs（13px，§1.1.3 中文正文不低于 13px）
+//           错误/帮助文案用 text-2xs（13px，§1.1.3 中文正文不低于 13px）；
+//           error 时输出 aria-invalid="true" 且 aria-describedby 指向错误文案 id（读屏可感知校验结果）；
+//           调用方自带的 aria-describedby 会与内部 id 合并，不会被覆盖
 // ============================================================
 
 import type { InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes, ReactNode } from 'react'
@@ -18,6 +20,13 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 
 export function Input({ label, helperText, error, icon, className = '', ...rest }: InputProps) {
   const inputId = useId()
+  const errorId = `${inputId}-error`
+  // 拆出调用方可能传入的 aria-describedby，与错误文案 id 合并（错误在前，优先播报）
+  const { 'aria-describedby': externalDescribedby, ...inputRest } = rest
+  const describedby =
+    error || externalDescribedby
+      ? [error ? errorId : null, externalDescribedby].filter(Boolean).join(' ')
+      : undefined
   return (
     <div className="w-full">
       {label && (
@@ -30,10 +39,12 @@ export function Input({ label, helperText, error, icon, className = '', ...rest 
         <input
           id={inputId}
           className={`w-full bg-paper-soft border ${error ? 'border-red' : 'border-line-soft'} rounded-md px-3 ${icon ? 'pl-9' : ''} py-2 text-base text-ink placeholder:text-ink-muted focus:border-green focus:outline-none transition-colors ${className}`}
-          {...rest}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedby}
+          {...inputRest}
         />
       </div>
-      {error && <p className="mt-1 text-2xs text-red">{error}</p>}
+      {error && <p id={errorId} className="mt-1 text-2xs text-red">{error}</p>}
       {helperText && !error && <p className="mt-1 text-2xs text-ink-muted">{helperText}</p>}
     </div>
   )
@@ -48,6 +59,12 @@ interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
 
 export function Select({ label, options, helperText, error, className = '', ...rest }: SelectProps) {
   const selectId = useId()
+  const errorId = `${selectId}-error`
+  const { 'aria-describedby': externalDescribedby, ...selectRest } = rest
+  const describedby =
+    error || externalDescribedby
+      ? [error ? errorId : null, externalDescribedby].filter(Boolean).join(' ')
+      : undefined
   return (
     <div className="w-full">
       {label && (
@@ -58,13 +75,15 @@ export function Select({ label, options, helperText, error, className = '', ...r
       <select
         id={selectId}
         className={`w-full bg-paper-soft border ${error ? 'border-red' : 'border-line-soft'} rounded-md px-3 py-2 text-base text-ink focus:border-green focus:outline-none transition-colors ${className}`}
-        {...rest}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedby}
+        {...selectRest}
       >
         {options.map((opt) => (
           <option key={opt.value} value={opt.value}>{opt.label}</option>
         ))}
       </select>
-      {error && <p className="mt-1 text-2xs text-red">{error}</p>}
+      {error && <p id={errorId} className="mt-1 text-2xs text-red">{error}</p>}
       {helperText && !error && <p className="mt-1 text-2xs text-ink-muted">{helperText}</p>}
     </div>
   )

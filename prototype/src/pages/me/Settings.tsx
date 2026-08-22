@@ -1,13 +1,15 @@
 // ============================================================
 // 文件作用：用户视角「设置与隐私」页（/me/settings）—— 账户 / 登录安全 / 通知授权 / 数据导出 / 危险区
-// 使用方：  路由 /me/settings（由批次 5b 接入路由）
+// 使用方：  路由 /me/settings
 // 对外暴露：<Settings>
 // 纪律：    shell 复用 Me.tsx 的 dashboard-shell/profile-sidebar/dashboard-main；
 //           所有可写表单状态用 useState 本地，不改任何全局；开关用 role=switch + aria-checked；
-//           布局一律 tailwind 令牌/纸面 token，禁裸 hex；危险操作走 ConfirmModal 二次确认
+//           本页局部样式在 styles/legacy/account.css §10（原组件内 <style> 已迁出，取值走 token）；
+//           开关切换 toast 必须带上开关名；危险操作走 ConfirmModal 二次确认
 // ============================================================
 
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { meUser } from '../../mocks/me'
 import { meLoginDevices, meNotificationSettings, meDataExport, meAccountDanger } from '../../mocks/mesettings'
 import { Button } from '../../components/ui/Button'
@@ -49,14 +51,15 @@ export function Settings() {
     toast.success('已在该设备退出登录')
   }
 
-  // 通知与授权开关（role=switch + aria-checked）
+  // 通知与授权开关（role=switch + aria-checked）：反馈必须带上开关名，避免「已开启」不知开了什么
   const [switches, setSwitches] = useState(
     Object.fromEntries(meNotificationSettings.map((s) => [s.key, s.defaultOn])),
   )
   const toggleSwitch = (key: string) => {
+    const setting = meNotificationSettings.find((s) => s.key === key)
     const next = !switches[key]
     setSwitches((cur) => ({ ...cur, [key]: next }))
-    toast.info(next ? '已开启' : '已关闭')
+    toast.info(next ? `已开启「${setting?.label ?? key}」` : `已关闭「${setting?.label ?? key}」`)
   }
 
   // 数据导出
@@ -70,38 +73,6 @@ export function Settings() {
   }
 
   return (
-    <>
-      {/* 本页局部样式：一律走设计令牌 CSS 变量（禁裸 hex），新增结构所需亦即新文件本身，不改既有 CSS */}
-      <style>{`
-        .settings-sub{ margin: var(--space-4) 0 var(--space-2); font-family: var(--serif); font-size: var(--text-md); letter-spacing: .04em; color: var(--ink); }
-        .settings-form{ display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--item-gap) var(--group-gap); max-width: var(--form-max); }
-        .settings-form-field{ display: flex; flex-direction: column; gap: var(--space-2); align-items: flex-start; }
-        .settings-form-hint{ margin: 0; color: var(--ink-muted); font-family: var(--sans); font-size: var(--text-2xs); line-height: var(--leading-snug); }
-        .device-list{ list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); max-width: var(--form-max); }
-        .device-row{ display: grid; grid-template-columns: 40px minmax(0,1fr) auto; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--line-soft); border-radius: var(--radius-md); background: rgba(255,255,255,.4); }
-        .device-icon{ width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--radius-md); background: var(--green-soft); color: var(--green); }
-        .device-main{ min-width: 0; display: grid; gap: 2px; }
-        .device-main strong{ font-family: var(--body); font-size: var(--text-xs); color: var(--ink); }
-        .device-main small{ color: var(--ink-muted); font-size: var(--text-2xs); font-variant-numeric: tabular-nums; }
-        .device-current{ font-style: normal; margin-left: var(--space-2); padding: 1px 8px; border-radius: var(--radius-full); background: var(--green-soft); color: var(--green); font-size: var(--text-3xs); }
-        .switch-list{ list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); max-width: var(--form-max); }
-        .switch-row{ display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) var(--space-4); border: 1px solid var(--line-soft); border-radius: var(--radius-md); background: rgba(255,255,255,.4); }
-        .switch-copy{ min-width: 0; display: grid; gap: 3px; }
-        .switch-copy strong{ font-family: var(--body); font-size: var(--text-xs); color: var(--ink); }
-        .switch-copy small{ color: var(--ink-muted); font-size: var(--text-2xs); line-height: var(--leading-snug); }
-        .toggle-switch{ position: relative; flex: 0 0 auto; width: 46px; height: 26px; border-radius: var(--radius-full); border: 1px solid var(--control-track); background: var(--paper-sunk); transition: background .18s, border-color .18s; cursor: pointer; }
-        .toggle-switch.is-on{ background: var(--green); border-color: var(--green); }
-        .toggle-switch:focus-visible{ outline: 3px solid var(--focus-ring); outline-offset: 2px; }
-        .toggle-knob{ position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: var(--radius-full); background: var(--paper-soft); box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .18s; }
-        .toggle-switch.is-on .toggle-knob{ transform: translateX(20px); }
-        .settings-copy{ margin: 0 0 var(--space-3); max-width: var(--reading-max); color: var(--ink-secondary); font-family: var(--sans); font-size: var(--text-2xs); line-height: var(--leading-normal); }
-        .settings-footer-note{ margin: var(--space-4) 0 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--line-soft); border-radius: var(--radius-md); background: rgba(255,255,255,.4); color: var(--ink-muted); font-family: var(--sans); font-size: var(--text-2xs); line-height: var(--leading-snug); }
-        .danger-zone{ border-color: var(--red-line); }
-        .settings-danger-row{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); }
-        .cell-value{ margin: 0; display: flex; align-items: baseline; gap: var(--space-2); font-family: var(--body); color: var(--ink); }
-        .dd-mark{ color: var(--ink); }
-        .dd-mark .order-link{ font-family: var(--sans); }
-      `}</style>
     <div className="dashboard-shell desktop-shell">
       <aside className="profile-sidebar">
         <div className="profile-summary">
@@ -114,12 +85,13 @@ export function Settings() {
           </div>
         </div>
         <nav className="side-nav" aria-label="账户导航">
-          <a href="/me"><span className="icon" aria-hidden="true">░</span>概览</a>
-          <a href="/chart/demo"><span className="icon" aria-hidden="true">📅</span>我的命盘</a>
-          <a href="/chart/demo/report"><span className="icon" aria-hidden="true">📄</span>我的报告</a>
-          <a href="/chart/demo/chat"><span className="icon" aria-hidden="true">💬</span>AI 追问</a>
-          <a href="/me/orders"><span className="icon" aria-hidden="true">💼</span>订单与额度</a>
-          <a className="active" aria-current="page" href="/me/settings"><span className="icon" aria-hidden="true">⚙</span>设置与隐私</a>
+          {/* 站内跳转一律走 Link（SPA 路由），与 Me/Orders 两页保持一致 */}
+          <Link to="/me"><span className="icon" aria-hidden="true">🏠</span>概览</Link>
+          <Link to="/chart/demo"><span className="icon" aria-hidden="true">📅</span>我的命盘</Link>
+          <Link to="/chart/demo/report"><span className="icon" aria-hidden="true">📄</span>我的报告</Link>
+          <Link to="/chart/demo/chat"><span className="icon" aria-hidden="true">💬</span>AI 追问</Link>
+          <Link to="/me/orders"><span className="icon" aria-hidden="true">💼</span>订单与额度</Link>
+          <Link className="active" aria-current="page" to="/me/settings"><span className="icon" aria-hidden="true">⚙</span>设置与隐私</Link>
         </nav>
       </aside>
 
@@ -128,12 +100,12 @@ export function Settings() {
           <details className="mobile-profile-menu">
             <summary>账户与空间导航</summary>
             <div>
-              <a href="/me">概览</a>
-              <a href="/chart/demo">我的命盘</a>
-              <a href="/chart/demo/report">我的报告</a>
-              <a href="/chart/demo/chat">AI 追问</a>
-              <a href="/me/orders">订单与额度</a>
-              <a href="/me/settings">设置与隐私</a>
+              <Link to="/me">概览</Link>
+              <Link to="/chart/demo">我的命盘</Link>
+              <Link to="/chart/demo/report">我的报告</Link>
+              <Link to="/chart/demo/chat">AI 追问</Link>
+              <Link to="/me/orders">订单与额度</Link>
+              <Link to="/me/settings">设置与隐私</Link>
             </div>
           </details>
 
@@ -237,7 +209,7 @@ export function Settings() {
               ))}
             </ul>
             <p className="settings-footer-note">
-              排盘在浏览器本地完成，出生信息不无条件上传；账户数据仅用于产品功能，不用于广告或第三方售卖。匿名调研授权需你主动开启。
+              排盘在你的浏览器本地完成，出生信息仅保存在你的浏览器中、不上传服务器；账户数据仅用于产品功能，不用于广告或第三方售卖。匿名调研授权默认关闭，需你主动开启。
             </p>
           </section>
 
@@ -274,6 +246,5 @@ export function Settings() {
         onCancel={() => setLogoutOpen(false)}
       />
     </div>
-    </>
   )
 }

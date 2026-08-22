@@ -3,23 +3,34 @@
 // 使用方：  路由 /
 // 对外暴露：<Home>
 // 纪律：    resume-strip / resume-card / home-hero / hero-grid / chart-card / chart-elements / chart-basis / journey / topic-section / home-topic / learning-entry / trust-section / review-card / home-bottom / sample-report / method-flow 全部 1:1 复刻
-// 说明：    顶部会员回归条带为「已登录示例」呈现，原型阶段统一会员态，不做访客分支。
-//           名人盘面轮播为真实现轮播：用 state 驱动 currentIndex，5 首位各带完整盘面数据联动；
-//           自动播放每 5 秒下一张，暂停时停止。盘面为原型示意，非 bazi-core 实算。
+// 说明：    顶部会员回归条带为「已登录示例」呈现，原型阶段统一会员态，不做访客分支；
+//           回归条带的日期与日干支由 new Date() 动态生成（不再写死示意值）；
+//           名人盘面轮播的数据单一真源为 mocks/celebrity.ts（celebrityProfiles）：
+//           已收录人物（ready=true）的四柱/十神/五行占比直接取真源详情，
+//           整理中人物（ready=false）由真源的四柱字符串 + 日主解析派生；
+//           本页不再内联任何盘面事实数据，避免与真源打架（2026-08-21 评审移交项修复）；
+//           轮播切换走 .is-switching 过渡（先淡出 → 换内容 → 淡入），五行环 conic-gradient
+//           与中心摘要随盘联动，容器支持 ←/→ 方向键；自动播放每 5 秒下一张，暂停时停止
+//           （aria-live 已收敛，避免每 5 秒向读屏整块播报）；盘面为原型示意，非 bazi-core 实算
 // ============================================================
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { celebrityProfiles } from '../mocks/celebrity'
+import { tenGodOf } from '../mocks/chartDetail'
 
-// 五行速查：天干/地支字符 → 五行类名（木/火/土/金/水）
-const STEM_WUXING: Record<string, string> = {
-  甲: 'wood', 乙: 'wood', 丙: 'fire', 丁: 'fire', 戊: 'earth', 己: 'earth', 庚: 'metal', 辛: 'metal', 壬: 'water', 癸: 'water',
+// 五行速查：天干/地支字符 → 五行汉字（供整理中人物从四柱字符串解析五行）
+const STEM_WX_HANZI: Record<string, string> = {
+  甲: '木', 乙: '木', 丙: '火', 丁: '火', 戊: '土', 己: '土', 庚: '金', 辛: '金', 壬: '水', 癸: '水',
 }
-const BRANCH_WUXING: Record<string, string> = {
-  寅: 'wood', 卯: 'wood', 子: 'water', 亥: 'water', 巳: 'fire', 午: 'fire', 辰: 'earth', 戌: 'earth', 丑: 'earth', 未: 'earth', 申: 'metal', 酉: 'metal',
+const BRANCH_WX_HANZI: Record<string, string> = {
+  寅: '木', 卯: '木', 子: '水', 亥: '水', 巳: '火', 午: '火', 辰: '土', 戌: '土', 丑: '土', 未: '土', 申: '金', 酉: '金',
 }
+// 五行汉字 → 类名 / 英文键（环图渐变与 legend 的 key 都用它）
+const WX_KEY: Record<string, string> = { 木: 'wood', 火: 'fire', 土: 'earth', 金: 'metal', 水: 'water' }
+const WX_ORDER = ['木', '火', '土', '金', '水']
 
-// 单柱（年/月/日/时）示意数据：天干 + 地支 + 各自五行色名 + 十神
+// 单柱（年/月/日/时）轮播视图：天干 + 地支 + 各自五行色名 + 十神
 interface CelePillar {
   stem: string
   branch: string
@@ -28,14 +39,15 @@ interface CelePillar {
   star: string
 }
 
-// 一位名人的完整盘面示意数据：四柱 + 五行构成 + 结论 + 依据 + 出处 + 跳转
+// 一位名人的完整轮播视图：四柱 + 五行构成 + 结论 + 依据 + 出处 + 跳转。
+// 盘面事实数据（四柱/十神/五行）一律由 mocks/celebrity.ts 真源派生，本页不内联
 interface Celebrity {
   id: string
   name: string
   field: string
   title: string
   subtitle: string
-  pillars: [CelePillar, CelePillar, CelePillar, CelePillar]
+  pillars: CelePillar[]
   legend: { key: string; val: number; max: number; strong?: boolean }[]
   verdict: string
   basis: string
@@ -45,124 +57,104 @@ interface Celebrity {
 // 五行汉字转类名（legend.key → 汉字）
 const EL_NAME: Record<string, string> = { wood: '木', fire: '火', earth: '土', metal: '金', water: '水' }
 
-// 5 位名人盘面示意数据（原型 mock，出生时刻据史料推定；结构仅作展示）
-const celebrities: Celebrity[] = [
-  {
-    id: 'mao-zedong',
-    name: '毛泽东',
-    field: '政治',
-    title: '毛泽东 · 命盘',
+// —— 今日日期与日干支（动态生成） ——
+// 干支纪日以 60 甲子循环；锚点：1970-01-01 为辛巳日（甲子序 17，可由 1949-10-01 甲子日推算核对）
+const GANZHI_STEMS = '甲乙丙丁戊己庚辛壬癸'
+const GANZHI_BRANCHES = '子丑寅卯辰巳午未申酉戌亥'
+
+/** 计算指定日期的日干支（UTC 天数取模，避免时区偏移影响） */
+function ganzhiOfDay(d: Date): string {
+  const days = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000)
+  const n = (((days + 17) % 60) + 60) % 60
+  return GANZHI_STEMS[n % 10] + GANZHI_BRANCHES[n % 12]
+}
+
+/**
+ * 由名人真源（mocks/celebrity.ts 的 celebrityProfiles）构造首页轮播条目。
+ * 已收录人物（ready=true）：四柱/十神/五行占比直接取真源详情，结论取真源第一条结构观察；
+ * 整理中人物（ready=false）：真源仅有四柱字符串与日主——据此解析派生，
+ * 五行按八字字面等权统计（示意口径，待真源补全详情后自动切换为加权口径）。
+ * 真源缺该 slug 时返回 null（调用方过滤），不做静默兜底。
+ */
+function buildCarouselItem(slug: string): Celebrity | null {
+  const profile = celebrityProfiles.find((p) => p.slug === slug)
+  if (!profile) return null
+  const detail = profile.detail
+
+  let pillars: CelePillar[]
+  let legend: Celebrity['legend']
+  let verdict: string
+  let basis: string
+  let source: string
+
+  if (detail) {
+    // 已收录：盘面事实数据全部来自真源详情
+    pillars = detail.pillars.map((col) => ({
+      stem: col.s,
+      branch: col.b,
+      stemCls: WX_KEY[col.e1] ?? '',
+      branchCls: WX_KEY[col.e2] ?? '',
+      star: col.ten,
+    }))
+    // 五行占比合计 100：val 即百分比；占比最高者标 strong
+    const topVal = Math.max(...detail.elements.map((e) => e.v))
+    legend = detail.elements.map((e) => ({
+      key: WX_KEY[e.e] ?? '',
+      val: e.v,
+      max: 100,
+      strong: e.v === topVal,
+    }))
+    verdict = detail.observations[0]?.h ?? ''
+    const birthSrc = detail.sources.find((s) => s.k === '出生')?.v ?? ''
+    const refSrc = detail.sources.find((s) => s.k === '史料')?.v ?? ''
+    basis = birthSrc ? `${birthSrc} 本盘仅作结构展示，真实工程由 bazi-core 在浏览器本地实算。` : ''
+    source = refSrc ? `史料出处：${refSrc}` : ''
+  } else {
+    // 整理中：从真源的四柱字符串解析派生（十神按日主推算，与详情页同一套规则）
+    const cols = profile.ganzhi.split(' · ').map((pair) => ({ s: pair[0], b: pair[1] }))
+    const dayStem = profile.dayMaster[0]
+    pillars = cols.map((col, idx) => ({
+      stem: col.s,
+      branch: col.b,
+      stemCls: WX_KEY[STEM_WX_HANZI[col.s]] ?? '',
+      branchCls: WX_KEY[BRANCH_WX_HANZI[col.b]] ?? '',
+      star: idx === 2 ? '日主' : tenGodOf(dayStem, col.s),
+    }))
+    // 八字八字等权计数 → 百分比（每字 12.5%）；最强者取排序后的第一个标 strong
+    const count: Record<string, number> = {}
+    cols.flatMap((c) => [c.s, c.b]).forEach((ch) => {
+      const wx = STEM_WX_HANZI[ch] ?? BRANCH_WX_HANZI[ch]
+      if (wx) count[wx] = (count[wx] ?? 0) + 1
+    })
+    const topWx = [...WX_ORDER].sort((a, b) => (count[b] ?? 0) - (count[a] ?? 0))[0]
+    legend = WX_ORDER.map((hanzi) => ({
+      key: WX_KEY[hanzi],
+      val: (count[hanzi] ?? 0) * 12.5,
+      max: 100,
+      strong: hanzi === topWx,
+    }))
+    verdict = '完整结构解读整理中，可查看详情页了解收录进度。'
+    basis = `${profile.years} · 出生时刻据史料推定。本盘仅供结构展示，真实盘由 bazi-core 实算。`
+    source = '史料出处整理中。'
+  }
+
+  return {
+    id: profile.slug,
+    name: profile.name,
+    field: profile.field,
+    title: `${profile.name} · 命盘`,
     subtitle: '历史人物的四柱结构，出生时刻据史料推定',
-    pillars: [
-      { stem: '癸', branch: '酉', stemCls: 'water', branchCls: 'metal', star: '偏印' },
-      { stem: '壬', branch: '戌', stemCls: 'water', branchCls: 'earth', star: '正印' },
-      { stem: '丁', branch: '未', stemCls: 'fire', branchCls: 'earth', star: '日主' },
-      { stem: '壬', branch: '寅', stemCls: 'water', branchCls: 'wood', star: '正印' },
-    ],
-    legend: [
-      { key: 'wood', val: 18, max: 22 },
-      { key: 'fire', val: 22, max: 22, strong: true },
-      { key: 'earth', val: 22, max: 22, strong: true },
-      { key: 'metal', val: 16, max: 22 },
-      { key: 'water', val: 12, max: 22 },
-    ],
-    verdict: '印星成势，吸收多于输出；火土得用，把握住表达节奏是这一生的功课。',
-    basis: '1893-12-26 · 出生时刻据史料推定为辰时（07:00–09:00）。本盘仅作结构展示，真实工程由 bazi-core 在浏览器本地实算。',
-    source: '史料出处：《毛泽东年谱（1893-1949）》中央文献出版社，2013。',
-  },
-  {
-    id: 'curie',
-    name: '居里夫人',
-    field: '科学',
-    title: '居里夫人 · 命盘',
-    subtitle: '历史人物的四柱结构，出生时刻据史料推定',
-    pillars: [
-      { stem: '丁', branch: '亥', stemCls: 'fire', branchCls: 'water', star: '正印' },
-      { stem: '辛', branch: '午', stemCls: 'metal', branchCls: 'fire', star: '食神' },
-      { stem: '癸', branch: '午', stemCls: 'water', branchCls: 'fire', star: '日主' },
-      { stem: '甲', branch: '寅', stemCls: 'wood', branchCls: 'wood', star: '伤官' },
-    ],
-    legend: [
-      { key: 'wood', val: 20, max: 22 },
-      { key: 'fire', val: 16, max: 22 },
-      { key: 'earth', val: 8, max: 22 },
-      { key: 'metal', val: 14, max: 22 },
-      { key: 'water', val: 22, max: 22, strong: true },
-    ],
-    verdict: '水火相激，日主得印比生扶；食神伤官透出，把好奇与专注转化为一项又一项发现。',
-    basis: '1867-11-07 · 出生时刻推断为寅时（03:00–05:00）。本盘仅供结构展示，真实盘由 bazi 实算。',
-    source: '史料出处：居里夫人自传及波兰政府出生档案，结构示意。',
-  },
-  {
-    id: 'aang-sang',
-    name: '安重根',
-    field: '义士',
-    title: '安重根 · 命盘',
-    subtitle: '历史人物的四柱结构，出生时刻据史料推定',
-    pillars: [
-      { stem: '己', branch: '卯', stemCls: 'earth', branchCls: 'wood', star: '七杀' },
-      { stem: '甲', branch: '戌', stemCls: 'wood', branchCls: 'earth', star: '正官' },
-      { stem: '庚', branch: '寅', stemCls: 'metal', branchCls: 'wood', star: '日主' },
-      { stem: '丙', branch: '子', stemCls: 'fire', branchCls: 'water', star: '七杀' },
-    ],
-    legend: [
-      { key: 'wood', val: 21, max: 22, strong: true },
-      { key: 'fire', val: 12, max: 22 },
-      { key: 'earth', val: 10, max: 22 },
-      { key: 'metal', val: 18, max: 22 },
-      { key: 'water', val: 14, max: 22 },
-    ],
-    verdict: '木气得势，义气与决断并见；七杀贴身制服，大事上认得清、放得下。',
-    basis: '1879-09-02 · 出生时刻推定为申时（15:00–17:00）。本盘仅供结构展示，非实算。',
-    source: '《安重根传记》韩国独立纪念馆档案，结构示意。',
-  },
-  {
-    id: 'wang-xizhi',
-    name: '王羲之',
-    field: '书法',
-    title: '王羲之 · 命盘',
-    subtitle: '历史人物的四柱结构，出生时刻据史料推定',
-    pillars: [
-      { stem: '癸', branch: '酉', stemCls: 'water', branchCls: 'metal', star: '比肩' },
-      { stem: '壬', branch: '戌', stemCls: 'water', branchCls: 'earth', star: '正印' },
-      { stem: '丁', branch: '未', stemCls: 'fire', branchCls: 'earth', star: '日主' },
-      { stem: '甲', branch: '寅', stemCls: 'wood', branchCls: 'wood', star: '正印' },
-    ],
-    legend: [
-      { key: 'wood', val: 20, max: 22 },
-      { key: 'fire', val: 18, max: 22 },
-      { key: 'earth', val: 16, max: 22 },
-      { key: 'metal', val: 22, max: 22, strong: true },
-      { key: 'water', val: 14, max: 22 },
-    ],
-    verdict: '金印得势，规矩严谨一丝不苟；火土生扶，气韵贯通，笔墨自成一家。',
-    basis: '303-11-09 · 出生时刻据史料推定，仅供结构展示。',
-    source: '《晋书·王羲之传》与琅琊王氏家谱，结构示意。',
-  },
-  {
-    id: 'tsai-chin',
-    name: '蔡元培',
-    field: '教育',
-    title: '蔡元培 · 命盘',
-    subtitle: '历史人物的四柱结构，出生时刻据史料推定',
-    pillars: [
-      { stem: '丁', branch: '未', stemCls: 'fire', branchCls: 'earth', star: '偏印' },
-      { stem: '丙', branch: '午', stemCls: 'fire', branchCls: 'fire', star: '正印' },
-      { stem: '壬', branch: '申', stemCls: 'water', branchCls: 'metal', star: '日主' },
-      { stem: '戊', branch: '辰', stemCls: 'earth', branchCls: 'earth', star: '七杀' },
-    ],
-    legend: [
-      { key: 'wood', val: 10, max: 22 },
-      { key: 'fire', val: 22, max: 22, strong: true },
-      { key: 'earth', val: 20, max: 22 },
-      { key: 'metal', val: 12, max: 22 },
-      { key: 'water', val: 16, max: 22 },
-    ],
-    verdict: '印星高透，兼容并包的开阔气象；七杀在侧，敢于在变革里坚持教育的方向。',
-    basis: '1868-01-11 · 出生时刻据史料推定，仅供结构展示。',
-    source: '《蔡元培年谱》商务印书馆，结构示意。',
-  },
-]
+    pillars,
+    legend,
+    verdict,
+    basis,
+    source,
+  }
+}
+
+// 轮播人物顺序（slug 全站统一口径，2026-08-21 拍板）；数据一律由真源派生，本页不内联盘面数值
+const CAROUSEL_SLUGS = ['mao-zedong', 'curie', 'an-zhonggen', 'wang-xizhi', 'cai-yuanpei']
+const celebrities: Celebrity[] = CAROUSEL_SLUGS.map(buildCarouselItem).filter((c): c is Celebrity => c !== null)
 
 const reviewList = [
   {
@@ -198,18 +190,68 @@ export function Home() {
   const [paused, setPaused] = useState(false)
   const total = celebrities.length
 
-  // 自动轮播：未暂停时每 5 秒切下一位；卸载时清理定时器
+  // 切换过渡：'prev' | 'next' | null。is-switching 先淡出，160ms 后换内容并淡入
+  // （时长与 .chart-slide 的 .16s 过渡一致）
+  const [switching, setSwitching] = useState<'prev' | 'next' | null>(null)
+  const switchTimerRef = useRef<number | null>(null)
+
+  // 统一入口的切换函数：过渡进行中忽略重复触发，避免动画抖动
+  const goTo = (next: number, direction: 'prev' | 'next') => {
+    if (switchTimerRef.current !== null) return
+    setSwitching(direction)
+    switchTimerRef.current = window.setTimeout(() => {
+      setCurrentIndex(((next % total) + total) % total)
+      setSwitching(null)
+      switchTimerRef.current = null
+    }, 160)
+  }
+
+  // 卸载时清掉可能还在跑的过渡定时器
+  useEffect(() => () => {
+    if (switchTimerRef.current !== null) window.clearTimeout(switchTimerRef.current)
+  }, [])
+
+  // 自动轮播：未暂停时每 5 秒切下一位；依赖 currentIndex 使每次切换后重新计 5 秒
   useEffect(() => {
     if (paused) return
-    const timer = setInterval(() => setCurrentIndex((i) => (i + 1) % total), 5000)
+    const timer = setInterval(() => goTo(currentIndex + 1, 'next'), 5000)
     return () => clearInterval(timer)
-  }, [paused, total])
+  }, [paused, currentIndex, total])
+
+  // 上一张 / 下一张（在列表内循环）
+  const goPrev = () => goTo(currentIndex - 1, 'prev')
+  const goNext = () => goTo(currentIndex + 1, 'next')
 
   const current = celebrities[currentIndex]
 
-  // 上一张 / 下一张（在列表内循环）
-  const goPrev = () => setCurrentIndex((i) => (i - 1 + total) % total)
-  const goNext = () => setCurrentIndex((i) => (i + 1) % total)
+  // —— 五行环随盘联动 ——
+  // 由 legend 百分比拼 conic-gradient，经 --ring-gradient 接进 pages/index.css 的预留机制；
+  // 中心摘要取占比最高的五行 + 强弱标注；--ring-ink 让中心字色跟随五行色
+  let ringAcc = 0
+  const ringStops = current.legend.map((e) => {
+    const start = ringAcc
+    ringAcc += e.val
+    return `var(--${e.key}) ${start}% ${ringAcc}%`
+  })
+  const ringGradient = `conic-gradient(${ringStops.join(',')})`
+  const topElement = current.legend.reduce((a, b) => (b.val > a.val ? b : a))
+  const ringSummary = `${EL_NAME[topElement.key]}\n${topElement.strong ? '偏旺' : '偏弱'}`
+
+  // 今日日期与日干支（动态生成，替换旧版写死的示意值）
+  const now = new Date()
+  const todayLabel = `${now.getFullYear()} 年 ${now.getMonth() + 1} 月 ${now.getDate()} 日`
+  const todayGanzhi = ganzhiOfDay(now)
+
+  // 轮播容器的键盘操作：←/→ 在名人间切换（§8 键盘可操作）
+  const handleCarouselKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault()
+      goPrev()
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault()
+      goNext()
+    }
+  }
 
   return (
     <div>
@@ -221,8 +263,8 @@ export function Home() {
             <div className="resume-identity-copy">
               <strong id="resume-title">欢迎回来，林遥</strong>
               <p>
-                <span data-today-date>2026 年 7 月 26 日</span>
-                <span className="resume-ganzhi" data-today-ganzhi>辛丑日</span>
+                <span data-today-date>{todayLabel}</span>
+                <span className="resume-ganzhi" data-today-ganzhi>{todayGanzhi}日</span>
               </p>
             </div>
             <span className="resume-plan">年度会员 · 有效期至 2027-07-24</span>
@@ -283,7 +325,8 @@ export function Home() {
             </div>
           </div>
 
-          <section className="paper-card chart-card" id="chart" data-celebrity-carousel tabIndex={0} aria-roledescription="carousel" aria-label="名人参考命盘轮播">
+          <section className="paper-card chart-card" id="chart" data-celebrity-carousel tabIndex={0} aria-roledescription="carousel" aria-label="名人参考命盘轮播"
+            onKeyDown={handleCarouselKeyDown}>
             <div className="section-heading">
               <span className="celebrity-heading-copy">
                 <strong className="chart-title" data-celebrity-title>{current.title}</strong>
@@ -298,7 +341,13 @@ export function Home() {
                 </span>
               </span>
             </div>
-            <div className="chart-slide" data-celebrity-slide aria-live="polite">
+            {/* 切人过渡：is-switching 淡出 → 换内容 → 淡入；不设 aria-live——
+                自动轮播每 5 秒整块播报对读屏用户是噪音（§8），切换结果由标题/焦点可达 */}
+            <div
+              className={`chart-slide${switching ? ' is-switching' : ''}`}
+              data-celebrity-slide
+              style={{ '--slide-direction': switching === 'prev' ? '12px' : '-12px' } as React.CSSProperties}
+            >
               <div className="chart-body">
                 <div className="four-pillars" data-celebrity-pillars>
                   {current.pillars.map((p, idx) => (
@@ -312,7 +361,15 @@ export function Home() {
                 <div className="chart-elements">
                   <span className="element-strip-label">五行构成</span>
                   <div className="element-strip">
-                    <div className="element-ring" data-celebrity-ring role="img" data-summary={`木\n偏弱`} style={{ background: 'conic-gradient(var(--wood) 0 28%, var(--fire) 28% 50%, var(--earth) 50% 72%, var(--metal) 72% 88%, var(--water) 88% 100%)' }} />
+                    {/* 环形图随盘联动：--ring-gradient 由当前 legend 计算，中心摘要取最强五行 */}
+                    <div
+                      className="element-ring"
+                      data-celebrity-ring
+                      role="img"
+                      aria-label={`五行构成示意：${ringSummary.replace('\n', '，')}`}
+                      data-summary={ringSummary}
+                      style={{ '--ring-gradient': ringGradient, '--ring-ink': `var(--${topElement.key})` } as React.CSSProperties}
+                    />
                     <ul className="element-legend" data-celebrity-legend>
                       {current.legend.map((e) => (
                         <li className={`element-legend-row${e.strong ? ' is-strongest' : ''} ${e.key}`} key={e.key}>

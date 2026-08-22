@@ -63,6 +63,12 @@ html{overflow-x:clip}
 .learning-fav:hover{color:var(--gold-text)}
 .learning-fav:focus-visible{outline:2px solid var(--green-line);outline-offset:2px;border-radius:6px}
 .learning-fav[aria-pressed="true"]{color:var(--gold-text)}
+/* 星钮不能嵌在 Link（a）里：卡片格做定位容器，星钮浮在卡片右上角（与 topline 的时长错开） */
+.learning-card-cell{position:relative;display:flex;min-width:0}
+.learning-card-cell .learning-card{flex:1 1 auto}
+.learning-card-cell .learning-card-topline{padding-right:38px}
+.learning-fav-float{position:absolute;top:calc(var(--space-6) - 6px);right:calc(var(--space-6) - 8px);z-index:1}
+.learning-fav-float.in-compact{top:9px;right:9px}
 
 /* ---------- 文章页操作区 ---------- */
 .article-actions{margin-bottom:20px;display:flex;align-items:center;flex-wrap:wrap;gap:9px}.toc-progress-note{margin:9px 22px 0;color:var(--ink-muted);font-size:var(--text-2xs)}

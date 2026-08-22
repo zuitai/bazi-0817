@@ -2,36 +2,23 @@
 // 文件作用：合盘对比页（1:1 复刻旧项目 compatibility.html）
 // 使用方：  路由 /compat
 // 对外暴露：<Compat>
-// 纪律：    compat-shell / breadcrumb / compat-head / compat-pickers / picker-field / swap-btn / compat-grid / chart-card / pillars / pillar / pillar-pair / compare-grid / compare-card / compat-note 全部 1:1 复刻
+// 纪律：    compat-shell / breadcrumb / compat-head / compat-pickers / picker-field / swap-btn / compat-grid / chart-card / pillars / pillar / pillar-pair / compare-grid / compare-card / compat-note 全部 1:1 复刻；
+//           四柱 / 月令 / 五行条随所选人物联动（数据真源 mocks/compat.ts）；
+//           柱区十神与对照卡依据用 shiShen 真算（天干五行阴阳推导），
+//           不顶着「实算」招牌放错数据；总评分数为示意，徽标标「示例」；
+//           左右下拉禁止选同一人（toast 提示）
 // ============================================================
 
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { compatDimensions, compatResult } from '../mocks/compat'
+import {
+  compatPeople, compatDimensions, compatResult,
+  shiShen, GAN_ELEMENT, ZHI_ELEMENT,
+  type CompatPerson,
+} from '../mocks/compat'
 import { UnlockGuideModal } from '../components/ui/UnlockGuideModal'
 import { Button } from '../components/ui/Button'
-
-const people = [
-  { id: 'lin-yao', name: '林遥', dm: '乙木', theme: '事业与节奏', birth: '1994-08-17 08:00' },
-  { id: 'partner', name: '周砚', dm: '壬水', theme: '沟通与共识', birth: '1992-05-06 21:40' },
-  { id: 'mother', name: '陈慧兰', dm: '辛金', theme: '健康与关系', birth: '1968-03-12 14:20' },
-  { id: 'client-chen', name: '陈叙', dm: '辛金', theme: '职业选择', birth: '1990-11-02 08:15' },
-]
-
-const pillars = (p: typeof people[0]) => ({
-  year: { stem: '庚', branch: '午', e1: '金', e2: '火' },
-  month: { stem: '壬', branch: '午', e1: '水', e2: '火' },
-  day: { stem: '甲', branch: '午', e1: '木', e2: '火' },
-  hour: { stem: '辛', branch: '未', e1: '金', e2: '土' },
-})
-
-const elements = [
-  { e: '木', v: 22, color: 'wood' },
-  { e: '火', v: 50, color: 'fire' },
-  { e: '土', v: 30, color: 'earth' },
-  { e: '金', v: 20, color: 'metal' },
-  { e: '水', v: 12, color: 'water' },
-]
+import { toast } from '../components/ui/Toast'
 
 const relationMap: Record<string, string> = {
   木木: 'same', 木火: 'i-produce', 木土: 'i-control', 木金: 'controls-me', 木水: 'produces-me',
@@ -77,35 +64,45 @@ const decisionText: Record<string, string> = {
   水: '先流动再收口：倾向保留多个选项，等时机成熟才收敛，害怕过早定死。',
 }
 
-// 雷达图占位（无真实六维）时不再使用；取 compatDimensions 真源渲染
+/** 五行 → 着色类名（四柱大字与五行条共用，全部走 token 类） */
+const elementClass = (e: string) =>
+  e === '木' ? 'wood' : e === '火' ? 'fire' : e === '土' ? 'earth' : e === '金' ? 'metal' : 'water'
+
+/** 取人物日主天干 */
+const dayStemOf = (p: CompatPerson) => p.pillars.day.stem
+/** 取人物日主全称，如「乙木」 */
+const dmFullOf = (p: CompatPerson) => dayStemOf(p) + GAN_ELEMENT[dayStemOf(p)]
+/** 取人物月令全称，如「申金」 */
+const monthQiOf = (p: CompatPerson) => p.pillars.month.branch + ZHI_ELEMENT[p.pillars.month.branch]
 
 /**
  * 六维雷达图：把「协调值」（0-100）按最大 100 映射为同心多边形半径，
- * 用 SVG + <polygon> 手绘，5 环中心网格 + 六角轴均等。颜色走 brand green。
+ * 用 SVG + <polygon> 手绘，4 环中心网格 + 六角轴均等 + 满分外沿单独描边。
+ * 六顶点外侧带维度短标签（全称见图例）。颜色走 brand green token。
  * 参数：dims = 六维数据条目；仅作结构倾向展示，不作判断依据。
  */
 function RadarChart({ dims }: { dims: typeof compatDimensions }) {
-  // 画布 / 几何常量：半径 R 对应满分 100，画布 260x260，中心 (cx,cy)
-  const cx = 130
+  // 画布 / 几何常量：半径 R 对应满分 100，画布 300x260（两侧留白放顶点标签），中心 (cx,cy)
+  const cx = 150
   const cy = 130
-  const R = 96
+  const R = 88
   // 六维起始角从正上方 -90° 起，均分 60° 夹角
   const angle = (i: number) => ((i * 60 - 90) * Math.PI) / 180
   const pt = (i: number, r: number) => ({ x: cx + r * Math.cos(angle(i)), y: cy + r * Math.sin(angle(i)) })
-  // 中心网格环：5 环
-  const rings = [0.2, 0.4, 0.6, 0.8, 1]
+  // 中心网格环：4 环即可——原来的第 5 环（r=1）与下方满分外沿重复描边，已去掉
+  const rings = [0.2, 0.4, 0.6, 0.8]
   // 数据多边形顶点：value/100 映射半径，均等角分布
   const dataPoints = dims.map((d, i) => pt(i, (d.value / 100) * R)).map((p) => `${p.x},${p.y}`).join(' ')
   const maxPoints = dims.map((_, i) => pt(i, R)).map((p) => `${p.x},${p.y}`).join(' ')
 
   return (
     <svg
-      viewBox="0 0 260 260"
+      viewBox="0 0 300 260"
       role="img"
       aria-label={`合盘协调度雷达图，六维：${dims.map((d) => `${d.label} ${d.value}分`).join('、')}`}
       className="w-full h-auto max-w-[320px] mx-auto"
     >
-      {/* 中心 5 环网格（纸面描边，弱化视觉重量） */}
+      {/* 中心 4 环网格（纸面描边，弱化视觉重量） */}
       {rings.map((r) => (
         <polygon
           key={r}
@@ -130,6 +127,16 @@ function RadarChart({ dims }: { dims: typeof compatDimensions }) {
         const p = pt(i, (d.value / 100) * R)
         return <circle key={d.label} cx={p.x} cy={p.y} r="3" fill="var(--green)" />
       })}
+      {/* 六顶点维度短标签（图例中可看全称与数值） */}
+      {dims.map((d, i) => {
+        const p = pt(i, R + 16)
+        const anchor = p.x > cx + 4 ? 'start' : p.x < cx - 4 ? 'end' : 'middle'
+        return (
+          <text key={d.label} x={p.x} y={p.y} textAnchor={anchor} dominantBaseline="central" fontSize="12" fill="var(--ink-secondary)">
+            {d.label.slice(0, 2)}
+          </text>
+        )
+      })}
     </svg>
   )
 }
@@ -141,57 +148,78 @@ export function Compat() {
   const [unlockOpen, setUnlockOpen] = useState(false)
   const isLocked = compatResult.locked
 
-  const left = people.find((p) => p.id === leftId) || people[0]
-  const right = people.find((p) => p.id === rightId) || people[1]
+  const left = compatPeople.find((p) => p.id === leftId) || compatPeople[0]
+  const right = compatPeople.find((p) => p.id === rightId) || compatPeople[1]
 
-  const leftPillars = pillars(left)
-  const rightPillars = pillars(right)
+  /**
+   * 下拉选人：左右两边禁止选同一人——命中时 toast 提示且不切换，
+   * 避免出现「自己和自己合盘」的无效对比。
+   */
+  const pickSide = (side: 'left' | 'right', id: string) => {
+    const otherId = side === 'left' ? rightId : leftId
+    if (id === otherId) {
+      toast.info('左右两边不能选同一个人，请换一位再对比')
+      return
+    }
+    if (side === 'left') setLeftId(id)
+    else setRightId(id)
+  }
 
-  const relationKey = relationMap[`${left.dm.slice(-1)}${right.dm.slice(-1)}`] || 'neutral'
-  const frictionKey = `${left.dm.slice(-1)}${right.dm.slice(-1)}` in frictionText
-    ? `${left.dm.slice(-1)}${right.dm.slice(-1)}`
-    : [left.dm.slice(-1), right.dm.slice(-1)].sort().join('')
+  const leftStem = dayStemOf(left)
+  const rightStem = dayStemOf(right)
+  const leftEl = GAN_ELEMENT[leftStem]
+  const rightEl = GAN_ELEMENT[rightStem]
 
-  const renderChart = (p: typeof people[0], ps: typeof leftPillars) => (
-    <section className="paper-card chart-card" aria-labelledby={`${p.id}-name`}>
-      <div className="chart-card-head">
-        <h2 id={`${p.id}-name`}>{p.name}</h2>
-        <small>{p.id === 'lin-yao' ? '我的命盘' : p.id === 'partner' ? '伴侣' : p.id === 'mother' ? '家人' : '客户'} · {p.theme}</small>
-      </div>
-      <div className="pillars">
-        {[
-          { i: 0, label: '年柱', p: ps.year },
-          { i: 1, label: '月柱', p: ps.month },
-          { i: 2, label: '日柱', p: ps.day, day: true },
-          { i: 3, label: '时柱', p: ps.hour },
-        ].map((pp) => (
-          <div key={pp.label} className={`pillar${pp.day ? ' is-day' : ''}`}>
-            <div className="pillar-label">{pp.label}</div>
-            <div className="pillar-pair">
-              <span className={`${pp.p.e1 === '木' ? 'wood' : pp.p.e1 === '火' ? 'fire' : pp.p.e1 === '土' ? 'earth' : pp.p.e1 === '金' ? 'metal' : 'water'}`}>{pp.p.stem}<small>{pp.p.e1}</small></span>
-              <span className={`${pp.p.e2 === '木' ? 'wood' : pp.p.e2 === '火' ? 'fire' : pp.p.e2 === '土' ? 'earth' : pp.p.e2 === '金' ? 'metal' : 'water'}`}>{pp.p.branch}<small>{pp.p.e2}</small></span>
+  const relationKey = relationMap[`${leftEl}${rightEl}`] || 'neutral'
+  const frictionKey = `${leftEl}${rightEl}` in frictionText
+    ? `${leftEl}${rightEl}`
+    : [leftEl, rightEl].sort().join('')
+
+  /** 单人命盘卡：四柱 / 日主 / 月令 / 出生 / 五行条全部随人物数据渲染 */
+  const renderChart = (p: CompatPerson) => {
+    const ps = p.pillars
+    return (
+      <section className="paper-card chart-card" aria-labelledby={`${p.id}-name`}>
+        <div className="chart-card-head">
+          <h2 id={`${p.id}-name`}>{p.name}</h2>
+          <small>{p.role} · {p.theme}</small>
+        </div>
+        <div className="pillars">
+          {[
+            { label: '年柱', half: ps.year },
+            { label: '月柱', half: ps.month },
+            { label: '日柱', half: ps.day, day: true },
+            { label: '时柱', half: ps.hour },
+          ].map((pp) => (
+            <div key={pp.label} className={`pillar${pp.day ? ' is-day' : ''}`}>
+              <div className="pillar-label">{pp.label}</div>
+              <div className="pillar-pair">
+                <span className={elementClass(GAN_ELEMENT[pp.half.stem])}>{pp.half.stem}<small>{GAN_ELEMENT[pp.half.stem]}</small></span>
+                <span className={elementClass(ZHI_ELEMENT[pp.half.branch])}>{pp.half.branch}<small>{ZHI_ELEMENT[pp.half.branch]}</small></span>
+              </div>
+              {/* 柱区十神：以本人日主为基准真算（日柱显示「日主」） */}
+              <div className="pillar-god">{pp.day ? '日主' : shiShen(dayStemOf(p), pp.half.stem)}</div>
             </div>
-            <div className="pillar-god">{pp.day ? '日主' : pp.p.e1 === '木' ? '比肩' : pp.p.e1 === '金' ? '偏印' : '正印'}</div>
-          </div>
-        ))}
-      </div>
-      <dl className="chart-facts">
-        <div className="fact"><dt>日主</dt><dd>{p.dm}（{p.dm.slice(-1)}）</dd></div>
-        <div className="fact"><dt>月令</dt><dd>未土</dd></div>
-        <div className="fact"><dt>出生</dt><dd>{p.birth}{p.id === 'lin-yao' ? ' · 杭州' : ''}</dd></div>
-        <div className="fact"><dt>主题</dt><dd>{p.theme}</dd></div>
-      </dl>
-      <div className="element-bars" aria-label="五行结构">
-        {elements.map((r) => (
-          <div className={`eb-row ${r.color}`} key={r.e}>
-            <span>{r.e}</span>
-            <span className="eb-track"><i className="eb-fill" style={{ width: `${r.v}%` }} /></span>
-            <span className="eb-num">{r.v}%</span>
-          </div>
-        ))}
-      </div>
-    </section>
-  )
+          ))}
+        </div>
+        <dl className="chart-facts">
+          <div className="fact"><dt>日主</dt><dd>{dmFullOf(p)}（{GAN_ELEMENT[dayStemOf(p)]}）</dd></div>
+          <div className="fact"><dt>月令</dt><dd>{monthQiOf(p)}</dd></div>
+          <div className="fact"><dt>出生</dt><dd>{p.birth}{p.place ? ` · ${p.place}` : ''}</dd></div>
+          <div className="fact"><dt>主题</dt><dd>{p.theme}</dd></div>
+        </dl>
+        <div className="element-bars" aria-label="五行结构（示意占比）">
+          {p.elements.map((r) => (
+            <div className={`eb-row ${elementClass(r.e)}`} key={r.e}>
+              <span>{r.e}</span>
+              <span className="eb-track"><i className="eb-fill" style={{ width: `${r.v}%` }} /></span>
+              <span className="eb-num">{r.v}%</span>
+            </div>
+          ))}
+        </div>
+      </section>
+    )
+  }
 
   return (
     <main className="desktop-shell compat-shell">
@@ -210,9 +238,9 @@ export function Compat() {
         <div className="compat-pickers">
           <div className="picker-field">
             <label htmlFor="compat-left">左盘</label>
-            <select id="compat-left" value={leftId} onChange={(e) => setLeftId(e.target.value)}>
-              {people.map((p) => (
-                <option key={p.id} value={p.id}>{p.name} · {p.dm}日主 · {p.theme}</option>
+            <select id="compat-left" value={leftId} onChange={(e) => pickSide('left', e.target.value)}>
+              {compatPeople.map((p) => (
+                <option key={p.id} value={p.id}>{p.name} · {dmFullOf(p)}日主 · {p.theme}</option>
               ))}
             </select>
           </div>
@@ -223,24 +251,25 @@ export function Compat() {
           }}>⇄</button>
           <div className="picker-field">
             <label htmlFor="compat-right">右盘</label>
-            <select id="compat-right" value={rightId} onChange={(e) => setRightId(e.target.value)}>
-              {people.map((p) => (
-                <option key={p.id} value={p.id}>{p.name} · {p.dm}日主 · {p.theme}</option>
+            <select id="compat-right" value={rightId} onChange={(e) => pickSide('right', e.target.value)}>
+              {compatPeople.map((p) => (
+                <option key={p.id} value={p.id}>{p.name} · {dmFullOf(p)}日主 · {p.theme}</option>
               ))}
             </select>
           </div>
         </div>
 
         <div className="compat-grid">
-          {renderChart(left, leftPillars)}
-          {renderChart(right, rightPillars)}
+          {renderChart(left)}
+          {renderChart(right)}
         </div>
 
         {/* ===== 合盘总评：大分数 + 六维雷达图（数据真源来自 mocks/compat） ===== */}
         <section className="paper-card panel" aria-labelledby="rating-title">
           <h2 className="panel-title flex items-center gap-2" id="rating-title">
             <span aria-hidden="true">😊</span>合盘总评
-            <em className="tag-computed">实算</em>
+            {/* 分数与雷达数值为示意数据，徽标诚实标「示例」 */}
+            <em className="tag-computed">示例</em>
           </h2>
           <div className="grid gap-6 md:grid-cols-[auto_1fr] items-center">
             {/* 大分数：视觉焦点 */}
@@ -276,30 +305,33 @@ export function Compat() {
           {/* 融合免责：本页唯一的结构倾向免责，避免与下方「结构对照」重复 */}
           <p className="compat-note">
             <strong>分析边界：</strong>
-            评分与雷达图是双方四柱、月令与五行结构做生克映射后的协调倾向，仅作结构性的参照，判断「合不合」，不作预测，也不作为感情、关系或任何人生决策的依据。关系走向取决于现实里的沟通、选择与共同经营，同一组结构可以走成完全不同的两个人。
+            评分与雷达图是双方四柱、月令与五行结构做生克映射后的协调倾向，仅作结构性的参照，不用于判断「合不合」，不作预测，也不作为感情、关系或任何人生决策的依据。关系走向取决于现实里的沟通、选择与共同经营，同一组结构可以走成完全不同的两个人。
           </p>
         </section>
 
         <section className="paper-card panel" aria-labelledby="compare-title">
           <h2 className="panel-title" id="compare-title">
             <span aria-hidden="true">❤</span>结构对照
+            {/* 本区依据（十神 / 月令）按天干地支生克关系真实推导，徽标保留「实算」 */}
             <em className="tag-computed">实算</em>
           </h2>
           <div className="compare-grid">
             <article className="paper-card compare-card">
               <h3><span aria-hidden="true">💬</span>沟通节奏</h3>
               <p>{relationText[relationKey]}</p>
-              <p className="compare-basis">依据：左盘{left.dm}、右盘{right.dm}；右盘日主对左盘是「{left.dm === '甲木' ? '正官' : '比肩'}」、左盘对右盘是「{right.dm === '甲木' ? '正官' : '劫财'}」。</p>
+              {/* 十神真算：shiShen(me, other) 以 me 为日主参照系推导 other 的十神
+                  （例：乙木日主见壬水＝正印，即 shiShen('乙','壬')） */}
+              <p className="compare-basis">依据：左盘{dmFullOf(left)}、右盘{dmFullOf(right)}；以左盘为日主，右盘是「{shiShen(leftStem, rightStem)}」；以右盘为日主，左盘是「{shiShen(rightStem, leftStem)}」。</p>
             </article>
             <article className="paper-card compare-card">
               <h3><span aria-hidden="true">⚖</span>决策方式</h3>
-              <p>左盘：{decisionText[left.dm.slice(-1)]}<br />右盘：{decisionText[right.dm.slice(-1)]}</p>
-              <p className="compare-basis">依据：日主五行{left.dm.slice(-1)}与{right.dm.slice(-1)}的固有倾向；实际决策还取决于月令与十神组合，这里只给方向。</p>
+              <p>左盘：{decisionText[leftEl]}<br />右盘：{decisionText[rightEl]}</p>
+              <p className="compare-basis">依据：日主五行{leftEl}与{rightEl}的固有倾向；实际决策还取决于月令与十神组合，这里只给方向。</p>
             </article>
             <article className="paper-card compare-card">
               <h3><span aria-hidden="true">⚑</span>容易起摩擦的位置</h3>
-              <p>{frictionText[frictionKey] || `月令环境不同（未土 vs 未土），压力点通常出现在「各自觉得理所当然的默认值」上——先把默认值说出来，比猜对方的意图有效。`}</p>
-              <p className="compare-basis">依据：日主五行 {left.dm.slice(-1)}×{right.dm.slice(-1)} 与月令 未土×未土 的结构对照。</p>
+              <p>{frictionText[frictionKey] || `月令环境不同（${monthQiOf(left)} vs ${monthQiOf(right)}），压力点通常出现在「各自觉得理所当然的默认值」上——先把默认值说出来，比猜对方的意图有效。`}</p>
+              <p className="compare-basis">依据：日主五行 {leftEl}×{rightEl} 与月令 {monthQiOf(left)}×{monthQiOf(right)} 的结构对照。</p>
             </article>
           </div>
         </section>
@@ -309,7 +341,7 @@ export function Compat() {
           open={unlockOpen}
           onClose={() => setUnlockOpen(false)}
           featureName="AI 深度解读（会员）"
-          benefit="结合双方大运与十神组合，给出逐维的结构性建议"
+          benefit="结合双方大运与十神组合，给出六维的结构性建议"
         />
       </div>
     </main>

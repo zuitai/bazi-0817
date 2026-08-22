@@ -71,6 +71,8 @@ legend{margin-bottom:var(--space-2);font-family:var(--serif);font-size:var(--tex
 fieldset[data-disabled="true"] .accuracy-options{opacity:.5}
 .form-status{min-height:22px;margin:16px 0 0;color:var(--green);font-size:var(--text-2xs);line-height:1.6}
 .field-error{min-height:20px;margin:8px 0 0;color:var(--red);font-size:var(--text-2xs)}
+/* 校验错误内联在各字段旁；无错时收起占位，不留 20px 空隙 */
+.field-error:empty{display:none;margin:0;min-height:0}
 .topic-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .topic-option{position:relative;cursor:pointer}
 .topic-input{position:absolute;width:1px;height:1px;opacity:0}

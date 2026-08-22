@@ -2,15 +2,17 @@
 // 文件作用：管理端配置管理（模型/订阅/排盘默认规则/提示词模板 多 Tab）
 // 使用方：  路由 /admin/config
 // 对外暴露：<AdminConfig>
-// 纪律：    全中文；Tab 当前项底部绿色横条（两样原则：横条 + 字色 + 字重）；paper-card 配置卡
+// 纪律：    全中文；Tab 当前项底部绿色横条（两样原则：横条 + 字色 + 字重）；paper-card 配置卡；
+//           保存配置属危险操作（改配置）——走 ConfirmModal 二次确认 + 必填原因写入审计
 // ============================================================
 
 import { useState } from 'react'
 import { Card } from '../../components/ui/Card'
 import { Button } from '../../components/ui/Button'
 import { Input, Select } from '../../components/ui/Input'
+import { ConfirmModal } from '../../components/ui/ConfirmModal'
 import { toast } from '../../components/ui/Toast'
-import { adminConfig } from '../../mocks/adminConfig'
+import { adminConfig, langLabelZh } from '../../mocks/adminConfig'
 
 const TABS = [
   { key: 'model', label: 'AI 模型' },
@@ -20,8 +22,18 @@ const TABS = [
 ] as const
 type TabKey = typeof TABS[number]['key']
 
+/** 分 → 元 的展示换算（保留两位小数） */
+function centsToYuan(cents: number): string {
+  return (cents / 100).toFixed(2)
+}
+
 export function AdminConfig() {
   const [tab, setTab] = useState<TabKey>('model')
+  // 保存配置二次确认弹窗（必填原因写入审计）
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  // 定价受控：用于"分 → 元"即时换算预览
+  const [monthlyCents, setMonthlyCents] = useState(adminConfig.subscription.monthlyCents)
+  const [yearlyCents, setYearlyCents] = useState(adminConfig.subscription.yearlyCents)
 
   return (
     <div>
@@ -53,9 +65,10 @@ export function AdminConfig() {
                 </div>
                 <div className="flex items-center gap-3">
                   <label className="text-2xs text-ink-secondary">
-                    <input type="checkbox" defaultChecked={m.enabled} className="accent-green mr-1" />启用
+                    <input type="checkbox" defaultChecked={m.enabled} aria-label={`启用 ${m.label}`} className="accent-green mr-1" />启用
                   </label>
-                  <Input type="number" defaultValue={m.weight} className="w-20" />
+                  {/* 权重输入补无障碍标签（屏幕阅读器可感知这是哪个模型的权重） */}
+                  <Input type="number" defaultValue={m.weight} aria-label={`${m.label} 路由权重（%）`} className="w-20" />
                   <span className="text-2xs text-ink-muted">%</span>
                 </div>
               </div>
@@ -68,8 +81,15 @@ export function AdminConfig() {
         <Card bordered padding="lg">
           <h2 className="section-title mb-3">订阅定价</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-            <Input label="月订阅（分）" type="number" defaultValue={adminConfig.subscription.monthlyCents} helperText="100 分 = 1 元" />
-            <Input label="年订阅（分）" type="number" defaultValue={adminConfig.subscription.yearlyCents} />
+            <div>
+              <Input label="月订阅（分）" type="number" value={monthlyCents} onChange={(e) => setMonthlyCents(Number(e.target.value))} helperText="100 分 = 1 元" />
+              {/* 即时换算预览：录入"分"的同时看到用户端呈现的"元"价格，防止口径录错 */}
+              <p className="mt-1 text-2xs text-green font-bold">即 ¥{centsToYuan(monthlyCents)} / 月</p>
+            </div>
+            <div>
+              <Input label="年订阅（分）" type="number" value={yearlyCents} onChange={(e) => setYearlyCents(Number(e.target.value))} />
+              <p className="mt-1 text-2xs text-green font-bold">即 ¥{centsToYuan(yearlyCents)} / 年</p>
+            </div>
           </div>
           <Input label="币种" defaultValue={adminConfig.subscription.currency} className="mb-4" />
           <div className="bg-gold-soft border border-gold-line rounded-md p-3 text-2xs text-gold-text leading-relaxed">{adminConfig.subscription.paywallNotice}</div>
@@ -98,8 +118,9 @@ export function AdminConfig() {
           <div className="space-y-3">
             {Object.entries(adminConfig.promptTemplates).map(([lang, text]) => (
               <div key={lang} className="paper-card p-3">
-                <div className="text-2xs text-ink-secondary mb-1">{lang}</div>
-                <textarea defaultValue={text} rows={3} className="w-full bg-paper-soft border border-line-soft rounded-md p-2 text-base text-ink focus:border-green focus:outline-none resize-y transition-colors" />
+                {/* 语言键统一以中文名展示，不出现英文标签 */}
+                <div className="text-2xs text-ink-secondary mb-1">{langLabelZh[lang] ?? lang}</div>
+                <textarea defaultValue={text} rows={3} aria-label={`${langLabelZh[lang] ?? lang}提示词模板`} className="w-full bg-paper-soft border border-line-soft rounded-md p-2 text-base text-ink focus:border-green focus:outline-none resize-y transition-colors" />
               </div>
             ))}
           </div>
@@ -107,8 +128,23 @@ export function AdminConfig() {
       )}
 
       <div className="mt-4 text-right">
-        <Button variant="primary" onClick={() => toast.success('配置已保存（原型占位）')}>保存配置</Button>
+        {/* 改配置为危险操作：先二次确认并填写原因，再提示已记审计 */}
+        <Button variant="primary" onClick={() => setConfirmOpen(true)}>保存配置</Button>
       </div>
+
+      <ConfirmModal
+        open={confirmOpen}
+        title="保存配置"
+        description="确认保存当前配置？模型路由 / 定价 / 默认规则的变更将影响全部用户；操作与原因将记入审计日志。"
+        confirmText="确认保存"
+        requireReason
+        danger
+        onConfirm={(reason) => {
+          toast.success(`配置已保存，审计已记：${reason}`)
+          setConfirmOpen(false)
+        }}
+        onCancel={() => setConfirmOpen(false)}
+      />
     </div>
   )
 }

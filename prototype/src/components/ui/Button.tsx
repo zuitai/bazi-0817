@@ -20,13 +20,15 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   loading?: boolean
 }
 
-// 六种 variant 的视觉与文案纪律：主 = 绿色渐变 + 自带阴影；次 = 描边 + 浅绿 hover；金 = 金色描边；危险 = 红；锁 = 灰；幽灵 = 无背景
+// 六种 variant 的视觉与文案纪律：主 = 绿色渐变 + 自带阴影；次 = 描边 + 浅绿 hover；金 = 金色描边；危险 = 红底白字；锁 = 灰描边 + 锁语义；幽灵 = 无背景
+// 全部 variant 都带 .btn 基类（min-height/padding/圆角/过渡在基类上），
+// 否则 primary/danger/locked 会渲染成无边框裸按钮（components.css 只定义了 .btn 的布局骨架）
 const variantClasses: Record<Variant, string> = {
-  primary: 'btn-primary',
+  primary: 'btn btn-primary',
   secondary: 'btn',
   gold: 'btn btn-gold',
-  danger: 'btn-danger',
-  locked: 'btn-locked',
+  danger: 'btn btn-danger',
+  locked: 'btn btn-locked',
   ghost: 'btn btn-ghost',
 }
 

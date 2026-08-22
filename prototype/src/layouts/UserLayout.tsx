@@ -1,8 +1,10 @@
 // ============================================================
-// 文件作用：用户端全局外壳（公告条、桌面导航、移动抽屉、页脚与底部导航）
+// 文件作用：用户端全局外壳（跳转链接、公告条、桌面导航、移动抽屉、页脚与底部导航）
 // 使用方：  用户端所有页面
 // 对外暴露：<UserLayout>
-// 说明：    公告条关闭持久化(localStorage 按版本) + 抽屉焦点陷阱(useOverlay) + 页脚免责统一 + 未登录 CTA 分支
+// 说明：    公告条关闭持久化(localStorage 按版本) + 抽屉焦点陷阱(useOverlay) + 页脚免责统一 + 未登录 CTA 分支；
+//           首个可聚焦元素是 skip-link（Tab 直达 #main 主内容，样式见 components.css）；
+//           移动抽屉用 data-state 驱动 translateX 过渡（不再 hidden 瞬切），常驻 DOM 保证动画可播
 // ============================================================
 
 import { useEffect, useState } from 'react'
@@ -119,12 +121,16 @@ export function UserLayout() {
 
   return (
     <div className="min-h-screen">
+      {/* 键盘用户 Tab 的第一站：跳过导航直达主内容（§8） */}
+      <a className="skip-link" href="#main">跳到主要内容</a>
+
       {noticeOpen && (
         <div className="site-notice" role="region" aria-label="产品公告">
           <div className="desktop-shell site-notice-inner">
             <Icon name="bell" />
             <p>
-              <Link className="site-notice-link" to="/learn">
+              {/* 公告讲的是 v1.4.2 新功能，落点对齐到主打的大运流年时间轴页，不再指向学习中心 */}
+              <Link className="site-notice-link" to="/chart/demo/fortune">
                 v1.4.2 已上线：新增大运流年时间轴与关系合盘
                 <Icon name="arrow" />
               </Link>
@@ -202,9 +208,11 @@ export function UserLayout() {
             </button>
           </div>
 
-          <div className="global-mobile-layer" hidden={!drawerOpen}>
+          {/* 移动抽屉：常驻 DOM + data-state 驱动过渡（visibility/translateX 见 components.css），
+              aria-hidden 同步开合，保证关闭时读屏与 Tab 不可达 */}
+          <div className="global-mobile-layer" data-state={drawerOpen ? 'open' : 'closed'}>
             <button className="global-nav-scrim" type="button" aria-label="关闭主要导航" {...drawerOverlayProps} />
-            <nav className="global-nav-drawer" ref={drawerRef} aria-label="移动端主要导航" tabIndex={-1}>
+            <nav className="global-nav-drawer" ref={drawerRef} aria-label="移动端主要导航" tabIndex={-1} aria-hidden={!drawerOpen}>
               <div className="global-drawer-head">
                 <div>
                   <strong>全部导航</strong>
@@ -233,7 +241,10 @@ export function UserLayout() {
         </header>
       </div>
 
-      <Outlet />
+      {/* 主内容锚点：skip-link 的落点；用 div 包裹（子页面多自带 <main>，避免 main 嵌套） */}
+      <div id="main">
+        <Outlet />
+      </div>
 
       <footer className="site-footer">
         <div className="desktop-shell site-footer-inner">
@@ -270,7 +281,7 @@ export function UserLayout() {
             </nav>
           </div>
           <div className="site-footer-fine">
-            <p>© 2026 工程代号占位 · 知命 Clarity 原型</p>
+            <p>© 2026 知命 Clarity</p>
             <p>所有命理内容仅供娱乐参考，不构成医疗、投资、法律或婚恋决策建议。</p>
           </div>
         </div>

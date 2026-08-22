@@ -9,6 +9,15 @@
 //          乱码修复、无障碍（aria-busy/aria-live/焦点）
 // 修复（评审打回）：① cancel 真正打断在途流式定时器（ref + 批次守卫 + 卸载清理）；② error/timeout
 //          态「重新生成」重放原文重跑，不依赖已清空的 textarea。
+// 批次 A：③ 流式输出真正上屏——growing 态渲染 replyText 已生成部分（带光标），骨架降为文本下方
+//          轻占位条（移除卡中卡）；④ timeout 态「取消」放行修复；⑤ 右栏「最近一个问题」取最新一条；
+//          ⑥ answer-card 尾部补免责小字；⑦ 移动端工具按钮 / panel-close 接 toast 占位；
+//          ⑧ 会话删除走 ConfirmModal（重命名改内联编辑，弃用 window.prompt）；删除活跃会话后
+//          activeId 校验指向存在会话并清空消息流；⑨ 反馈按消息分片、text 型回答也渲染操作行；
+//          ⑩ 去裸路由文案 / 新会话空态引导 / chunk 语病修正 / thinking 三点跳动指示器；
+//          ⑪ Ctrl+Enter 收敛到 composer、Esc 中断避开搜索框/事实编辑器/弹窗/重命名框；
+//          ⑫ 智能滚底（用户上翻阅读时不拽回底部）；⑬ 左栏导出 PDF 接 toast、附件选中回显、
+//          会话未读红点真实化（打开即清除）
 // ============================================================
 
 import { useEffect, useRef, useState } from 'react'
@@ -16,7 +25,7 @@ import type { FormEvent, KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { chatMeta } from '../../mocks/chat'
 import { toast } from '../../components/ui/Toast'
-import { GeneratingSkeleton } from '../../components/ui/GeneratingSkeleton'
+import { ConfirmModal } from '../../components/ui/ConfirmModal'
 
 // ============ 验收 / 演示开关（批次 3b） ============
 // 额度耗尽模拟：为验收「额度耗尽态」而设。默认 false（走正常剩余 18 次）
@@ -39,9 +48,11 @@ interface SessionItem {
   unread?: number
 }
 
+// 未读红点真实化：活跃会话不带未读（原 s1 的 unread:1 与「当前会话」自相矛盾，已移除）；
+// 未打开的会话可带未读数，打开后清除（见 openSession）
 const initialSessions: SessionItem[] = [
-  { id: 's1', title: '乙木在申月是不是特别累', time: '今天 21:14', active: true, unread: 1 },
-  { id: 's2', title: '和周砚沟通总在同一个点上卡住', time: '昨天 22:08' },
+  { id: 's1', title: '乙木在申月是不是特别累', time: '今天 21:14', active: true },
+  { id: 's2', title: '和周砚沟通总在同一个点上卡住', time: '昨天 22:08', unread: 1 },
   { id: 's3', title: '庚金正官怎么落到具体事上', time: '07-23 21:58' },
   { id: 's4', title: '今年适合换工作吗', time: '07-22 09:41' },
   { id: 's5', title: '陈叙的辛金和我的乙木怎么配合', time: '07-20 13:22' },
@@ -133,6 +144,12 @@ const chapters = [
 // 生成中状态机
 type GenStatus = 'idle' | 'thinking' | 'growing' | 'error' | 'timeout'
 
+/** 把一条消息拍平为可复制/可展示的纯文本（sections 型按分段拼接） */
+function messageText(m: Message): string {
+  if ('text' in m) return m.text
+  return m.sections.map((s) => s.text ?? s.items?.join('\n') ?? '').join('\n')
+}
+
 export function ChartChat() {
   const [inputText, setInputText] = useState('')
   const [messages, setMessages] = useState<Message[]>(initialMessages)
@@ -145,20 +162,28 @@ export function ChartChat() {
   const [sessionList, setSessionList] = useState<SessionItem[]>(initialSessions)
   const [sessionSearch, setSessionSearch] = useState('')
   const [activeId, setActiveId] = useState('s1')
+  // 删除确认弹窗目标（ConfirmModal 二次确认，替代 window.confirm）
+  const [pendingDelete, setPendingDelete] = useState<SessionItem | null>(null)
+  // 内联重命名（替代 window.prompt）：正在改名的会话 id + 输入值 + 防重复提交标记
+  const [renamingId, setRenamingId] = useState<string | null>(null)
+  const [renameValue, setRenameValue] = useState('')
+  const renameCommittedRef = useRef(false)
 
   // ---------- 现实情况 / 附件 ----------
   const [facts, setFacts] = useState<string[]>(['在杭州做咨询 5 年', '计划 3 个月内开始面试'])
   const [factEditorOpen, setFactEditorOpen] = useState(false)
   const [newFactValue, setNewFactValue] = useState('')
   const fileInputRef = useRef<HTMLInputElement>(null)
+  // 附件回显：选中后 composer 上方展示文件名（原型不实际上传），发送后清空
+  const [attachmentName, setAttachmentName] = useState('')
 
   // ---------- 复制 / 反馈 ----------
-  const [feedback, setFeedback] = useState<{ helpful: boolean; improve: boolean }>({ helpful: false, improve: false })
+  // 反馈按消息分片：key 为消息下标，value 为该条回答收到的反馈（原全局单份会让所有回答同时呈按下态）
+  const [feedbackByMsg, setFeedbackByMsg] = useState<Record<number, 'helpful' | 'improve'>>({})
 
-  // ---- 供 Esc / Ctrl+Enter 读取最新状态，避免闭包过期 ----
+  // ---- 供全局 Esc 中断读取最新状态，避免闭包过期 ----
   const statusRef = useRef(status)
   useEffect(() => { statusRef.current = status })
-  const sendRef = useRef<() => void>(() => {})
   const inputRef = useRef<HTMLTextAreaElement>(null)
 
   // ---- 流式生成的在途控制（评审打回修复①②） ----
@@ -207,7 +232,7 @@ export function ChartChat() {
       if (Math.random() < 0.15) { setStatus('error'); setErrorMsg('生成出现波动，请点「重新生成」再试一次。'); return }
       setStatus('growing')
       const chunks = [
-        '我理解你想要的是可直接落地已落地的判断，而不是分析铺陈。结合盘面与你的现实，这里更倾向于：印星见根给了你消化内化的能力，所以「先想清楚」恰好是舒适且省力的路径。',
+        '我理解你想要的是可直接落地的判断，而不是分析铺陈。结合盘面与你的现实，这里更倾向于：印星见根给了你消化内化的能力，所以「先想清楚」恰好是舒适且省力的路径。',
         '行动建议：给决策设一个信息上限——拿到 3 个独立信源就进入行动；再把「想清楚」落到纸上，一页写清假设、验证方式、放弃条件。写不满就是信息不足，不是想不明白。',
         '补充：只当你处在全新、信息不全的领域，思考变长才合理，那不属于归因问题。需要我展开其中某一条，或做加量吗？',
       ]
@@ -240,6 +265,7 @@ export function ChartChat() {
     pendingTextRef.current = value // 暂存原文，供失败 / 超时重试重放
     setMessages((prev) => [...prev, { role: 'user', text: value }])
     setInputText('')
+    setAttachmentName('') // 附件为一次性上下文，随本轮发送后清空回显
     startGen()
   }
 
@@ -256,9 +282,9 @@ export function ChartChat() {
     startGen()
   }
 
-  /** 中断当前生成（点「中断生成」或按 Esc） */
+  /** 中断当前生成（点「中断生成」/「取消」或按 Esc）——timeout 态同样放行，修复死按钮 */
   function cancel() {
-    if (statusRef.current !== 'thinking' && statusRef.current !== 'growing') return
+    if (statusRef.current !== 'thinking' && statusRef.current !== 'growing' && statusRef.current !== 'timeout') return
     clearInflight() // 真正打断：清句柄 + 作废批次
     setStatus('idle')
     setReplyText('')
@@ -266,17 +292,19 @@ export function ChartChat() {
     toast.info('已中断生成，可继续追问。')
   }
 
-  // 键盘：Ctrl/Cmd+Enter 发送；Esc 中断
+  // Esc 全局中断（收敛版）：仅在生成相关状态时生效，且焦点位于弹窗 / 会话搜索 /
+  // 事实编辑器 / 重命名输入框内时不抢（这些组件的 Esc 语义优先）
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); sendRef.current() }
-      if (e.key === 'Escape' && (statusRef.current === 'thinking' || statusRef.current === 'growing')) cancel()
+      if (e.key !== 'Escape') return
+      const target = e.target as HTMLElement | null
+      if (target?.closest('[role="dialog"], .session-search, .fact-editor, .session-rename-input')) return
+      if (statusRef.current === 'thinking' || statusRef.current === 'growing' || statusRef.current === 'timeout') cancel()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-
-  sendRef.current = send // 每次渲染后让 ref 指向最新 send
 
   // 30s 超时保护
   useEffect(() => {
@@ -287,9 +315,19 @@ export function ChartChat() {
     return () => clearTimeout(t)
   }, [status])
 
-  // 新消息后滚动到最新
+  // ---- 智能滚底：仅当用户本就停留在底部附近时才跟随新内容滚动；上翻阅读时不拽回 ----
+  const stickBottomRef = useRef(true)
   useEffect(() => {
-    streamRef.current?.scrollTo({ top: streamRef.current.scrollHeight })
+    const el = streamRef.current
+    if (!el) return
+    const onScroll = () => {
+      stickBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80
+    }
+    el.addEventListener('scroll', onScroll, { passive: true })
+    return () => el.removeEventListener('scroll', onScroll)
+  }, [])
+  useEffect(() => {
+    if (stickBottomRef.current) streamRef.current?.scrollTo({ top: streamRef.current.scrollHeight })
   }, [messages, replyText, status])
 
   // ============ 会话操作 ============
@@ -304,33 +342,78 @@ export function ChartChat() {
     setActiveId(id)
     toast.success('已新建会话，可以开始追问了')
   }
+  /** 打开会话：置活跃 + 清除该会话未读红点 */
   function openSession(id: string) {
     const it = sessionList.find((s) => s.id === id)
     setActiveId(id)
-    setSessionList((prev) => prev.map((s) => ({ ...s, active: s.id === id })))
+    setSessionList((prev) => prev.map((s) => ({ ...s, active: s.id === id, unread: s.id === id ? undefined : s.unread })))
     if (it) toast.info(`已打开会话「${it.title}」`)
   }
-  function deleteSession(id: string) {
-    if (!window.confirm('确认删除这个会话吗？')) return
-    setSessionList((prev) => prev.filter((s) => s.id !== id))
-    if (activeId === id) setActiveId('s1')
+  /** 请求删除：弹 ConfirmModal 二次确认（替代 window.confirm） */
+  function requestDeleteSession(id: string) {
+    const it = sessionList.find((s) => s.id === id)
+    if (it) setPendingDelete(it)
   }
-  function renameSession(id: string, currentTitle: string) {
-    const next = window.prompt('给会话起个新名字：', currentTitle)
-    if (next && next.trim()) {
-      setSessionList((prev) => prev.map((s) => (s.id === id ? { ...s, title: next.trim() } : s)))
+  /** 确认删除：移除会话；若删的是活跃会话，activeId 校验指向剩余第一个会话（无则清空），消息流一并清空 */
+  function confirmDeleteSession() {
+    const target = pendingDelete
+    setPendingDelete(null)
+    if (!target) return
+    const rest = sessionList.filter((s) => s.id !== target.id)
+    setSessionList(rest)
+    if (activeId === target.id) {
+      clearInflight()
+      setStatus('idle')
+      setReplyText('')
+      setMessages([])
+      setActiveId(rest[0] ? rest[0].id : '')
     }
+    toast.success(`已删除会话「${target.title}」`)
+  }
+  /** 进入内联重命名（替代 window.prompt）：该会话行变为输入框 */
+  function startRename(id: string, currentTitle: string) {
+    renameCommittedRef.current = false
+    setRenamingId(id)
+    setRenameValue(currentTitle)
+  }
+  /** 提交重命名（Enter 或失焦触发一次；renameCommittedRef 防止双触发） */
+  function commitRename() {
+    if (renameCommittedRef.current) return
+    renameCommittedRef.current = true
+    const id = renamingId
+    const next = renameValue.trim()
+    if (id && next) {
+      setSessionList((prev) => prev.map((s) => (s.id === id ? { ...s, title: next } : s)))
+      toast.success('会话已重命名')
+    }
+    setRenamingId(null)
+    setRenameValue('')
+  }
+  /** 取消重命名（Esc） */
+  function cancelRename() {
+    renameCommittedRef.current = true
+    setRenamingId(null)
+    setRenameValue('')
   }
 
   // ============ 消息反馈 / 剪贴板 ============
-  function copyLatest() {
-    const last = messages[messages.length - 1]
-    const text = last && 'text' in last ? last.text : (last && 'sections' in last ? last.sections.map((s) => s.text ?? s.items?.join('\n') ?? '').join('\n') : '')
+  /** 复制指定下标的消息文本 */
+  function copyMessage(index: number) {
+    const m = messages[index]
+    if (!m) { toast.error('暂无可复制的内容'); return }
+    const text = messageText(m)
     if (!text) { toast.error('暂无可复制的内容'); return }
     navigator.clipboard?.writeText(text).then(() => toast.success('回答已复制到剪贴板')).catch(() => toast.error('复制失败，请手动选择'))
   }
-  function toggleFeedback(kind: 'helpful' | 'improve') {
-    setFeedback((prev) => (kind === 'helpful' ? { helpful: !prev.helpful, improve: false } : { helpful: false, improve: !prev.improve }))
+  /** 切换某条回答的反馈（同一条内互斥：有帮助 / 需改进二选一，可再点取消） */
+  function toggleFeedback(index: number, kind: 'helpful' | 'improve') {
+    setFeedbackByMsg((prev) => {
+      const current = prev[index]
+      const next = { ...prev }
+      if (current === kind) delete next[index]
+      else next[index] = kind
+      return next
+    })
   }
 
   // ============ 事实 / 附件 ============
@@ -344,18 +427,21 @@ export function ChartChat() {
     setFacts((prev) => prev.filter((_, j) => j !== index))
   }
 
+  // 右栏「最近一个问题」：取最新一条用户消息（原 find 永远命中第一条）
+  const latestUserQuestion = [...messages].reverse().find((m) => m.role === 'user')?.text ?? '先想清楚才敢动，是结构还是习惯？'
+
   // ============ 渲染 ============
   return (
     <div className="ai-shell desktop-shell">
       <aside className="report-nav" id="ai-report-panel" aria-label="会话与报告导航">
-        <button className="mobile-panel-close" type="button" aria-label="关闭会话与报告导航"><span aria-hidden="true">×</span></button>
+        <button className="mobile-panel-close" type="button" aria-label="关闭会话与报告导航" onClick={() => toast.info('原型阶段该面板常驻展示，关闭手势待接入')}><span aria-hidden="true">×</span></button>
         <Link className="back-link" to="/chart/demo/report"><span aria-hidden="true">‹</span>返回报告</Link>
 
         <section className="report-card">
           <h2>林遥 · 完整报告</h2>
           <p>10 章全部解锁 · 更新于 2026-07-24</p>
           <div className="export-row" id="export-actions">
-            <button className="btn btn-small" id="export-pdf" type="button" aria-describedby="export-status"><span aria-hidden="true">⬇</span>导出 PDF</button>
+            <button className="btn btn-small" id="export-pdf" type="button" aria-describedby="export-status" onClick={() => toast.info('导出 PDF（原型演示，已进入生成队列）')}><span aria-hidden="true">⬇</span>导出 PDF</button>
           </div>
           <p className="export-status" id="export-status" role="status" aria-live="polite">上次导出：2026-07-24 10:12</p>
         </section>
@@ -367,13 +453,36 @@ export function ChartChat() {
         <div className="session-list" id="session-list">
           {visibleSessions.map((s) => (
             <div className={`session-item${s.id === activeId ? ' is-active' : ''}`} key={s.id}>
-              <button className="session-open" type="button" onClick={() => openSession(s.id)}>
-                <span className="session-title">{s.title}</span>
-                <span className="session-time">{s.time}</span>
-              </button>
+              {renamingId === s.id ? (
+                // 内联重命名输入框：Enter 提交 / Esc 取消 / 失焦兜底提交
+                <input
+                  className="session-rename-input w-full min-h-9 px-2 bg-paper-soft border border-green-line rounded-sm text-xs text-ink"
+                  value={renameValue}
+                  maxLength={40}
+                  autoFocus
+                  aria-label="新的会话名称"
+                  onChange={(e) => setRenameValue(e.target.value)}
+                  onBlur={commitRename}
+                  onKeyDown={(e: ReactKeyboardEvent<HTMLInputElement>) => {
+                    if (e.key === 'Enter') { e.preventDefault(); commitRename() }
+                    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancelRename() }
+                  }}
+                />
+              ) : (
+                <button className="session-open" type="button" onClick={() => openSession(s.id)}>
+                  <span className="session-title">
+                    {s.title}
+                    {/* 未读红点：由 unread 数据驱动，打开会话后清除 */}
+                    {s.unread ? (
+                      <span className="ml-1 inline-flex items-center justify-center min-w-4 h-4 px-1 rounded-full bg-red text-paper text-3xs font-bold align-middle" aria-label={`${s.unread} 条未读`}>{s.unread}</span>
+                    ) : null}
+                  </span>
+                  <span className="session-time">{s.time}</span>
+                </button>
+              )}
               <div className="session-actions">
-                <button className="session-act" type="button" aria-label="重命名" onClick={() => renameSession(s.id, s.title)}>✎</button>
-                <button className="session-act" type="button" aria-label="删除" onClick={() => deleteSession(s.id)}>×</button>
+                <button className="session-act" type="button" aria-label="重命名" onClick={() => startRename(s.id, s.title)}>✎</button>
+                <button className="session-act" type="button" aria-label="删除" onClick={() => requestDeleteSession(s.id)}>×</button>
               </div>
             </div>
           ))}
@@ -395,8 +504,9 @@ export function ChartChat() {
       <main className="conversation" id="main">
         <img className="decor-bamboo" src="/assets/bamboo.svg" alt="" />
         <div className="mobile-ai-tools" aria-label="AI 追问辅助工具">
-          <button className="mobile-tool-button" type="button"><span aria-hidden="true">💬</span>会话与报告</button>
-          <button className="mobile-tool-button" type="button"><span aria-hidden="true">📖</span>命盘与额度</button>
+          {/* 移动端面板唤起：样式层暂无抽屉显隐支撑，先以 toast 占位（移交项见变更文档） */}
+          <button className="mobile-tool-button" type="button" onClick={() => toast.info('「会话与报告」面板：桌面端常驻左侧栏（原型演示）')}><span aria-hidden="true">💬</span>会话与报告</button>
+          <button className="mobile-tool-button" type="button" onClick={() => toast.info('「命盘与额度」面板：桌面端常驻右侧栏（原型演示）')}><span aria-hidden="true">📖</span>命盘与额度</button>
         </div>
         <header className="conversation-head">
           <h1>围绕报告继续追问</h1>
@@ -408,6 +518,20 @@ export function ChartChat() {
         </header>
 
         <section className="message-stream" id="message-stream" ref={streamRef} aria-label="对话记录" aria-live="polite" aria-busy={status === 'thinking' || status === 'growing'}>
+          {messages.length === 0 && status === 'idle' && (
+            /* 新建会话后的空状态引导：文案 + CTA（§4 空状态规范） */
+            <div className="assistant-row" key="empty">
+              <span className="assistant-mark" aria-hidden="true">木</span>
+              <article className="answer-card">
+                <p className="serif-title text-lg text-ink">新会话已就绪</p>
+                <p className="text-sm text-ink-secondary leading-relaxed mt-1">可以围绕报告里的任何一章继续追问，也可以在右侧补充现实情况，让回答更贴合你的处境。</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button className="btn btn-small" type="button" onClick={() => inputRef.current?.focus()}>开始提问</button>
+                  <Link className="btn btn-small btn-quiet" to="/chart/demo/report">先回顾报告</Link>
+                </div>
+              </article>
+            </div>
+          )}
           {messages.map((m, i) => m.role === 'user' ? (
             <div className="user-row" key={i}>
               <div className="user-bubble">{m.text}</div>
@@ -422,30 +546,47 @@ export function ChartChat() {
                 ) : (
                   <p>{m.text}</p>
                 )}
-                {('sections' in m) && m.sections?.some((x) => x.kind === 'actions') && (
-                  <div className="msg-actions">
-                    <button className="msg-action" type="button" onClick={copyLatest}><span aria-hidden="true">📄</span>复制回答</button>
-                    <button className="msg-action" type="button" aria-pressed={feedback.helpful} onClick={() => toggleFeedback('helpful')}><span aria-hidden="true">👍</span>有帮助</button>
-                    <button className="msg-action" type="button" aria-pressed={feedback.improve} onClick={() => toggleFeedback('improve')}><span aria-hidden="true">✋</span>需改进</button>
-                  </div>
-                )}
+                {/* 操作行：结构化与纯文本型回答都提供（复制 + 按消息分片的反馈） */}
+                <div className="msg-actions">
+                  <button className="msg-action" type="button" onClick={() => copyMessage(i)}><span aria-hidden="true">📄</span>复制回答</button>
+                  <button className="msg-action" type="button" aria-pressed={feedbackByMsg[i] === 'helpful'} onClick={() => toggleFeedback(i, 'helpful')}><span aria-hidden="true">👍</span>有帮助</button>
+                  <button className="msg-action" type="button" aria-pressed={feedbackByMsg[i] === 'improve'} onClick={() => toggleFeedback(i, 'improve')}><span aria-hidden="true">✋</span>需改进</button>
+                </div>
+                {/* AI 输出段落尾部免责（§5） */}
+                <p className="mt-3 pt-2 border-t border-line-soft text-2xs text-ink-muted">AI 生成 · 仅供娱乐参考，不构成医疗、投资、法律或婚恋决策建议</p>
               </article>
             </div>
           ))}
-          {/* 生成中：思考态轻气泡 / 生成态 GeneratingSkeleton */}
+          {/* 生成中：thinking 态三点跳动轻气泡 / growing 态流式文本上屏 + 底部轻占位 */}
           {(status === 'thinking' || status === 'growing') && (
             <div className="assistant-row" key="gen">
               <span className="assistant-mark" aria-hidden="true">木</span>
               <article className="answer-card">
                 {status === 'thinking' ? (
-                  <p className="text-2xs text-ink-secondary">{chatMeta.streamingHint}</p>
+                  <p className="text-2xs text-ink-secondary inline-flex items-center gap-1.5">
+                    {chatMeta.streamingHint}
+                    <span className="inline-flex items-end gap-0.5" aria-hidden="true">
+                      <span className="w-1 h-1 rounded-full bg-green animate-bounce motion-reduce:animate-none" />
+                      <span className="w-1 h-1 rounded-full bg-green animate-bounce motion-reduce:animate-none [animation-delay:0.15s]" />
+                      <span className="w-1 h-1 rounded-full bg-green animate-bounce motion-reduce:animate-none [animation-delay:0.3s]" />
+                    </span>
+                  </p>
                 ) : (
-                  <GeneratingSkeleton variant="chat" cancellable onCancel={cancel} />
+                  <>
+                    {/* 流式正文：已生成部分实时上屏，光标示意输出中 */}
+                    <p className="leading-relaxed whitespace-pre-wrap">{replyText}<span className="text-green" aria-hidden="true">▍</span></p>
+                    {/* 流式未完：文本下方轻占位条（替代原卡中卡骨架） */}
+                    <div className="mt-3 space-y-2" aria-hidden="true">
+                      <div className="h-3 rounded-sm bg-paper-sunk animate-pulse w-full" />
+                      <div className="h-3 rounded-sm bg-paper-sunk animate-pulse w-2/3" />
+                    </div>
+                    <p className="sr-only" role="status">回答正在逐段生成中，已输出 {replyText.length} 字。</p>
+                  </>
                 )}
               </article>
             </div>
           )}
-          {/* 失败 / 超时：提供「重新生成」，超时另给「取消」 */}
+          {/* 失败 / 超时：提供「重新生成」，超时另给「取消」（cancel 已放行 timeout 态，可正常退出） */}
           {(status === 'error' || status === 'timeout') && (
             <div className="assistant-row" key="err">
               <span className="assistant-mark" aria-hidden="true">木</span>
@@ -472,13 +613,19 @@ export function ChartChat() {
 
         <form className="composer" id="chat-form" noValidate onSubmit={(e: FormEvent<HTMLFormElement>) => { e.preventDefault(); send() }}>
           <label className="sr-only" htmlFor="chat-message">继续追问</label>
-          <textarea id="chat-message" ref={inputRef} name="message" placeholder="接着问，或补充现实情况以获得更具体的建议……" aria-describedby="composer-help chat-feedback" maxLength={1000} required value={inputText} disabled={status === 'thinking' || status === 'growing'} onChange={(e) => setInputText(e.target.value)} />
+          {/* Ctrl/Cmd+Enter 发送：收敛到 composer 自身的 onKeyDown，不再全局监听 */}
+          <textarea id="chat-message" ref={inputRef} name="message" placeholder="接着问，或补充现实情况以获得更具体的建议……" aria-describedby="composer-help chat-feedback" maxLength={1000} required value={inputText} disabled={status === 'thinking' || status === 'growing'} onChange={(e) => setInputText(e.target.value)} onKeyDown={(e: ReactKeyboardEvent<HTMLTextAreaElement>) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send() } }} />
           <p className="sr-only" id="composer-help">按 Ctrl / Cmd ＋ Enter 发送，生成过程中按 Esc 可中断。</p>
-          <p className="composer-feedback" id="chat-feedback" role="status" aria-live="polite">{quotaExhausted ? '本月追问额度已用完，可在右侧或 /pricing 升级。' : ''}</p>
-          <p className="attachment-status" id="attachment-status" role="status" aria-live="polite" hidden />
+          {/* 文案不暴露裸路由：指向右侧额度卡与定价页 */}
+          <p className="composer-feedback" id="chat-feedback" role="status" aria-live="polite">{quotaExhausted ? '本月追问额度已用完，可在右侧额度卡升级，或前往定价页了解加量包。' : ''}</p>
+          {/* 附件回显：选中后展示文件名，可移除（原型不实际上传） */}
+          <p className="attachment-status" id="attachment-status" role="status" aria-live="polite" hidden={!attachmentName}>
+            已选择附件：{attachmentName}（原型演示，不实际上传）
+            <button type="button" onClick={() => setAttachmentName('')}>移除</button>
+          </p>
           <div className="composer-footer">
             <div className="composer-tools">
-              <input id="attachment-input" ref={fileInputRef} type="file" hidden onChange={(e) => { if (e.target.files?.[0]) toast.info(`已选择文件：${e.target.files[0].name}`); e.target.value = '' }} />
+              <input id="attachment-input" ref={fileInputRef} type="file" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) setAttachmentName(f.name); e.target.value = '' }} />
               <button className="composer-tool" id="attachment-button" type="button" onClick={() => fileInputRef.current?.click()}><span aria-hidden="true">📄</span>添加附件</button>
             </div>
             <div className="export-row">
@@ -495,7 +642,7 @@ export function ChartChat() {
       </main>
 
       <aside className="context-panel" id="ai-context-panel" aria-label="命盘、现实情况与额度">
-        <button className="mobile-panel-close" type="button" aria-label="关闭命盘与额度面板"><span aria-hidden="true">×</span></button>
+        <button className="mobile-panel-close" type="button" aria-label="关闭命盘与额度面板" onClick={() => toast.info('原型阶段该面板常驻展示，关闭手势待接入')}><span aria-hidden="true">×</span></button>
         <h2 className="context-title"><span aria-hidden="true">📖</span>本次回答参考的信息</h2>
 
         <section className="context-section">
@@ -509,7 +656,7 @@ export function ChartChat() {
 
         <section className="context-section">
           <h3>最近一个问题</h3>
-          <div className="recent-question" id="latest-question">{messages.find((m) => m.role === 'user')?.text ?? '先想清楚才敢动，是结构还是习惯？'}</div>
+          <div className="recent-question" id="latest-question">{latestUserQuestion}</div>
         </section>
 
         <section className="context-section">
@@ -567,6 +714,18 @@ export function ChartChat() {
           </div>
         </section>
       </aside>
+
+      {/* 删除会话二次确认（危险操作走 ConfirmModal，替代 window.confirm） */}
+      <ConfirmModal
+        open={pendingDelete !== null}
+        title="删除会话"
+        description={`确认删除会话「${pendingDelete?.title ?? ''}」吗？删除后不可恢复。`}
+        confirmText="删除"
+        cancelText="暂不删除"
+        danger
+        onConfirm={confirmDeleteSession}
+        onCancel={() => setPendingDelete(null)}
+      />
     </div>
   )
 }

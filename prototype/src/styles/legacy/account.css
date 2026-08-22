@@ -351,6 +351,49 @@
 }
 .stat-cell dd small{font-family:var(--sans);font-size:var(--text-2xs);color:var(--ink-muted)}
 
+/* 订单状态徽标配色由数据 tone 落地：pending=金色警示（与 refunded 的红、paid 的绿区分） */
+.order-status.is-pending{border-color:var(--gold-line);background:var(--gold-soft);color:var(--gold-text)}
+.order-status.is-refunded{border-color:var(--red-line);background:var(--red-soft);color:var(--red)}
+
+/* ---------- 10. 设置与隐私页局部样式 ----------
+   自 Settings.tsx 组件内 <style> 迁入（原型纪律：样式进 css 文件，组件不注入）；
+   取值一律走 token：原 rgba(255,255,255,.4) 底色统一改 var(--paper-soft)，
+   开关旋钮阴影用 §1.1.6 规定的暖棕阴影基色 rgba(74,55,24,…)（token 阴影同源，非页面自造色） */
+.settings-sub{ margin: var(--space-4) 0 var(--space-2); font-family: var(--serif); font-size: var(--text-md); letter-spacing: .04em; color: var(--ink); }
+.settings-form{ display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--item-gap) var(--group-gap); max-width: var(--form-max); }
+.settings-form-field{ display: flex; flex-direction: column; gap: var(--space-2); align-items: flex-start; }
+.settings-form-hint{ margin: 0; color: var(--ink-muted); font-family: var(--sans); font-size: var(--text-2xs); line-height: var(--leading-snug); }
+.device-list{ list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); max-width: var(--form-max); }
+.device-row{ display: grid; grid-template-columns: 40px minmax(0,1fr) auto; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--line-soft); border-radius: var(--radius-md); background: var(--paper-soft); }
+.device-icon{ width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--radius-md); background: var(--green-soft); color: var(--green); }
+.device-main{ min-width: 0; display: grid; gap: 2px; }
+.device-main strong{ font-family: var(--body); font-size: var(--text-xs); color: var(--ink); }
+.device-main small{ color: var(--ink-muted); font-size: var(--text-2xs); font-variant-numeric: tabular-nums; }
+.device-current{ font-style: normal; margin-left: var(--space-2); padding: 1px 8px; border-radius: var(--radius-full); background: var(--green-soft); color: var(--green); font-size: var(--text-3xs); }
+.switch-list{ list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); max-width: var(--form-max); }
+.switch-row{ display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) var(--space-4); border: 1px solid var(--line-soft); border-radius: var(--radius-md); background: var(--paper-soft); }
+.switch-copy{ min-width: 0; display: grid; gap: 3px; }
+.switch-copy strong{ font-family: var(--body); font-size: var(--text-xs); color: var(--ink); }
+.switch-copy small{ color: var(--ink-muted); font-size: var(--text-2xs); line-height: var(--leading-snug); }
+.toggle-switch{ position: relative; flex: 0 0 auto; width: 46px; height: 26px; border-radius: var(--radius-full); border: 1px solid var(--control-track); background: var(--paper-sunk); transition: background .18s, border-color .18s; cursor: pointer; }
+.toggle-switch.is-on{ background: var(--green); border-color: var(--green); }
+.toggle-switch:focus-visible{ outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+.toggle-knob{ position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: var(--radius-full); background: var(--paper-soft); box-shadow: 0 1px 2px rgba(74,55,24,.25); transition: transform .18s; }
+.toggle-switch.is-on .toggle-knob{ transform: translateX(20px); }
+.settings-copy{ margin: 0 0 var(--space-3); max-width: var(--reading-max); color: var(--ink-secondary); font-family: var(--sans); font-size: var(--text-2xs); line-height: var(--leading-normal); }
+.settings-footer-note{ margin: var(--space-4) 0 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--line-soft); border-radius: var(--radius-md); background: var(--paper-soft); color: var(--ink-muted); font-family: var(--sans); font-size: var(--text-2xs); line-height: var(--leading-snug); }
+.danger-zone{ border-color: var(--red-line); }
+.settings-danger-row{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.cell-value{ margin: 0; display: flex; align-items: baseline; gap: var(--space-2); font-family: var(--body); color: var(--ink); }
+.dd-mark{ color: var(--ink); }
+.dd-mark .order-link{ font-family: var(--sans); }
+
+/* 减弱动效偏好下关闭开关的过渡（UI 规范 §8） */
+@media (prefers-reduced-motion: reduce){
+  .toggle-switch,
+  .toggle-knob{ transition: none; }
+}
+
 /* ---------- 9. 响应式 ---------- */
 @media(max-width:1279px){
   .order-facts{grid-template-columns:minmax(0,1fr)}

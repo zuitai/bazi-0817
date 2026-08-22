@@ -16,5 +16,5 @@ export const adminArticles = [
 export const adminCelebrities = [
   { slug: 'mao-zedong', name: '毛泽东', verified: true, status: '已发布', updatedAt: '2026-08-12' },
   { slug: 'curie', name: '居里夫人', verified: true, status: '已发布', updatedAt: '2026-08-12' },
-  { slug: 'aang-sang', name: '安重根', verified: false, status: '待校验', updatedAt: '2026-08-18' },
+  { slug: 'an-zhonggen', name: '安重根', verified: false, status: '待校验', updatedAt: '2026-08-18' },
 ]

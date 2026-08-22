@@ -5,6 +5,8 @@
 // 纪律：    成功 = 绿；错误 = 红；信息 = 金色（与旧项目 meta-state/meta-badge-danger 对齐）；
 //           容器 aria-live=polite，错误单条 role=alert（§6 失败必须可见 / §8 无障碍）；
 //           每条右上角有关闭按钮；上限 5 条，超出挤掉最老；error 默认 5000ms，success/info 默认 2400ms
+// 层级：    z-[120] 高于 sticky header(z-100) 与移动抽屉(z-110)，top-20(80px) 落在
+//           header(--header-h:76px) 之下——操作反馈不再被顶栏遮住
 // ============================================================
 
 import { useEffect, useState } from 'react'
@@ -63,7 +65,7 @@ export function ToastHost() {
 
   return (
     <div
-      className="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"
+      className="fixed top-20 right-4 z-[120] flex flex-col gap-2 pointer-events-none"
       aria-live="polite"
       aria-atomic="false"
     >

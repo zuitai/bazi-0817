@@ -36,7 +36,13 @@ export function ConfirmModal({
 }: ConfirmModalProps) {
   const [reason, setReason] = useState('')
   const titleId = useId()
-  const { containerRef, overlayProps } = useOverlay({ open, onClose: onCancel })
+  // 关闭统一走 handleClose：无论取消、遮罩点击还是 Esc，都已输入的原因一并清空，
+  // 避免下次打开时残留上一次的操作原因（旧实现只在确认后清空）
+  const handleClose = () => {
+    setReason('')
+    onCancel()
+  }
+  const { containerRef, overlayProps } = useOverlay({ open, onClose: handleClose })
 
   if (!open) return null
 
@@ -67,7 +73,7 @@ export function ConfirmModal({
           />
         )}
         <div className="flex justify-end gap-2">
-          <Button variant="ghost" onClick={onCancel} autoFocus>{cancelText}</Button>
+          <Button variant="ghost" onClick={handleClose} autoFocus>{cancelText}</Button>
           <Button
             variant={danger ? 'danger' : 'primary'}
             disabled={!canConfirm}

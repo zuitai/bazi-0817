@@ -1,8 +1,11 @@
 // ============================================================
 // 文件作用：弹层（弹窗/下拉/抽屉）共用的交互三件套 hook —— Esc 关闭 + 焦点陷阱 + 外部点击关闭
-// 使用方：  ConfirmModal、LanguageSwitcher、UserLayout 移动抽屉，后续 AI 解锁引导等弹层
-// 对外暴露：useOverlay()，返回 containerRef / overlayProps
-// 纪律：    open 时才挂监听；open=false 时把焦点还原给触发元素（无障碍 §8）
+// 使用方：  ConfirmModal、UnlockGuideModal、LanguageSwitcher、UserLayout 移动抽屉
+// 对外暴露：useOverlay(options)，返回 { containerRef, overlayProps }
+// 纪律：    open 时才挂监听；仅在「打开 → 关闭」的转变时把焦点还给触发元素（§8，
+//           初次挂载 open=false 不抢焦点）；closeOnOutsidePointer=true 时挂 document 级
+//           pointerdown 监听——无需遮罩层也能外点关闭（语言下拉这类无遮罩浮层用）；
+//           onClose 经 ref 收敛：调用方传内联函数不会导致 effect 反复摘挂监听
 // ============================================================
 
 import { useEffect, useRef } from 'react'
@@ -12,8 +15,10 @@ export interface UseOverlayOptions {
   onClose: () => void
   /** 是否启用焦点陷阱（默认 true） */
   trapFocus?: boolean
-  /** 是否启用外部点击关闭（默认 true） */
+  /** 是否启用「遮罩点击」关闭——需要把 overlayProps 绑到遮罩节点（默认 true） */
   closeOnOutsideClick?: boolean
+  /** 是否启用 document 级外点关闭——无需遮罩节点，适合下拉框（默认 false） */
+  closeOnOutsidePointer?: boolean
   /** 是否启用 Esc 关闭（默认 true） */
   closeOnEsc?: boolean
 }
@@ -21,11 +26,25 @@ export interface UseOverlayOptions {
 export function useOverlay<T extends HTMLElement = HTMLDivElement>(options: UseOverlayOptions): {
   /** 绑到容器根节点的 ref */
   containerRef: React.RefObject<T>
-  /** 绑到遮罩节点的 props（onClick + tabIndex） */
+  /** 绑到遮罩节点的 props（onClick + tabIndex）；无遮罩的浮层可不使用 */
   overlayProps: { onClick: (e: React.MouseEvent) => void; 'aria-hidden': boolean; tabIndex: -1 }
 } {
-  const { open, onClose, trapFocus = true, closeOnOutsideClick = true, closeOnEsc = true } = options
+  const {
+    open,
+    trapFocus = true,
+    closeOnOutsideClick = true,
+    closeOnOutsidePointer = false,
+    closeOnEsc = true,
+  } = options
   const containerRef = useRef<T>(null)
+
+  // onClose 用 ref 收敛（latest-ref 模式）：effect 只依赖布尔开关，
+  // 调用方传内联箭头函数也不会造成监听器反复卸载/重挂
+  const onCloseRef = useRef(options.onClose)
+  useEffect(() => {
+    onCloseRef.current = options.onClose
+  })
+
   // 记录打开前的触发元素，关闭时还原焦点
   const triggerRef = useRef<HTMLElement | null>(null)
 
@@ -33,20 +52,17 @@ export function useOverlay<T extends HTMLElement = HTMLDivElement>(options: UseO
   useEffect(() => {
     if (!open || !closeOnEsc) return
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape') onCloseRef.current()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [open, closeOnEsc, onClose])
+  }, [open, closeOnEsc])
 
-  // 焦点陷阱：打开时记录触发元素并把焦点移入容器，循环 Tab；关闭时还原焦点
+  // 焦点陷阱：打开时记录触发元素并把焦点移入容器，循环 Tab；
+  // cleanup 在「open→false」或卸载时执行，此时才把焦点还原给触发元素——
+  // 这样初次挂载（open=false）不会无条件抢焦点
   useEffect(() => {
-    if (!open) {
-      // 关闭时把焦点还给触发元素
-      if (trapFocus) triggerRef.current?.focus()
-      return
-    }
-    if (!trapFocus) return
+    if (!open || !trapFocus) return
     if (document.activeElement instanceof HTMLElement) triggerRef.current = document.activeElement
 
     const container = containerRef.current
@@ -93,14 +109,32 @@ export function useOverlay<T extends HTMLElement = HTMLDivElement>(options: UseO
       }
     }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [open, trapFocus, onClose])
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      // 还原焦点：仅当触发元素仍在文档中（路由跳转后旧元素可能已被移除）
+      if (triggerRef.current?.isConnected) triggerRef.current.focus()
+    }
+  }, [open, trapFocus])
 
-  // 外部点击：点击发生在 container 之外时关闭
+  // document 级外点关闭：按下指针时目标不在容器内即关闭。
+  // 用 pointerdown 而非 click——在触发按钮的 click 切换之前判定，避免「外点既关闭又误触」的竞态
+  useEffect(() => {
+    if (!open || !closeOnOutsidePointer) return
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target
+      if (target instanceof Node && containerRef.current && !containerRef.current.contains(target)) {
+        onCloseRef.current()
+      }
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    return () => document.removeEventListener('pointerdown', onPointerDown)
+  }, [open, closeOnOutsidePointer])
+
+  // 外部点击（遮罩方案）：点击发生在 container 之外时关闭
   const overlayProps = {
     onClick: (e: React.MouseEvent) => {
       if (!closeOnOutsideClick) return
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) onClose()
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) onCloseRef.current()
     },
     'aria-hidden': true as const,
     tabIndex: -1 as const,

@@ -20,6 +20,8 @@ export interface LearnItem {
   summary: string
   /** 阅读状态位 - 标 true 表示首次就绪时默认"已读"，作为进度/已读标记的初值；缺省 = 未读 */
   read?: boolean
+  /** 阅读进度百分比（0-100）：标了且未到 100 的那篇会作为「继续阅读」卡的目标，由真源推导 */
+  progress?: number
 }
 
 /** 学习文章唯一真源（含原有全部正文摘要与字段，原样保留不删内容） */
@@ -27,7 +29,8 @@ export const learnArticles: LearnItem[] = [
   { slug: 'tiangan-dizhi', title: '天干地支基础', cat: '入门', level: 'beginner', minutes: 8, summary: '十天干与十二地支，五行阴阳与排列规则。', read: true },
   { slug: 'shishen', title: '十神快速对照', cat: '十神', level: 'beginner', minutes: 6, summary: '比肩、劫财、食神、伤官、偏财、正财、七杀、正官、偏印、正印——看一遍就能查到。', read: true },
   { slug: 'wuxing-shengke', title: '五行生克与日主强弱', cat: '五行', level: 'beginner', minutes: 10, summary: '五行相生相克的循环图与日主强弱的判断入口。' },
-  { slug: 'day-master', title: '八字中的日主是什么', cat: '日主', level: 'intermediate', minutes: 12, summary: '日主只表示分析从哪个天干开始，不等于固定性格；我们如何用它。', read: true },
+  // day-master 标了 38% 阅读进度：不再同时标 read（否则「继续阅读 38%」与列表已读✓自相矛盾）
+  { slug: 'day-master', title: '八字中的日主是什么', cat: '日主', level: 'intermediate', minutes: 12, summary: '日主只表示分析从哪个天干开始，不等于固定性格；我们如何用它。', progress: 38 },
   { slug: 'yong-shen', title: '喜用神流派：扶抑/调候/综合', cat: '喜用神', level: 'intermediate', minutes: 14, summary: '三种流派的判断起点与差异；为什么我们不在产品里替你定。' },
   { slug: 'luck-pillar', title: '大运与流年的结构差异', cat: '大运', level: 'intermediate', minutes: 9, summary: '大运是大背景，流年是当下事件；不要把两者混为一谈。', read: true },
   { slug: 'true-solar', title: '真太阳时怎么校正时柱', cat: '排盘规则', level: 'advanced', minutes: 11, summary: '为什么同一时刻在长沙与在哈尔滨，时柱可能不一样。' },
@@ -62,11 +65,12 @@ export function toggleFav(slug: string): boolean {
   return now
 }
 
-/** 列表页三组归档的派生配置：保留原组头文案，组内按分类过滤 */
+/** 列表页三组归档的派生配置：保留原组头文案，组内按分类过滤；
+    匹配规则必须覆盖全部分类（五行归入门组、大运归排盘规则组），否则该篇永不渲染但计数却包含它 */
 const topicGroups = [
-  { key: '入门', title: '入门 · 从基础概念开始', match: (a: LearnItem) => a.cat === '入门' },
+  { key: '入门', title: '入门 · 从基础概念开始', match: (a: LearnItem) => a.cat === '入门' || a.cat === '五行' },
   { key: '十神', title: '十神 · 把人际关系讲清楚', match: (a: LearnItem) => a.cat === '十神' || a.cat === '日主' || a.cat === '喜用神' },
-  { key: '排盘规则', title: '排盘规则 · 让结果可核对', match: (a: LearnItem) => a.cat === '排盘规则' || a.cat === '速记' || a.cat === '结构' },
+  { key: '排盘规则', title: '排盘规则 · 让结果可核对', match: (a: LearnItem) => a.cat === '排盘规则' || a.cat === '速记' || a.cat === '结构' || a.cat === '大运' },
 ]
 
 export function LearnList() {
@@ -87,6 +91,18 @@ export function LearnList() {
   const readCount = learnArticles.filter((a) => learnReadSet.has(a.slug)).length
   const percent = total === 0 ? 0 : Math.round((readCount / total) * 100)
   const readMinutes = learnArticles.filter((a) => learnReadSet.has(a.slug)).reduce((s, a) => s + a.minutes, 0)
+
+  // ——「继续阅读」目标由真源推导：优先取标了进度且未读完的一篇；否则取第一篇未读 ——
+  const continueTarget = (() => {
+    const inProgress = learnArticles.find((a) => typeof a.progress === 'number' && a.progress > 0 && a.progress < 100)
+    if (inProgress) return inProgress
+    return learnArticles.find((a) => !learnReadSet.has(a.slug)) ?? learnArticles[0]
+  })()
+  const continueNo = String(learnArticles.findIndex((a) => a.slug === continueTarget.slug) + 1).padStart(2, '0')
+  const continueProgress = continueTarget.progress ?? (learnReadSet.has(continueTarget.slug) ? 100 : 0)
+
+  /** 按 slug 取真源时长（推荐位不再硬编码「6 分钟」） */
+  const minutesOf = (slug: string) => learnArticles.find((a) => a.slug === slug)?.minutes ?? 0
 
   // —— 搜索 + 筛选组合过滤（标题 / 摘要 / 分类 / 难度）——
   const kw = query.trim().toLowerCase()
@@ -156,11 +172,11 @@ export function LearnList() {
               <div className="learning-progress-stats">
                 <div><strong id="learning-stat-read">{readCount} / {total}</strong><small id="learning-stat-percent">已完成 {percent}%</small></div>
                 <div><strong id="learning-stat-minutes">{readMinutes} 分钟</strong><small>累计学习时长</small></div>
-                <div><strong id="learning-stat-streak">6 天</strong><small>连续学习</small></div>
+                <div><strong id="learning-stat-streak">6 天</strong><small>连续学习（示意）</small></div>
               </div>
             <div className="learning-week-wrap">
-              <p className="learning-week-title">本周学习热力</p>
-              <div className="learning-week" id="learning-week" role="img" aria-label="本周每日学习时长分布">
+              <p className="learning-week-title">本周学习热力（示意）</p>
+              <div className="learning-week" id="learning-week" role="img" aria-label="本周每日学习时长分布（示意数据）">
                 {[42, 18, 64, 31, 12, 56, 38].map((h, i) => (
                   <div className={`learning-week-day${h === 0 ? ' is-blank' : ''}`} key={i}>
                     <div className="learning-week-bar" style={{ height: `${h}%` }} />
@@ -168,7 +184,7 @@ export function LearnList() {
                   </div>
                 ))}
               </div>
-              <p className="learning-week-note" id="learning-week-note">本周已学 4 小时 21 分，比上周多 1 小时。</p>
+              <p className="learning-week-note" id="learning-week-note">示意数据：本周已学 4 小时 21 分，比上周多 1 小时。</p>
             </div>
           </div>
         </section>
@@ -182,14 +198,15 @@ export function LearnList() {
           </div>
           <div className="paper-card learning-continue" id="learning-continue">
             <div className="learning-continue-body">
-              <p className="learning-continue-kicker">继续阅读 · 第 04 节</p>
-              <h3><Link to="/learn/day-master">八字中的日主是什么：从五行理解你的核心倾向</Link></h3>
-              <p>第 02 节 · 已读 38% · 本节 6 分钟</p>
-              <p className="learning-continue-time">上次阅读：2026-07-23 21:08</p>
+              {/* 节号 / 时长 / 进度全部由真源推导，不再出现「第 04 节 vs 第 02 节」式的自相矛盾 */}
+              <p className="learning-continue-kicker">继续阅读 · 第 {continueNo} 节</p>
+              <h3><Link to={`/learn/${continueTarget.slug}`}>{continueTarget.title}</Link></h3>
+              <p>第 {continueNo} 节 · 已读 {continueProgress}% · 本节 {continueTarget.minutes} 分钟</p>
+              <p className="learning-continue-time">上次阅读：2026-07-23 21:08（示意）</p>
             </div>
             <div className="learning-continue-side">
-              <div className="learning-continue-meter"><span style={{ width: '38%' }} /></div>
-              <Link className="btn btn-primary" to="/learn/day-master">继续阅读 ›</Link>
+              <div className="learning-continue-meter"><span style={{ width: `${continueProgress}%` }} /></div>
+              <Link className="btn btn-primary" to={`/learn/${continueTarget.slug}`}>继续阅读 ›</Link>
             </div>
           </div>
         </section>
@@ -212,7 +229,8 @@ export function LearnList() {
                 <Link to={`/learn/${r.slug}`} className="learning-card">
                   <div className="learning-card-topline">
                     <span className="learning-category">为你推荐</span>
-                    <span>6 分钟</span>
+                    {/* 时长按 slug 从真源取值 */}
+                    <span>{minutesOf(r.slug)} 分钟</span>
                   </div>
                   <span className="learning-card-title">{r.title}</span>
                   <span className="learning-card-summary">匹配你盘面里的一项结构事实。</span>
@@ -239,7 +257,7 @@ export function LearnList() {
                   id="learning-search"
                   type="search"
                   autoComplete="off"
-                  placeholder="搜索日主、月令、十神、大运……"
+                  placeholder="搜索标题、摘要或分类，如「十神」「排盘」……"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   ref={searchRef}
@@ -294,24 +312,25 @@ export function LearnList() {
                   </header>
                   <div className="learning-grid">
                     {group.map((a) => (
-                      <Link key={a.slug} to={`/learn/${a.slug}`} className={`learning-card${learnReadSet.has(a.slug) ? ' is-read' : ''}`}>
-                        <div className="learning-card-topline">
-                          <span className="learning-category">{a.cat}</span>
-                          <span className="flex items-center gap-2">
-                            <button
-                              className="learning-fav"
-                              type="button"
-                              aria-pressed={learnFavSet.has(a.slug)}
-                              aria-label={learnFavSet.has(a.slug) ? `取消收藏 ${a.title}` : `收藏 ${a.title}`}
-                              onClick={(e) => { e.preventDefault(); onClickFav(a) }}
-                            >{learnFavSet.has(a.slug) ? '★' : '☆'}</button>
+                      // 收藏星按钮不能嵌在 Link（a）内：外面包一层定位容器，星钮浮在卡片右上角
+                      <div key={a.slug} className="learning-card-cell">
+                        <Link to={`/learn/${a.slug}`} className={`learning-card${learnReadSet.has(a.slug) ? ' is-read' : ''}`}>
+                          <div className="learning-card-topline">
+                            <span className="learning-category">{a.cat}</span>
                             <span>{a.minutes} 分钟</span>
-                          </span>
-                        </div>
-                        <span className="learning-card-title">{a.title}</span>
-                        <span className="learning-card-summary">{a.summary}</span>
-                        <div className="learning-card-foot">{learnReadSet.has(a.slug) ? <span className="learning-read-flag"><span>✓</span>已读</span> : null}<span>阅读 ›</span></div>
-                      </Link>
+                          </div>
+                          <span className="learning-card-title">{a.title}</span>
+                          <span className="learning-card-summary">{a.summary}</span>
+                          <div className="learning-card-foot">{learnReadSet.has(a.slug) ? <span className="learning-read-flag"><span>✓</span>已读</span> : null}<span>阅读 ›</span></div>
+                        </Link>
+                        <button
+                          className="learning-fav learning-fav-float"
+                          type="button"
+                          aria-pressed={learnFavSet.has(a.slug)}
+                          aria-label={learnFavSet.has(a.slug) ? `取消收藏 ${a.title}` : `收藏 ${a.title}`}
+                          onClick={() => onClickFav(a)}
+                        >{learnFavSet.has(a.slug) ? '★' : '☆'}</button>
+                      </div>
                     ))}
                   </div>
                 </section>
@@ -337,21 +356,24 @@ export function LearnList() {
           </div>
           <div className="learning-grid is-compact-grid" id="learning-favorites">
             {learnArticles.filter((a) => learnFavSet.has(a.slug)).map((a) => (
-              <Link key={a.slug} to={`/learn/${a.slug}`} className="learning-card is-compact">
-                <div className="learning-card-topline">
-                  <span className="learning-category">{a.cat}</span>
-                  <button
-                    className="learning-fav"
-                    type="button"
-                    aria-pressed="true"
-                    aria-label={`取消收藏 ${a.title}`}
-                    onClick={(e) => { e.preventDefault(); onClickFav(a) }}
-                  >★</button>
-                </div>
-                <span className="learning-card-title">{a.title}</span>
-                <span className="learning-card-summary">{a.summary}</span>
-                <div className="learning-card-foot">{a.minutes} 分钟 · 阅读 ›</div>
-              </Link>
+              // 同上：星钮移出 Link，浮在紧凑卡右上角
+              <div key={a.slug} className="learning-card-cell">
+                <Link to={`/learn/${a.slug}`} className="learning-card is-compact">
+                  <div className="learning-card-topline">
+                    <span className="learning-category">{a.cat}</span>
+                  </div>
+                  <span className="learning-card-title">{a.title}</span>
+                  <span className="learning-card-summary">{a.summary}</span>
+                  <div className="learning-card-foot">{a.minutes} 分钟 · 阅读 ›</div>
+                </Link>
+                <button
+                  className="learning-fav learning-fav-float in-compact"
+                  type="button"
+                  aria-pressed="true"
+                  aria-label={`取消收藏 ${a.title}`}
+                  onClick={() => onClickFav(a)}
+                >★</button>
+              </div>
             ))}
             {learnFavSet.size === 0 && <p className="learning-empty" role="status">还没有收藏的文章，在卡片上点 ☆ 即可收藏。</p>}
           </div>

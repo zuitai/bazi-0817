@@ -122,6 +122,21 @@ svg.icon{
 .btn-gold{color:var(--gold-text);border-color:var(--gold-line)}
 .btn-gold:hover{border-color:var(--gold-text);background:var(--gold-soft)}
 .btn-small{min-height:40px;padding:0 var(--space-4);font-size:var(--text-xs)}
+/* 危险按钮：红底白字（对齐旧项目 confirm-actions 的 danger 语义；--red 5.6:1 达标） */
+.btn-danger{
+  border-color:var(--red);
+  background:var(--red);color:var(--paper-on-dark);
+}
+.btn-danger:hover{border-color:var(--red);background:var(--danger);box-shadow:var(--shadow-raised)}
+/* 锁定按钮：灰虚线描边 + 弱化字色 + 不许点击的语义（配合组件内 🔒 图标） */
+.btn-locked{
+  border-style:dashed;border-color:var(--control-border);
+  background:rgba(255,255,255,.2);color:var(--ink-muted);
+}
+.btn-locked:hover{border-color:var(--control-border);background:rgba(255,255,255,.3);box-shadow:none}
+/* 幽灵按钮：无底无框，hover 才浮出浅绿描边 */
+.btn-ghost{border-color:transparent;background:transparent;color:var(--green)}
+.btn-ghost:hover{border-color:var(--green-line);background:var(--green-soft);box-shadow:none}
 
 /* ---------- 标题体系 ---------- */
 .eyebrow{color:var(--green);font-family:var(--sans);font-size:var(--text-2xs);font-weight:700;letter-spacing:.08em}
@@ -469,17 +484,28 @@ svg.icon{
   .global-menu-button:hover,.global-menu-button[aria-expanded="true"]{
     border-color:var(--line);background:rgba(255,255,255,.45);color:var(--green);
   }
-  .global-mobile-layer:not([hidden]){display:block;position:fixed;inset:var(--header-h) 0 0;z-index:110}
+  /* 移动抽屉：常驻 DOM，用 data-state 驱动 visibility + 位移过渡（不再 hidden 瞬切）。
+     visibility 过渡的特性：变 visible 立即生效、变 hidden 延迟到过渡结束，
+     正好让抽屉滑出后再从可达性树消失。 */
+  .global-mobile-layer{
+    display:block;position:fixed;inset:var(--header-h) 0 0;z-index:110;
+    visibility:hidden;transition:visibility .22s ease;
+  }
+  .global-mobile-layer[data-state="open"]{visibility:visible}
   .global-nav-scrim{
     position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;
     background:rgba(24,31,28,.38);backdrop-filter:blur(2px);
+    opacity:0;transition:opacity .22s ease;
   }
+  .global-mobile-layer[data-state="open"] .global-nav-scrim{opacity:1}
   .global-nav-drawer{
     position:absolute;top:0;right:0;width:min(88vw,390px);height:100%;overflow:auto;
     padding:var(--space-4) var(--space-4) calc(var(--space-8) + env(safe-area-inset-bottom));
     border-left:1px solid var(--line);background:var(--paper-soft);
     box-shadow:var(--shadow-modal);
+    transform:translateX(100%);transition:transform .22s ease;
   }
+  .global-mobile-layer[data-state="open"] .global-nav-drawer{transform:translateX(0)}
   .global-drawer-head{
     display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);
     padding:0 var(--space-1) var(--space-4);border-bottom:1px solid var(--line);

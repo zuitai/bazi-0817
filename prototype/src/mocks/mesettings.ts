@@ -30,7 +30,7 @@ export interface MeNotificationSetting {
 export const meNotificationSettings: MeNotificationSetting[] = [
   { key: 'daily-new', label: '每日指引推送', hint: '每日一条今日建议，可随时关闭。', defaultOn: true },
   { key: 'report-done', label: '报告完成提醒', hint: '报告生成完成后发一封提醒，不涉及内容推送。', defaultOn: true },
-  { key: 'research-optin', label: '神学调研授权', hint: '允许匿名使用你的命盘数据做研究；不包含任何联系方式与真实身份。', defaultOn: false },
+  { key: 'research-optin', label: '匿名调研授权', hint: '允许匿名使用你的命盘数据做研究；不包含任何联系方式与真实身份。', defaultOn: false },
 ]
 
 // 数据导出与注销说明（粒度文案，不承诺全部数据字段以免夸大）
