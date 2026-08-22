@@ -30,7 +30,9 @@ export function Input({ label, helperText, error, icon, className = '', ...rest 
   return (
     <div className="w-full">
       {label && (
-        <label htmlFor={inputId} className="block mb-1 text-2xs text-ink-secondary">
+        /* 用 flex 而非 block：legacy report.css 存在同名的 .block 类（带边框+24px 内边距），
+           会把 label 污染成一个"框"；display:flex 同样让 mb-1 生效且不与 legacy 冲突 */
+        <label htmlFor={inputId} className="mb-1 flex text-2xs text-ink-secondary">
           {label}
         </label>
       )}
@@ -68,7 +70,8 @@ export function Select({ label, options, helperText, error, className = '', ...r
   return (
     <div className="w-full">
       {label && (
-        <label htmlFor={selectId} className="block mb-1 text-2xs text-ink-secondary">
+        /* 同 Input：避开 legacy .block 类名冲突（见上） */
+        <label htmlFor={selectId} className="mb-1 flex text-2xs text-ink-secondary">
           {label}
         </label>
       )}
@@ -99,7 +102,8 @@ export function Textarea({ label, helperText, className = '', ...rest }: Textare
   return (
     <div className="w-full">
       {label && (
-        <label htmlFor={textareaId} className="block mb-1 text-2xs text-ink-secondary">
+        /* 同 Input：避开 legacy .block 类名冲突（见上） */
+        <label htmlFor={textareaId} className="mb-1 flex text-2xs text-ink-secondary">
           {label}
         </label>
       )}

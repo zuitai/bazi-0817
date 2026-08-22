@@ -169,8 +169,8 @@ export function AdminUsers() {
           </div>
         </Card>
 
-        {/* 详情 */}
-        <Card bordered>
+        {/* 详情：flex 纵向布局，让空态提示在剩余空间垂直居中填充，与左侧列表卡高度平衡 */}
+        <Card bordered className="flex flex-col">
           <h3 className="text-base serif-title text-ink mb-3">用户详情</h3>
           {selected ? (
             <div className="space-y-2 text-base">
@@ -185,11 +185,15 @@ export function AdminUsers() {
                 {/* 真实跳转到对应列表页并由目标页接收 ?user= 预筛 */}
                 <Button variant="secondary" size="sm" onClick={() => navigate(`/admin/charts?user=${encodeURIComponent(selected.email)}`)}>排盘记录</Button>
                 <Button variant="secondary" size="sm" onClick={() => navigate(`/admin/conversations?user=${encodeURIComponent(selected.email)}`)}>AI 对话</Button>
-                <Button variant="ghost" size="sm" onClick={() => setAction({ type: 'quota', userId: selected.id, nickname: selected.nickname, email: selected.email })}>手动调额度</Button>
+                {/* 与相邻「排盘记录 / AI 对话」统一为描边按钮（原 ghost 纯文字，视觉不一致） */}
+                <Button variant="secondary" size="sm" onClick={() => setAction({ type: 'quota', userId: selected.id, nickname: selected.nickname, email: selected.email })}>手动调额度</Button>
               </div>
             </div>
           ) : (
-            <p className="text-2xs text-ink-muted">选择左侧用户查看详情</p>
+            /* 空态：占满剩余空间并水平垂直居中，避免卡片下半部大片空白 */
+            <div className="flex-1 flex items-center justify-center py-8">
+              <p className="text-2xs text-ink-muted">选择左侧用户查看详情</p>
+            </div>
           )}
         </Card>
       </div>

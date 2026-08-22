@@ -18,6 +18,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { celebrityProfiles } from '../mocks/celebrity'
 import { tenGodOf } from '../mocks/chartDetail'
+import { Icon } from '../components/ui/Icon'
+import { LockIcon } from '../components/ui/LockIcon'
 
 // 五行速查：天干/地支字符 → 五行汉字（供整理中人物从四柱字符串解析五行）
 const STEM_WX_HANZI: Record<string, string> = {
@@ -271,7 +273,7 @@ export function Home() {
           </div>
           <div className="resume-links">
             <Link className="resume-link" to="/daily">
-              <span className="resume-link-icon"><span aria-hidden="true">🌿</span></span>
+              <span className="resume-link-icon"><Icon name="leaf" size={18} /></span>
               <span className="resume-link-copy">
                 <strong>今日指引</strong>
                 <small>今天的节奏提示已更新，两分钟读完</small>
@@ -279,7 +281,7 @@ export function Home() {
               <span className="resume-link-arrow" aria-hidden="true">›</span>
             </Link>
             <Link className="resume-link" to="/chart/demo/report">
-              <span className="resume-link-icon"><span aria-hidden="true">📄</span></span>
+              <span className="resume-link-icon"><Icon name="document" size={18} /></span>
               <span className="resume-link-copy">
                 <strong>继续读报告</strong>
                 <small>停在第 07 章 · 财富与资源管理</small>
@@ -303,7 +305,10 @@ export function Home() {
       <section className="home-hero">
         <img className="decor-bamboo" src="/assets/bamboo.svg" alt="" />
         <img className="decor-mountains" src="/assets/mountains.svg" alt="" />
-        <div className="shell hero-grid content-layer">
+        {/* 栅格比例：桌面端左 5 / 右 7（xl 断点覆盖 legacy 的 1fr+560px），
+            收窄左侧文字列的横向空白、加宽右侧命盘卡，使两侧视觉重量平衡；
+            xl 以下仍走 legacy 的单列堆叠，不受影响 */}
+        <div className="shell hero-grid content-layer xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           <div className="hero-copy">
             <h1 className="display-title">
               <span className="title-line-part">看见你的模式，</span>
@@ -316,11 +321,29 @@ export function Home() {
                 <span aria-hidden="true">✓</span>创建新命盘
               </Link>
               <Link className="btn btn-gold is-member-only" to="/chart/demo">
-                <span aria-hidden="true">📄</span>打开我的命盘
+                <Icon name="document" />打开我的命盘
               </Link>
             </div>
+            {/* 辅助数据点：填充左侧留白、平衡右卡重量；三个口径均来自本页既有文案
+                （10 章 / 每月 20 次追问见 journey 第 4 步，「本地实算」见下方信任注），不新造数字 */}
+            <ul className="mt-8 mb-2 flex flex-wrap items-center justify-center md:justify-start gap-x-5 gap-y-2 m-0 p-0 list-none">
+              <li className="flex items-baseline gap-1.5">
+                <strong className="serif-title text-lg text-green">10 章</strong>
+                <span className="text-2xs text-ink-secondary">完整报告逐章解读</span>
+              </li>
+              <li aria-hidden="true" className="hidden md:block w-px h-4 bg-line" />
+              <li className="flex items-baseline gap-1.5">
+                <strong className="serif-title text-lg text-green">20 次 / 月</strong>
+                <span className="text-2xs text-ink-secondary">AI 追问额度</span>
+              </li>
+              <li aria-hidden="true" className="hidden md:block w-px h-4 bg-line" />
+              <li className="flex items-baseline gap-1.5">
+                <strong className="serif-title text-lg text-green">本地实算</strong>
+                <span className="text-2xs text-ink-secondary">出生信息不上服务器</span>
+              </li>
+            </ul>
             <div className="trust-note hero-trust">
-              <span className="icon" aria-hidden="true">🛡</span>
+              <Icon name="shield" />
               排盘在你的浏览器本地完成，出生信息不上服务器
             </div>
           </div>
@@ -427,18 +450,18 @@ export function Home() {
         <div className="topic-heading">
           <div><h2 className="section-title">完整报告覆盖的主题</h2><p>以下主题同属一份完整报告。「命盘」看结构，「报告」看解读。</p></div>
           <div className="topic-actions">
-            <Link className="btn btn-small" to="/chart/demo/report"><span aria-hidden="true">📄</span>打开我的报告</Link>
-            <Link className="btn btn-primary btn-small" to="/pricing"><span aria-hidden="true">🔒</span>查看价格与权益</Link>
+            <Link className="btn btn-small" to="/chart/demo/report"><Icon name="document" />打开我的报告</Link>
+            <Link className="btn btn-primary btn-small" to="/pricing"><LockIcon size={14} />查看价格与权益</Link>
           </div>
         </div>
         <div className="topic-grid">
-          <article className="paper-card home-topic"><span className="topic-icon" aria-hidden="true">👤</span><div className="topic-body"><h3>自我探索</h3><p>理解你的先天特质、思维模式与内在驱动力。</p><span className="stage-badge">第 01 · 03 章</span></div></article>
-          <article className="paper-card home-topic"><span className="topic-icon" aria-hidden="true">❤</span><div className="topic-body"><h3>感情关系</h3><p>看见关系中的互动模式，增进理解与沟通。</p><span className="stage-badge">第 06 章</span></div></article>
-          <article className="paper-card home-topic"><span className="topic-icon" aria-hidden="true">💼</span><div className="topic-body"><h3>事业方向</h3><p>识别适合的发展路径与节奏，把握关键机遇。</p><span className="stage-badge">第 05 章</span></div></article>
-          <article className="paper-card home-topic"><span className="topic-icon" aria-hidden="true">⛰</span><div className="topic-body"><h3>当前阶段</h3><p>洞察人生阶段主题，做出更好的当下选择。</p><span className="stage-badge">第 02 · 09 章</span></div></article>
+          <article className="paper-card home-topic"><span className="topic-icon"><Icon name="user" size={26} /></span><div className="topic-body"><h3>自我探索</h3><p>理解你的先天特质、思维模式与内在驱动力。</p><span className="stage-badge">第 01 · 03 章</span></div></article>
+          <article className="paper-card home-topic"><span className="topic-icon"><Icon name="heart" size={26} /></span><div className="topic-body"><h3>感情关系</h3><p>看见关系中的互动模式，增进理解与沟通。</p><span className="stage-badge">第 06 章</span></div></article>
+          <article className="paper-card home-topic"><span className="topic-icon"><Icon name="briefcase" size={26} /></span><div className="topic-body"><h3>事业方向</h3><p>识别适合的发展路径与节奏，把握关键机遇。</p><span className="stage-badge">第 05 章</span></div></article>
+          <article className="paper-card home-topic"><span className="topic-icon"><Icon name="mountain" size={26} /></span><div className="topic-body"><h3>当前阶段</h3><p>洞察人生阶段主题，做出更好的当下选择。</p><span className="stage-badge">第 02 · 09 章</span></div></article>
         </div>
         <Link className="paper-card learning-entry" to="/learn">
-          <span className="learning-entry-icon"><span aria-hidden="true">📖</span></span>
+          <span className="learning-entry-icon"><Icon name="book" size={28} /></span>
           <span>
             <strong>从基础概念开始理解命盘</strong>
             <p>进入学习中心，了解日主、月令、五行关系，以及我们如何避免把命理简化成性格标签。已读 9 / 24 篇。</p>
@@ -484,7 +507,7 @@ export function Home() {
             <div className="report-chapters">
               {chapters.map((ch) => (
                 <Link className={`report-row${ch.current ? ' is-current' : ''}`} key={ch.no} to="/chart/demo/report">
-                  <span className="icon" aria-hidden="true">{ch.no === '07' ? '💳' : ch.no === '05' ? '💼' : ch.no === '06' ? '❤' : '🌿'}</span>
+                  <Icon name={ch.no === '07' ? 'credit-card' : ch.no === '05' ? 'briefcase' : ch.no === '06' ? 'heart' : 'leaf'} />
                   <div><strong>{ch.no} · {ch.title}</strong><small>{ch.state}</small></div>
                   <span className="icon" aria-hidden="true">›</span>
                 </Link>
@@ -498,22 +521,22 @@ export function Home() {
           <div className="section-heading"><h2 className="section-title">知命 Clarity 的分析方法</h2><Link to="/learn">完整方法说明 <span aria-hidden="true">›</span></Link></div>
           <div className="method-flow">
             <div className="method-step">
-              <div className="method-symbol"><span className="method-icon" aria-hidden="true">▤</span></div>
+              <div className="method-symbol"><Icon className="method-icon" name="method-structure" /></div>
               <div><strong>排盘与结构解析</strong><p>准确排出四柱，分析日主、月令、十神与藏干。</p></div>
             </div>
             <div className="method-arrow" aria-hidden="true" />
             <div className="method-step">
-              <div className="method-symbol"><span className="method-icon" aria-hidden="true">⚖</span></div>
+              <div className="method-symbol"><Icon className="method-icon" name="method-balance" /></div>
               <div><strong>五行生克与平衡</strong><p>评估五行分布与生克制化，判断整体结构层次。</p></div>
             </div>
             <div className="method-arrow" aria-hidden="true" />
             <div className="method-step">
-              <div className="method-symbol"><span className="method-icon" aria-hidden="true">☀</span></div>
+              <div className="method-symbol"><Icon className="method-icon" name="method-guidance" /></div>
               <div><strong>大运流年与建议</strong><p>结合阶段节律，给出可执行的生活与决策建议。</p></div>
             </div>
           </div>
           <div className="method-note">
-            <span className="icon" aria-hidden="true">🛡</span>
+            <Icon name="shield" />
             <span>分析边界：每条结论都标注它从哪个干支、哪个月令得出，可核对；我们不用盘面推导吉凶与医疗、投资决策。</span>
           </div>
         </article>
@@ -522,7 +545,7 @@ export function Home() {
       {/* ============ 免责声明 ============ */}
       <section className="shell" style={{ marginTop: 'var(--section-gap)', marginBottom: 'var(--section-gap)' }}>
         <div className="product-note">
-          <span className="icon" aria-hidden="true">🛡</span>
+          <Icon name="shield" />
           <span>所有命理内容仅供娱乐参考，不构成医疗、投资、法律或婚恋决策建议。</span>
         </div>
       </section>

@@ -11,6 +11,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { toast } from '../../components/ui/Toast'
+import { Icon } from '../../components/ui/Icon'
 import {
   learnArticles,
   levelLabel,
@@ -260,7 +261,7 @@ export function LearnDetail() {
           <div className="article-tools">
             <button className="btn" type="button" onClick={scrollTop}>↑ 回到顶部</button>
             <button className="btn btn-read-done" type="button" data-done={done ? 'true' : 'false'} aria-pressed={done ? 'true' : 'false'} onClick={onDone}>✓ 已读本节</button>
-            <button className="btn" type="button" onClick={onNote}>📝 记笔记</button>
+            <button className="btn inline-flex items-center gap-1.5" type="button" onClick={onNote}><Icon name="edit" size={15} />记笔记</button>
           </div>
 
           <nav className="article-nav">
@@ -292,7 +293,7 @@ export function LearnDetail() {
             )}
           </nav>
 
-          <p className="article-disclaimer"><span aria-hidden="true">🛡</span>所有命理内容仅供娱乐参考，不构成医疗、投资、法律或婚恋决策建议。</p>
+          <p className="article-disclaimer"><Icon name="shield" />所有命理内容仅供娱乐参考，不构成医疗、投资、法律或婚恋决策建议。</p>
         </article>
 
         <aside className="article-side">
@@ -317,7 +318,7 @@ export function LearnDetail() {
           </section>
 
           <section className="side-card tool-card">
-            <div className="tool-icon" aria-hidden="true">🧮</div>
+            <div className="tool-icon"><Icon name="method-structure" size={26} /></div>
             <h3>边学边用</h3>
             <p>把你刚刚理解的概念放进你的命盘，看它在四柱中的位置。</p>
             <Link to="/chart/demo">打开我的命盘 →</Link>

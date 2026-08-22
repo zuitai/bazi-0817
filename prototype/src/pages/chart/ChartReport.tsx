@@ -7,7 +7,7 @@
 //           首屏生成状态机（GeneratingSkeleton → 完成；失败重试 + 取消兜底）；reportSections 5 章 locked 折叠为会员解锁（UnlockGuideModal）；
 //           章节目录当前章高亮 + 快捷跳转锚点；导出 PDF / 收藏接 toast；命盘标签真实切换
 // 批次 A：  超时守卫移入 startGenerating（重试后新链同样受守卫）；person-select 接 useOverlay
-//           （Esc / 外点关闭，无遮罩浮层走 closeOnOutsidePointer）；目录「会员章」🔒 由 section.locked 驱动；
+//           （Esc / 外点关闭，无遮罩浮层走 closeOnOutsidePointer）；目录「会员章」锁标 由 section.locked 驱动；
 //           toc-feedback 播报章节切换；阅读进度随滚动回写（scrollspy + rAF 节流），完成态显示「已读完」；
 //           smooth 滚动尊重 prefers-reduced-motion；锚点补 scroll-margin-top 防 sticky 头遮挡；
 //           「约 1–2 分钟」「查看缓存版」改为诚实表述；收藏点击后置实心并禁用；
@@ -17,6 +17,8 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Icon } from '../../components/ui/Icon'
+import { LockIcon } from '../../components/ui/LockIcon'
 import { GeneratingSkeleton } from '../../components/ui/GeneratingSkeleton'
 import { UnlockGuideModal } from '../../components/ui/UnlockGuideModal'
 import { useOverlay } from '../../components/ui/useOverlay'
@@ -40,7 +42,7 @@ const personTabs = [
   { key: 'zhouyan', name: '周砚', relation: '伴侣', birthDate: '1992-05-06', tag: '未读' },
 ]
 
-/** 由 reportSections 派生侧栏目录（章节横向序即当前章跳转目标；locked 随真源透传驱动 🔒 展示） */
+/** 由 reportSections 派生侧栏目录（章节横向序即当前章跳转目标；locked 随真源透传驱动锁标展示） */
 function buildChapters(sections: ReportSection[]): NavChapter[] {
   return sections.map((sec, ix) => ({ id: sec.id, no: String(ix + 1).padStart(2, '0'), name: sec.title, locked: sec.locked }))
 }
@@ -84,7 +86,7 @@ function ChapterCard({ section, onUnlock, current }: { section: ReportSection; o
             type="button"
             onClick={() => onUnlock(section)}
           >
-            <span aria-hidden="true">🔒</span> 会员解锁完整解读
+            <LockIcon size={14} /> 会员解锁完整解读
           </button>
         </div>
       )}
@@ -241,7 +243,7 @@ export function ChartReport() {
                   {/* 会员/免费标记由数据真源 section.locked 驱动，不再硬编码 */}
                   <span className="chapter-time">{ch.locked ? '会员章' : '免费章'}</span>
                 </span>
-                {ch.locked && <em className="chapter-state">🔒</em>}
+                {ch.locked && <em className="chapter-state"><LockIcon size={12} /></em>}
               </button>
             )
           })}
@@ -292,7 +294,7 @@ export function ChartReport() {
         <div className="report-head">
           <header className="page-head">
             <div className="page-head-main">
-              <p className="person-mode" data-report-mode><span aria-hidden="true">📖</span>分章报告 · {chapters.length} 章 · AI 生成</p>
+              <p className="person-mode" data-report-mode><Icon name="book" size={15} />分章报告 · {chapters.length} 章 · AI 生成</p>
               <h1 data-report-title>{activePerson.name} · AI 分章报告</h1>
               <div className="report-meta" data-report-meta>
                 <div className="meta-chart">
@@ -303,7 +305,7 @@ export function ChartReport() {
               </div>
             </div>
             <div className="head-actions">
-              <button className="btn btn-small" type="button" onClick={exportPdf}><span aria-hidden="true">⬇</span>导出 PDF</button>
+              <button className="btn btn-small" type="button" onClick={exportPdf}><Icon name="download" />导出 PDF</button>
               <button
                 className="btn btn-small"
                 type="button"
@@ -313,7 +315,7 @@ export function ChartReport() {
               >
                 <span aria-hidden="true">{favorited ? '★' : '☆'}</span>{favorited ? '已收藏' : '收藏'}
               </button>
-              <Link className="btn btn-small btn-quiet" to="/pricing"><span aria-hidden="true">🛡</span>会员权益</Link>
+              <Link className="btn btn-small btn-quiet" to="/pricing"><Icon name="shield" />会员权益</Link>
             </div>
           </header>
         </div>
@@ -356,14 +358,14 @@ export function ChartReport() {
                 onUnlock={openUnlock}
               />
             ))}
-            <p className="save-note"><span aria-hidden="true">🛡</span>{reportMeta.disclaimer}</p>
+            <p className="save-note"><Icon name="shield" />{reportMeta.disclaimer}</p>
           </div>
         )}
       </main>
 
       {/* ==== 右栏：判断依据 ==== */}
       <aside className="evidence-sidebar" aria-label="本章判断依据">
-        <h2 className="sidebar-title"><span aria-hidden="true">📖</span>本章判断依据</h2>
+        <h2 className="sidebar-title"><Icon name="book" />本章判断依据</h2>
         {(() => {
           const sec = reportSections.find((s) => s.id === currentChapter)
           if (!sec) return <p className="text-sm text-ink-secondary">请先选择一章。</p>
@@ -378,7 +380,7 @@ export function ChartReport() {
         })()}
         <div data-boundary>
           <section className="uncertainty">
-            <strong><span aria-hidden="true">⚖</span>分析边界</strong>
+            <strong><Icon name="scale" />分析边界</strong>
             <p>各章节结论为盘面结构描述，不构成具体的医疗、投资、法律或婚恋决策建议。</p>
           </section>
         </div>

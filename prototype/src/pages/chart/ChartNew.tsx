@@ -13,6 +13,8 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { timezoneOptions, ziShiOptions, nianJieOptions, yueJieOptions } from '../../mocks/chartForm'
+import { Icon } from '../../components/ui/Icon'
+import { LockIcon } from '../../components/ui/LockIcon'
 
 // 城市 → 时区映射：选中城市后自动跟随（海外城市各归各的时区）
 const CITY_TIMEZONE: Record<string, string> = {
@@ -213,13 +215,13 @@ export function ChartNew() {
                 <div className="field-row">
                   <div className="field-group">
                     <label className="field-label" htmlFor="person-name">姓名或称呼 <span className="required-mark" aria-hidden="true">*</span></label>
-                    <div className="field-shell"><span aria-hidden="true">👤</span><input className="field-input" id="person-name" name="personName" type="text" maxLength={20} autoComplete="off" aria-describedby={`person-name-help${errors['person-name'] ? ' person-name-error' : ''}`} aria-invalid={errors['person-name'] ? true : undefined} value={personName} onChange={(e) => { setPersonName(e.target.value); setFieldError('person-name', '') }} required /><span /></div>
+                    <div className="field-shell"><Icon name="user" /><input className="field-input" id="person-name" name="personName" type="text" maxLength={20} autoComplete="off" aria-describedby={`person-name-help${errors['person-name'] ? ' person-name-error' : ''}`} aria-invalid={errors['person-name'] ? true : undefined} value={personName} onChange={(e) => { setPersonName(e.target.value); setFieldError('person-name', '') }} required /><span /></div>
                     <p className="field-help" id="person-name-help">用于命盘列表与报告标题，例如「陈慧兰」。</p>
                     <p className="field-error" id="person-name-error">{errors['person-name']}</p>
                   </div>
                   <div className="field-group">
                     <label className="field-label" htmlFor="relation">关系 <span className="required-mark" aria-hidden="true">*</span></label>
-                    <div className="field-shell"><span aria-hidden="true">❤</span><select className="field-select" id="relation" name="relation" aria-describedby="relation-help" required defaultValue="self">
+                    <div className="field-shell"><Icon name="heart" /><select className="field-select" id="relation" name="relation" aria-describedby="relation-help" required defaultValue="self">
                       <option value="self">我自己</option>
                       <option value="family">家人</option>
                       <option value="partner">伴侣</option>
@@ -246,13 +248,13 @@ export function ChartNew() {
                 <div className="field-row">
                   <div className="field-group">
                     <label className="field-label" htmlFor="birth-date">出生日期 <span className="required-mark" aria-hidden="true">*</span></label>
-                    <div className="field-shell"><span aria-hidden="true">📅</span><input className="field-input" id="birth-date" name="birthDate" type="date" min={MIN_DATE} max={today} aria-describedby={`birth-date-help${errors['birth-date'] ? ' birth-date-error' : ''}`} aria-invalid={errors['birth-date'] ? true : undefined} value={birthDate} onChange={(e) => handleDateChange(e.target.value)} required /><span /></div>
+                    <div className="field-shell"><Icon name="calendar" /><input className="field-input" id="birth-date" name="birthDate" type="date" min={MIN_DATE} max={today} aria-describedby={`birth-date-help${errors['birth-date'] ? ' birth-date-error' : ''}`} aria-invalid={errors['birth-date'] ? true : undefined} value={birthDate} onChange={(e) => handleDateChange(e.target.value)} required /><span /></div>
                     <p className="field-help" id="birth-date-help">填公历日期；年柱以立春换年，由引擎自动处理。</p>
                     <p className="field-error" id="birth-date-error">{errors['birth-date']}</p>
                   </div>
                   <div className="field-group">
                     <label className="field-label" htmlFor="birth-time">出生时间 <span className="required-mark" aria-hidden="true">*</span></label>
-                    <div className="field-shell"><span aria-hidden="true">⏱</span><input className="field-input" id="birth-time" name="birthTime" type="time" aria-describedby={`birth-time-help${errors['birth-time'] ? ' birth-time-error' : ''}`} aria-invalid={errors['birth-time'] ? true : undefined} value={birthTime} onChange={(e) => { setBirthTime(e.target.value); setFieldError('birth-time', '') }} required disabled={timeUnknown} /><span /></div>
+                    <div className="field-shell"><Icon name="clock" /><input className="field-input" id="birth-time" name="birthTime" type="time" aria-describedby={`birth-time-help${errors['birth-time'] ? ' birth-time-error' : ''}`} aria-invalid={errors['birth-time'] ? true : undefined} value={birthTime} onChange={(e) => { setBirthTime(e.target.value); setFieldError('birth-time', '') }} required disabled={timeUnknown} /><span /></div>
                     <p className="field-help" id="birth-time-help">用出生证明或医院记录上的钟表时间最准。</p>
                     <p className="field-error" id="birth-time-error">{errors['birth-time']}</p>
                     <p className={`inline-check${timeUnknown ? ' is-on' : ''}`}><input id="time-unknown" name="timeUnknown" type="checkbox" aria-describedby="time-unknown-help" checked={timeUnknown} onChange={(e) => setTimeUnknown(e.target.checked)} /><label htmlFor="time-unknown">不确定具体时辰</label></p>
@@ -277,7 +279,7 @@ export function ChartNew() {
 
                 <div className="field-group">
                   <label className="field-label" htmlFor="birth-city">出生城市 <span className="required-mark" aria-hidden="true">*</span></label>
-                  <div className="field-shell"><span aria-hidden="true">📍</span><select className="field-select" id="birth-city" name="birthCity" aria-describedby={`birth-city-help${errors['birth-city'] ? ' birth-city-error' : ''}`} aria-invalid={errors['birth-city'] ? true : undefined} required value={birthCity} onChange={(e) => changeCity(e.target.value)}>
+                  <div className="field-shell"><Icon name="pin" /><select className="field-select" id="birth-city" name="birthCity" aria-describedby={`birth-city-help${errors['birth-city'] ? ' birth-city-error' : ''}`} aria-invalid={errors['birth-city'] ? true : undefined} required value={birthCity} onChange={(e) => changeCity(e.target.value)}>
                     <optgroup label="中国内地">
                       <option value="北京">北京</option><option value="天津">天津</option><option value="上海">上海</option>
                       <option value="杭州">杭州</option><option value="苏州">苏州</option><option value="南京">南京</option>
@@ -302,7 +304,7 @@ export function ChartNew() {
                 {manualCity && (
                   <div className="field-group" id="manual-longitude-group">
                     <label className="field-label" htmlFor="manual-longitude">出生地经度 <span className="required-mark" aria-hidden="true">*</span></label>
-                    <div className="field-shell"><span aria-hidden="true">🗺</span><input className="field-input" id="manual-longitude" name="manualLongitude" type="number" inputMode="decimal" step="0.01" min="-180" max="180" placeholder="120.15" aria-describedby={`manual-longitude-help${errors['manual-longitude'] ? ' manual-longitude-error' : ''}`} aria-invalid={errors['manual-longitude'] ? true : undefined} value={manualLongitude} onChange={(e) => { setManualLongitude(e.target.value); setFieldError('manual-longitude', '') }} /><span /></div>
+                    <div className="field-shell"><Icon name="pin" /><input className="field-input" id="manual-longitude" name="manualLongitude" type="number" inputMode="decimal" step="0.01" min="-180" max="180" placeholder="120.15" aria-describedby={`manual-longitude-help${errors['manual-longitude'] ? ' manual-longitude-error' : ''}`} aria-invalid={errors['manual-longitude'] ? true : undefined} value={manualLongitude} onChange={(e) => { setManualLongitude(e.target.value); setFieldError('manual-longitude', '') }} /><span /></div>
                     <p className="field-help" id="manual-longitude-help">东经填正数、西经填负数，保留两位小数即可（例：杭州 120.15，洛杉矶 -118.24）。地图应用里长按出生地即可读到经度。留空则按所选时区的中央经线计算。</p>
                     <p className="field-error" id="manual-longitude-error">{errors['manual-longitude']}</p>
                   </div>
@@ -310,7 +312,7 @@ export function ChartNew() {
 
                 <div className="field-group">
                   <label className="field-label" htmlFor="timezone">出生地时区 <span className="required-mark" aria-hidden="true">*</span></label>
-                  <div className="field-shell"><span aria-hidden="true">⏱</span><select className="field-select" id="timezone" name="timezone" aria-describedby={`timezone-help${errors['timezone'] ? ' timezone-error' : ''}`} aria-invalid={errors['timezone'] ? true : undefined} required value={timezone} onChange={(e) => setTimezone(e.target.value)}>
+                  <div className="field-shell"><Icon name="clock" /><select className="field-select" id="timezone" name="timezone" aria-describedby={`timezone-help${errors['timezone'] ? ' timezone-error' : ''}`} aria-invalid={errors['timezone'] ? true : undefined} required value={timezone} onChange={(e) => setTimezone(e.target.value)}>
                     {timezoneOptions.map((z) => <option key={z.value} value={z.value}>{z.label}</option>)}
                   </select><span aria-hidden="true">⌄</span></div>
                   <p className="field-help" id="timezone-help">选择城市时会自动跟随，跨境出生可以手动改。</p>
@@ -325,7 +327,7 @@ export function ChartNew() {
                   </label>
                 </div>
                 <div className="solar-note" id="solar-note">
-                  <span aria-hidden="true">☀</span>
+                  <Icon name="sun" size={20} />
                   <div>
                     {/* 校正分钟数随城市/经度变化（示意预设），不再是全城写死 -14 */}
                     <strong data-solar-title>{solarCorrection ? `当前已开启，按经度与均时差修正约 ${solarMinutes === null ? '—' : (solarMinutes > 0 ? `+${solarMinutes}` : solarMinutes)} 分钟（示意值）` : '当前未开启，直接使用所选时区的钟表时间'}</strong>
@@ -380,7 +382,7 @@ export function ChartNew() {
                 </fieldset>
 
                 <div className="privacy-callout">
-                  <div className="privacy-icon"><span aria-hidden="true">🔒</span></div>
+                  <div className="privacy-icon"><LockIcon size={18} /></div>
                   <div><strong>排盘在你的设备上完成</strong><p>出生日期、时间与经度只在浏览器本地参与计算，不上传服务器。生成的命盘会保存到你的账户，可在「我的命盘」查看、编辑或删除。</p></div>
                 </div>
                 <div className="desktop-form-actions">
@@ -453,7 +455,7 @@ export function ChartNew() {
               </section>
 
               <section className="paper-card guide-trust">
-                <span aria-hidden="true">⚖</span>
+                <Icon name="scale" size={22} />
                 <div>
                   <strong>分析边界</strong>
                   <p>日主只表示分析从哪个天干开始，不等于固定性格；五行条形呈现结构层次，不能据此推导吉凶或具体事件。报告给的是判断依据与可执行做法。</p>

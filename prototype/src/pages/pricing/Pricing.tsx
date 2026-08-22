@@ -10,6 +10,7 @@
 //           禁裸 hex，颜色/字号全走设计令牌；免责不承诺、不绝对化。
 // ============================================================
 
+import { Link } from 'react-router-dom'
 import { Card } from '../../components/ui/Card'
 import { Button } from '../../components/ui/Button'
 import { Badge } from '../../components/ui/Badge'
@@ -36,10 +37,13 @@ export function Pricing() {
 
   return (
     <main className="container-page py-5" id="main">
-      {/* ============ 页头 ============ */}
+      {/* ============ 页头（真面包屑 + 标题区，替代原先只剩孤立小字的占位） ============ */}
       <header className="text-center mb-10" style={{ marginTop: 'var(--page-gap)' }}>
-        <span className="text-2xs uppercase tracking-widest text-ink-muted mb-2 block">会员与权益</span>
-        <h1 className="serif-title text-4xl text-ink-strong mb-3">解锁完整解读</h1>
+        <nav className="breadcrumb justify-center" aria-label="面包屑">
+          <Link to="/">首页</Link><span aria-hidden="true">/</span>
+          <span aria-current="page">会员定价</span>
+        </nav>
+        <h1 className="serif-title text-4xl text-ink-strong mb-3 mt-2">解锁完整解读</h1>
         <p className="text-lg text-ink-secondary leading-snug" style={{ maxWidth: 560, margin: '0 auto' }}>
           排盘免费、报告逐章解读。会员解锁完整报告的付费内容，并附 PDF 导出与每月追问额度，看清可核对的人生节律。
         </p>
@@ -66,14 +70,12 @@ export function Pricing() {
               className={`relative flex flex-col ${isRecommended ? 'shadow-sheen-lifted ring-2 ring-green' : ''}`}
               padding="lg"
             >
-              {isRecommended && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                  <Badge tone="gold">推荐</Badge>
-                </div>
-              )}
-              {isCurrentPlan && (
-                <div className="absolute -top-3 right-4">
-                  <Badge tone="green">当前方案</Badge>
+              {/* 推荐 / 当前方案两徽章：合并进同一个顶部居中容器，水平并列、间距 4px
+                  （gap-1），替代原先分别钉在居中与右上造成的同线拥挤 */}
+              {(isRecommended || isCurrentPlan) && (
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 flex items-center gap-1">
+                  {isRecommended && <Badge tone="gold">推荐</Badge>}
+                  {isCurrentPlan && <Badge tone="green">当前方案</Badge>}
                 </div>
               )}
               <div className="mb-4">

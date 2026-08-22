@@ -6,7 +6,9 @@
 // ============================================================
 
 import { Card } from '../../components/ui/Card'
-import { Badge } from '../../components/ui/Badge'
+import { Button } from '../../components/ui/Button'
+import { toast } from '../../components/ui/Toast'
+import { AlertTriangleIcon } from '../../components/ui/AdminIcons'
 import { aiCostByDay, aiCostByModel, aiCostByUser, aiCostThreshold } from '../../mocks/adminAiCost'
 
 export function AdminAiCost() {
@@ -19,13 +21,15 @@ export function AdminAiCost() {
       {/* 告警条 */}
       <div className="bg-red-soft border border-red-line rounded-md p-3 flex items-center justify-between mb-5">
         <div className="flex items-center gap-3">
-          <span className="text-xl text-red">⚠</span>
+          {/* 告警图标：三角形叹号线性 SVG，红色令牌仅用于告警语境 */}
+          <AlertTriangleIcon className="w-5 h-5 shrink-0 text-red" />
           <div>
             <div className="text-base text-ink font-medium">告警：今日 AI 费用超阈值</div>
             <div className="text-2xs text-ink-secondary">阈值 {(aiCostThreshold.dailyCents / 100).toFixed(0)} 元 · 当前 {(aiCostByDay[aiCostByDay.length - 1].costCents / 100).toFixed(0)} 元 · 通知 {aiCostThreshold.alertEmail}</div>
           </div>
         </div>
-        <Badge tone="danger">{aiCostThreshold.status}</Badge>
+        {/* 告警入口：统一描边按钮（原 meta-badge-danger 类在 legacy 中不存在，渲染成裸文字） */}
+        <Button variant="secondary" size="sm" onClick={() => toast.info('告警详情接入后端后可用（原型占位）')}>{aiCostThreshold.status}</Button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">

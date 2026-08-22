@@ -128,7 +128,7 @@ svg.icon{
   background:var(--red);color:var(--paper-on-dark);
 }
 .btn-danger:hover{border-color:var(--red);background:var(--danger);box-shadow:var(--shadow-raised)}
-/* 锁定按钮：灰虚线描边 + 弱化字色 + 不许点击的语义（配合组件内 🔒 图标） */
+/* 锁定按钮：灰虚线描边 + 弱化字色 + 不许点击的语义（配合组件内 LockIcon 图标） */
 .btn-locked{
   border-style:dashed;border-color:var(--control-border);
   background:rgba(255,255,255,.2);color:var(--ink-muted);

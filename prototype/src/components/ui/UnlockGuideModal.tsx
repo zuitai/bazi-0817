@@ -15,6 +15,7 @@ import { useId } from 'react'
 import { Link } from 'react-router-dom'
 import { useOverlay } from './useOverlay'
 import { Button } from './Button'
+import { LockIcon } from './LockIcon'
 
 interface UnlockGuideModalProps {
   open: boolean
@@ -50,7 +51,7 @@ export function UnlockGuideModal({ open, featureName, benefit, onClose, onConfir
         className="relative paper-card shadow-modal rounded-lg max-w-md w-full p-6"
       >
         <h3 id={titleId} className="text-xl text-ink serif-title mb-2 flex items-center gap-2">
-          <span aria-hidden>🔒</span>
+          <LockIcon size={16} />
           这是会员内容
         </h3>
         <p className="text-md text-ink-secondary mb-1">解锁「{featureName}」后查看完整解读</p>

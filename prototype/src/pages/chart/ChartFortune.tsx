@@ -15,6 +15,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Card } from '../../components/ui/Card'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
+import { LockIcon } from '../../components/ui/LockIcon'
 import { GeneratingSkeleton } from '../../components/ui/GeneratingSkeleton'
 import { UnlockGuideModal } from '../../components/ui/UnlockGuideModal'
 import { toast } from '../../components/ui/Toast'
@@ -93,15 +94,18 @@ export function ChartFortune() {
               <div key={s.decade} className="pl-6 md:pl-10 relative">
                 {/* 时间轴圆点（绿色）：移动端小号、桌面大号，均与轴线对齐 */}
                 <span className="absolute left-1 md:left-2.5 top-3 w-2 h-2 md:w-3 md:h-3 rounded-full bg-green border-2 border-paper-soft" />
-                <div className="paper-card p-3">
-                  <div className="flex items-center justify-between gap-3 flex-wrap">
-                    <div>
-                      <div className="text-2xs text-ink-muted">第 {s.decade} 步 · {s.startAge}-{s.endAge} 岁</div>
-                      <div className="serif-title text-xl text-ink mt-1">{s.label}</div>
+                {/* 卡片信息密度：步序说明与干支并排成单行（原先两行叠放导致卡片过高）；
+                    吉/平/忌徽章绝对定位在卡片右上角同一基准线（top-3 right-3），
+                    8 张卡垂直位置完全一致；pr-16 给徽章让位，避免长干支与其重叠 */}
+                <div className="paper-card p-3 relative">
+                  <Badge tone={trendTone[s.trend as '吉' | '平' | '忌']} className="absolute top-3 right-3">{s.trend}</Badge>
+                  <div className="pr-16">
+                    <div className="flex items-baseline gap-2 flex-wrap">
+                      <span className="serif-title text-xl text-ink">{s.label}</span>
+                      <span className="text-2xs text-ink-muted">第 {s.decade} 步 · {s.startAge}-{s.endAge} 岁</span>
                     </div>
-                    <Badge tone={trendTone[s.trend as '吉' | '平' | '忌']}>{s.trend}</Badge>
+                    <p className="text-2xs text-ink-secondary mt-1 leading-relaxed">{s.summary}</p>
                   </div>
-                  <p className="text-2xs text-ink-secondary mt-2 leading-relaxed">{s.summary}</p>
                 </div>
               </div>
             ))}
@@ -129,7 +133,7 @@ export function ChartFortune() {
       <Card padding="lg" className="mt-4">
         <div className="section-heading mb-4">
           <h2 className="section-title flex items-center gap-2">
-            <span aria-hidden>🔒</span>会员 AI 深度解读
+            <LockIcon size={16} />会员 AI 深度解读
           </h2>
           <span className="text-2xs text-ink-muted">解锁后查看完整解读</span>
         </div>
@@ -188,7 +192,6 @@ export function ChartFortune() {
             </p>
             <div className="flex flex-wrap gap-2">
               <Button variant="locked" size="sm" onClick={handleUnlockClick}>
-                <span aria-hidden>🔒</span>
                 解锁完整解读
               </Button>
               <Button variant="ghost" size="sm" onClick={handleUnlockClick}>了解会员</Button>

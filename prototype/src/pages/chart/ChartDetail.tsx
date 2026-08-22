@@ -13,6 +13,7 @@
 
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { toast } from '../../components/ui/Toast'
+import { Icon } from '../../components/ui/Icon'
 import { mockChart, mockChartSecond, nayinOf, stemWuxing, tenGodOf, type ChartInsightItem } from '../../mocks/chartDetail'
 
 // 两份示意盘面：示例用户 / 示例伙伴（原型演示，非 bazi-core 实算）
@@ -112,21 +113,27 @@ export function ChartDetail() {
                 <span className="access-state is-member" aria-label="年度会员">年度会员</span>
               </div>
 
+              {/* 按钮主次：主 CTA（查看完整报告）保持实心墨绿独占首位；
+                  导出 PDF 由金色降为中性描边，避免与主 CTA 抢视觉；
+                  创建新命盘 / 就这张盘追问为低频动作，移到次行——
+                  换行符 span 仅在桌面 flex 布局生效（basis-full 强制换行），
+                  ≤767px 的网格布局下隐藏（hidden），不占网格格位 */}
               <div className="chart-actions">
                 <Link className="btn btn-primary" data-action-report to="/chart/demo/report">
-                  <span aria-hidden="true">📄</span>查看完整报告
+                  <Icon name="document" />查看完整报告
                 </Link>
-                <button className="btn btn-gold" type="button" data-action-export onClick={() => toast.success('导出 PDF 已生成（原型演示）')}>
-                  <span aria-hidden="true">⬇</span><span data-export-label>导出 PDF</span>
+                <button className="btn" type="button" data-action-export onClick={() => toast.success('导出 PDF 已生成（原型演示）')}>
+                  <Icon name="download" /><span data-export-label>导出 PDF</span>
                 </button>
                 <button className="btn" type="button" data-action-edit onClick={goEdit}>
-                  <span aria-hidden="true">✎</span>编辑命盘
+                  <Icon name="edit" />编辑命盘
                 </button>
+                <span className="hidden md:block basis-full" aria-hidden="true" />
                 <Link className="btn" to="/chart/new">
                   <span aria-hidden="true">＋</span>创建新命盘
                 </Link>
                 <Link className="btn" to="/chart/demo/chat">
-                  <span aria-hidden="true">💬</span>就这张盘追问
+                  <Icon name="chat" />就这张盘追问
                 </Link>
               </div>
 
@@ -141,7 +148,7 @@ export function ChartDetail() {
 
             <section className="paper-card chart-panel" aria-labelledby="h-pillars">
               <h2 className="panel-title" id="h-pillars">
-                <span aria-hidden="true">▤</span>四柱与十神
+                <Icon name="method-structure" />四柱与十神
                 <em className="tag-computed">实算</em>
               </h2>
               <div className="four-pillars" data-chart-pillars>
@@ -203,7 +210,7 @@ export function ChartDetail() {
             <div className="chart-columns">
               <section className="paper-card panel" aria-labelledby="h-elements">
                 <h2 className="panel-title" id="h-elements">
-                  <span aria-hidden="true">🌿</span>五行结构
+                  <Icon name="leaf" />五行结构
                   <em className="tag-computed">实算</em>
                 </h2>
                 <div className="element-figure-row">
@@ -286,7 +293,7 @@ export function ChartDetail() {
 
             <section className="paper-card panel" data-year-section aria-label="流年与当前大运">
               <h2 className="panel-title">
-                <span aria-hidden="true">📅</span>流年与当前大运
+                <Icon name="calendar" />流年与当前大运
                 <em className="tag-computed">实算</em>
               </h2>
               {/* 流年导语与解读随盘读取 */}
@@ -330,7 +337,7 @@ export function ChartDetail() {
           <aside className="report-aside">
             <section className="paper-card aside-card" aria-labelledby="h-evidence">
               <h2 className="aside-heading" id="h-evidence">
-                <span aria-hidden="true">▤</span>判断依据
+                <Icon name="document" />判断依据
               </h2>
               <p className="aside-sub">每条结论对应命盘上的哪个事实，都列在这里，方便你逐项核对。</p>
               {/* 判断依据列表随盘读取 */}
@@ -350,7 +357,7 @@ export function ChartDetail() {
 
             <section className="paper-card aside-card" aria-labelledby="h-boundary">
               <h2 className="aside-heading" id="h-boundary">
-                <span aria-hidden="true">⚖</span>分析边界
+                <Icon name="scale" />分析边界
               </h2>
               <p className="aside-sub">这一页能给出什么、不能给出什么，我们写在明面上。</p>
               <ul className="boundary-list" data-boundary-list>
@@ -363,7 +370,7 @@ export function ChartDetail() {
 
             <section className="paper-card aside-card chapter-panel" aria-labelledby="h-chapters">
               <h2 className="aside-heading" id="h-chapters">
-                <span aria-hidden="true">📄</span>完整报告 10 章
+                <Icon name="document" />完整报告 10 章
               </h2>
               <p className="aside-sub" data-chapter-progress>已读 6 / 10 章 · 停在第 07 章「财富与资源管理」</p>
               <div className="chapter-list" data-chapter-list>
@@ -395,7 +402,7 @@ export function ChartDetail() {
               </div>
               <div className="chapter-foot">
                 <Link className="btn btn-primary" to="/chart/demo/report">
-                  <span aria-hidden="true">📖</span>继续阅读
+                  <Icon name="book" />继续阅读
                 </Link>
                 <small>「命盘」是实算出来的结构，「报告」是按章节展开的解读。年度会员已解锁全部 10 章与每月 20 次追问。</small>
               </div>
@@ -404,7 +411,7 @@ export function ChartDetail() {
         </div>
 
         <p className="disclaimer">
-          <span aria-hidden="true">🛡</span>
+          <Icon name="shield" />
           <span>所有命理内容仅供娱乐参考，不构成医疗、投资、法律或婚恋决策建议。</span>
         </p>
       </div>

@@ -16,6 +16,7 @@ import {
 } from '../mocks/daily'
 import { GAN_ELEMENT, ZHI_ELEMENT } from '../mocks/compat'
 import { UnlockGuideModal } from '../components/ui/UnlockGuideModal'
+import { Icon } from '../components/ui/Icon'
 import { Button } from '../components/ui/Button'
 import { toast } from '../components/ui/Toast'
 
@@ -107,7 +108,7 @@ export function Daily() {
           <div>
             <h1 data-greeting>你好，林遥</h1>
             <p>愿今日的选择，贴近你想成为的自己。</p>
-            <span className="streak-inline"><span aria-hidden="true">🌿</span>连续记录 <span data-streak-inline>31</span> 天</span>
+            <span className="streak-inline"><Icon name="leaf" />连续记录 <span data-streak-inline>31</span> 天</span>
           </div>
           <div className="daily-heading-meta">
             <div className="cal-wrap">
@@ -115,12 +116,12 @@ export function Daily() {
                 <button className="datebar-nav" type="button" aria-label="前一天" disabled={chipIndex <= 0} onClick={() => shiftDay(-1)}><span aria-hidden="true">‹</span></button>
                 {/* 纯展示按钮：无日历面板，不带 haspopup/controls/expanded 等失真语义 */}
                 <button className="date-button" type="button">
-                  <span aria-hidden="true">📅</span><span data-day-label>{selected.slice(5, 7)}月{selected.slice(8, 10)}日 · {dayLabel}</span>
+                  <Icon name="calendar" /><span data-day-label>{selected.slice(5, 7)}月{selected.slice(8, 10)}日 · {dayLabel}</span>
                 </button>
                 <button className="datebar-nav" type="button" aria-label="后一天" disabled={chipIndex >= dayChips.length - 1} onClick={() => shiftDay(1)}><span aria-hidden="true">›</span></button>
               </div>
             </div>
-            <span className="daily-label"><span aria-hidden="true">🌿</span>每日指引</span>
+            <span className="daily-label"><Icon name="leaf" size={20} />每日指引</span>
           </div>
         </section>
 
@@ -155,7 +156,7 @@ export function Daily() {
             <section className="paper-card daily-hero">
               <img className="hero-sprout" src="/assets/sprout.svg" alt="新芽与朝阳" />
               <div className="hero-copy">
-                <div className="hero-kicker"><span aria-hidden="true">📖</span><span data-hero-kicker>今日主题</span></div>
+                <div className="hero-kicker"><Icon name="book" size={22} /><span data-hero-kicker>今日主题</span></div>
                 <h2 data-hero-title>{selectedDay.title}</h2>
                 <p data-hero-lede>{selectedDay.subtitle}</p>
                 {/* 与事实卡、判断由来同一数据源的当日干支 */}
@@ -183,21 +184,21 @@ export function Daily() {
 
             <section className="paper-card insight-card">
               <div className="insight-row">
-                <span className="round-icon"><span aria-hidden="true">🌿</span></span>
+                <span className="round-icon"><Icon name="leaf" size={24} /></span>
                 <div>
                   <h3>适合关注</h3>
                   <p data-focus-text>{selectedDay.focusText}</p>
                 </div>
               </div>
               <div className="insight-row blind">
-                <span className="round-icon"><span aria-hidden="true">⚠</span></span>
+                <span className="round-icon"><Icon name="alert" size={24} /></span>
                 <div>
                   <h3>要留意的消耗</h3>
                   <p data-cost-text>{selectedDay.costText}</p>
                 </div>
               </div>
               <div className="insight-row">
-                <span className="round-icon"><span aria-hidden="true">🎨</span></span>
+                <span className="round-icon"><Icon name="palette" size={24} /></span>
                 <div>
                   <h3>今日开运参考</h3>
                   <p>幸运色：{selectedDay.luckyColor} · 幸运数字：{selectedDay.luckyNumber}</p>
@@ -206,7 +207,7 @@ export function Daily() {
             </section>
 
             <section className="paper-card rhythm-card">
-              <span className="round-icon"><span aria-hidden="true">☀</span></span>
+              <span className="round-icon"><Icon name="sun" size={24} /></span>
               <div>
                 <h3>季节节律</h3>
                 <p data-rhythm-text>{selectedDay.rhythmText}</p>
@@ -225,7 +226,7 @@ export function Daily() {
 
           <aside className="daily-side" aria-label="今日行动与反馈">
             <section className="paper-card action-card">
-              <span className="round-icon" style={{ color: 'var(--gold-text)' }}><span aria-hidden="true">⛰</span></span>
+              <span className="round-icon" style={{ color: 'var(--gold-text)' }}><Icon name="mountain" size={24} /></span>
               <div>
                 <h3>今天的一步</h3>
                 <p>从一个具体的小行动开始，做完就算。</p>
@@ -240,7 +241,7 @@ export function Daily() {
             </section>
 
             <section className="paper-card reason-card">
-              <span className="round-icon"><span aria-hidden="true">📄</span></span>
+              <span className="round-icon"><Icon name="document" size={24} /></span>
               <div><h3>这条判断的由来</h3><p data-reason-text>{selectedDay.reasonText}</p></div>
               <div className="evidence-tags" data-evidence>
                 {selectedDay.evidence.map((tag, i) => <span key={i}>{tag}</span>)}
@@ -250,7 +251,7 @@ export function Daily() {
             <section className="paper-card feedback-card">
               <h3>这条指引对你有帮助吗？</h3>
               <div className="feedback-options" role="group" aria-label="指引反馈">
-                <button type="button" data-feedback="helpful" aria-pressed={feedback.marked === 'helpful'} onClick={() => sendFeedback('helpful')}><span aria-hidden="true">👍</span>有帮助</button>
+                <button type="button" data-feedback="helpful" aria-pressed={feedback.marked === 'helpful'} onClick={() => sendFeedback('helpful')}><Icon name="thumb-up" size={15} />有帮助</button>
                 <button type="button" data-feedback="irrelevant" aria-pressed={feedback.marked === 'irrelevant'} onClick={() => sendFeedback('irrelevant')}><span aria-hidden="true">−</span>不相关</button>
               </div>
               <p className="feedback-status" role="status" aria-live="polite" data-feedback-status>{feedback.label}</p>
@@ -317,42 +318,41 @@ export function Daily() {
               <span className="ji-date"><b>07月26日</b><em>辛丑日</em></span>
               <p className="ji-text">今天把上个月开起来的一个小项目收了尾，写完了总结，发出去之后心里踏实了。下午的会议没有发言，听别人讲。</p>
               <span className="ji-tools">
-                <button aria-label="编辑" onClick={() => stubAction('编辑')}>✎</button>
+                <button aria-label="编辑" onClick={() => stubAction('编辑')}><Icon name="edit" size={16} /></button>
                 <button aria-label="删除" onClick={() => stubAction('删除')}>×</button>
               </span>
             </li>
             <li className="journal-item">
               <span className="ji-date"><b>07月25日</b><em>庚子日</em></span>
               <p className="ji-text">早晨按昨天的清单把房间收拾了。把"想读的书"挪到了床头，今天翻了几页。</p>
-              <span className="ji-tools"><button aria-label="编辑" onClick={() => stubAction('编辑')}>✎</button><button aria-label="删除" onClick={() => stubAction('删除')}>×</button></span>
+              <span className="ji-tools"><button aria-label="编辑" onClick={() => stubAction('编辑')}><Icon name="edit" size={16} /></button><button aria-label="删除" onClick={() => stubAction('删除')}>×</button></span>
             </li>
             <li className="journal-item">
               <span className="ji-date"><b>07月24日</b><em>己亥日</em></span>
               <p className="ji-text">上午和团队对了一遍下半年要做的事，发现三件可以并行。两件砍掉。</p>
-              <span className="ji-tools"><button aria-label="编辑" onClick={() => stubAction('编辑')}>✎</button><button aria-label="删除" onClick={() => stubAction('删除')}>×</button></span>
+              <span className="ji-tools"><button aria-label="编辑" onClick={() => stubAction('编辑')}><Icon name="edit" size={16} /></button><button aria-label="删除" onClick={() => stubAction('删除')}>×</button></span>
             </li>
             <li className="journal-item">
               <span className="ji-date"><b>07月23日</b><em>戊戌日</em></span>
               <p className="ji-text">今天没怎么推进新东西，把昨天没想清楚的几个点重新画了一遍。</p>
-              <span className="ji-tools"><button aria-label="编辑" onClick={() => stubAction('编辑')}>✎</button><button aria-label="删除" onClick={() => stubAction('删除')}>×</button></span>
+              <span className="ji-tools"><button aria-label="编辑" onClick={() => stubAction('编辑')}><Icon name="edit" size={16} /></button><button aria-label="删除" onClick={() => stubAction('删除')}>×</button></span>
             </li>
           </ul>
           <button className="journal-more" type="button" data-journal-more onClick={() => stubAction('展开更早的记录')}>展开更早的记录</button>
 
           {dailyAI.locked && (
-            <div className="method-note" style={{ marginTop: 24 }}>
+            <div className="method-note mt-6">
               <h3>AI 增强版 · 会员专享</h3>
               <p>{dailyAI.preview}</p>
               <p>{dailyAI.highlights.join(' · ')}</p>
               <p style={{ color: 'var(--gold-text)', fontWeight: 700 }}>{dailyAI.action}</p>
               <Button variant="locked" size="sm" className="mt-2" onClick={() => setUnlockOpen(true)}>
-                <span aria-hidden>🔒</span>
                 {dailyAI.cta}
               </Button>
             </div>
           )}
 
-          <div className="method-note" style={{ marginTop: dailyAI.locked ? 12 : 0 }}>
+          <div className="method-note" style={{ marginTop: dailyAI.locked ? 'var(--space-3)' : 0 }}>
             <h3>分析边界</h3>
             <p>每日指引依据的是当日日干与你日主之间的十神关系，以及当月月令与节气位置。它描述的是「今天的外部气候适合什么样的用力方式」，不是对具体结果的预测。</p>
             <p>同一个十神关系在不同人身上表现不同，还要结合你当前的大运、工作强度与身体状态。指引只提供一个起点，最终的判断权在你手里。</p>

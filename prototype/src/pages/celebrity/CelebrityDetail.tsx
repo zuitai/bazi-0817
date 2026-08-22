@@ -10,6 +10,7 @@
 
 import { Link, useParams } from 'react-router-dom'
 import { celebrityProfiles } from '../../mocks/celebrity'
+import { Icon } from '../../components/ui/Icon'
 
 // 五行汉字 → 类名（四柱大字与图例着色共用）
 const WUXING_CLASS: Record<string, string> = { 木: 'wood', 火: 'fire', 土: 'earth', 金: 'metal', 水: 'water' }
@@ -110,10 +111,14 @@ export function CelebrityDetail() {
           <div className="celeb-hero-top">
             <div>
               <span className="celeb-eyebrow">名人命盘库 · {total} 位参考命盘</span>
-              <h1 className="celeb-title" id="celeb-title" tabIndex={-1} data-celeb-title>{profile.name}</h1>
+              {/* 印章原绝对悬于标题右上远处、视觉孤立，现改为紧贴标题旁的小徽章：
+                  缩为 36px（w-9 h-9 覆盖 legacy 的 52px），随标题同行排列，保留 data-celeb-seal 锚点 */}
+              <span className="flex items-center gap-3 flex-wrap">
+                <h1 className="celeb-title" id="celeb-title" tabIndex={-1} data-celeb-title>{profile.name}</h1>
+                <span className="celeb-seal w-9 h-9" aria-hidden="true" data-celeb-seal>名<br />盘</span>
+              </span>
               <span className="celeb-aka" data-celeb-aka>{d.aka || `${profile.field} · ${profile.years}`}</span>
             </div>
-            <span className="celeb-seal" aria-hidden="true" data-celeb-seal>名<br />盘</span>
           </div>
           <div className="celeb-meta" data-celeb-meta>
             <span>{profile.years}</span>
@@ -131,7 +136,7 @@ export function CelebrityDetail() {
           <div className="celeb-main">
             <section className="celeb-card" aria-labelledby="celeb-pillars-title">
               <h2 className="celeb-card-title" id="celeb-pillars-title">
-                <span aria-hidden="true">📄</span>四柱 · 藏干 · 十神 · 纳音
+                <Icon name="document" size={16} />四柱 · 藏干 · 十神 · 纳音
               </h2>
               <div className="celeb-pillars" data-celeb-pillars>
                 {d.pillars.map((pp) => (
@@ -167,7 +172,7 @@ export function CelebrityDetail() {
 
             <section className="celeb-card" aria-labelledby="celeb-element-title">
               <h2 className="celeb-card-title" id="celeb-element-title">
-                <span aria-hidden="true">🌿</span>五行占比
+                <Icon name="leaf" size={16} />五行占比
               </h2>
               <div className="celeb-element-body">
                 {/* 环形图为纯装饰呈现：role=img + aria-label 给出文本等价物 */}
@@ -238,7 +243,7 @@ export function CelebrityDetail() {
 
             <section className="celeb-card" aria-labelledby="celeb-lifelink-title">
               <h2 className="celeb-card-title" id="celeb-lifelink-title">
-                <span aria-hidden="true">📖</span>结构如何对应公开生平
+                <Icon name="book" size={16} />结构如何对应公开生平
               </h2>
               <div className="celeb-prose" data-celeb-lifelink>
                 {d.lifelink.map((p, i) => (
@@ -258,7 +263,7 @@ export function CelebrityDetail() {
 
             <section className="celeb-card" aria-labelledby="celeb-basis-title">
               <h2 className="celeb-card-title" id="celeb-basis-title">
-                <span aria-hidden="true">⚖</span>判断依据
+                <Icon name="scale" size={16} />判断依据
               </h2>
               <div className="celeb-basis-list" data-celeb-basis>
                 {d.basis.map((b, i) => (
@@ -275,7 +280,7 @@ export function CelebrityDetail() {
 
             <section className="celeb-card" aria-labelledby="celeb-boundary-title">
               <h2 className="celeb-card-title" id="celeb-boundary-title">
-                <span aria-hidden="true">🛡</span>分析边界
+                <Icon name="shield" size={16} />分析边界
               </h2>
               <ul className="celeb-boundary">
                 <li>条形长度与百分比呈现的是结构层次，不是旺衰百分比，也不是吉凶评分。</li>
@@ -289,7 +294,7 @@ export function CelebrityDetail() {
 
             <section className="celeb-card" aria-labelledby="celeb-sources-title">
               <h2 className="celeb-card-title" id="celeb-sources-title">
-                <span aria-hidden="true">📍</span>史料说明
+                <Icon name="pin" size={16} />史料说明
               </h2>
               <dl className="celeb-sources" data-celeb-sources>
                 {d.sources.map((s) => (
@@ -303,10 +308,10 @@ export function CelebrityDetail() {
 
             <section className="celeb-card">
               <h2 className="celeb-card-title">
-                <span aria-hidden="true">👤</span>用同一套方法看你自己
+                <Icon name="user" size={17} />用同一套方法看你自己
               </h2>
               <div className="celeb-cta">
-                <Link className="btn btn-primary" to="/chart/new"><span aria-hidden="true">📅</span>创建我的命盘</Link>
+                <Link className="btn btn-primary" to="/chart/new"><Icon name="calendar" />创建我的命盘</Link>
                 <Link className="btn" to="/chart/demo"><span aria-hidden="true">›</span>打开我已有的命盘</Link>
                 <p>上面这一整套——四柱、藏干十神、五行占比、大运时间轴——用的是同一个排盘引擎。排盘在你的浏览器本地完成，出生信息不上传服务器。</p>
               </div>

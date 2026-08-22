@@ -157,7 +157,8 @@ export function AdminConversations() {
           </table>
         </Card>
 
-        <Card bordered>
+        {/* 会话详情：flex 纵向布局，让空态提示在剩余空间垂直居中填充，与左侧列表卡高度平衡 */}
+        <Card bordered className="flex flex-col">
           <h3 className="text-base serif-title text-ink mb-3">会话详情</h3>
           {opened ? (
             <div className="space-y-2 text-base">
@@ -179,7 +180,10 @@ export function AdminConversations() {
               </div>
             </div>
           ) : (
-            <p className="text-2xs text-ink-muted">选择左侧会话查看详情</p>
+            /* 空态：占满剩余空间并水平垂直居中，避免卡片下半部大片空白 */
+            <div className="flex-1 flex items-center justify-center py-8">
+              <p className="text-2xs text-ink-muted">选择左侧会话查看详情</p>
+            </div>
           )}
         </Card>
       </div>

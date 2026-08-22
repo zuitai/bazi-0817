@@ -9,6 +9,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { meChartHistory, meUser } from '../mocks/me'
 import { meQuotaMeta } from '../mocks/meorders'
+import { Icon } from '../components/ui/Icon'
 // 学习进度口径与 LearnList 对齐：已读篇数直接取共享真源集合，不再写死「9 篇」
 import { learnReadSet } from './learn/LearnList'
 
@@ -68,11 +69,11 @@ export function Me() {
         <nav className="side-nav" aria-label="账户导航">
           {/* 站内跳转一律走 Link（SPA 路由），仅页内锚点保留 a */}
           <a className="active" aria-current="page" href="#overview"><span className="nav-mark" aria-hidden="true"><i /><i /><i /><i /></span>概览</a>
-          <Link to="/chart/demo"><span className="icon" aria-hidden="true">📅</span>我的命盘</Link>
-          <Link to="/chart/demo/report"><span className="icon" aria-hidden="true">📄</span>我的报告</Link>
-          <Link to="/chart/demo/chat"><span className="icon" aria-hidden="true">💬</span>AI 追问</Link>
-          <Link to="/me/orders"><span className="icon" aria-hidden="true">💼</span>订单与额度</Link>
-          <Link to="/me/settings"><span className="icon" aria-hidden="true">⚙</span>设置与隐私</Link>
+          <Link to="/chart/demo"><Icon name="calendar" />我的命盘</Link>
+          <Link to="/chart/demo/report"><Icon name="document" />我的报告</Link>
+          <Link to="/chart/demo/chat"><Icon name="chat" />AI 追问</Link>
+          <Link to="/me/orders"><Icon name="briefcase" />订单与额度</Link>
+          <Link to="/me/settings"><Icon name="gear" />设置与隐私</Link>
         </nav>
         <div className="plan-card">
           <strong>{planName}</strong>
@@ -117,7 +118,7 @@ export function Me() {
           <section className="summary-grid" aria-label="今日概览">
             <article className="paper-card summary-card daily-card">
               <img className="sprout" src="/assets/sprout.svg" alt="" />
-              <div className="summary-label"><span aria-hidden="true">🌿</span>今日指引 · <time dateTime="2026-07-26" data-dash-today>7 月 26 日</time></div>
+              <div className="summary-label"><Icon name="leaf" />今日指引 · <time dateTime="2026-07-26" data-dash-today>7 月 26 日</time></div>
               <div className="daily-copy">
                 <h2>先收束，再推进</h2>
                 <p>申月金气仍旺，把手上摊开的事收成两三件再往前走，比同时推进更省力。</p>
@@ -126,7 +127,7 @@ export function Me() {
             </article>
 
             <article className="paper-card summary-card chart-card">
-              <div className="summary-label"><span aria-hidden="true">📖</span>我的命盘</div>
+              <div className="summary-label"><Icon name="book" />我的命盘</div>
               <p className="birth">1994 年 8 月 17 日 08:00 · 浙江杭州（已按真太阳时校正）</p>
               <div className="compact-pillars" data-pillars="lin-yao">
                 <div className="compact-pillar"><small>年柱</small><strong data-pillar="year">甲{'\n'}戌</strong></div>
@@ -141,7 +142,7 @@ export function Me() {
             </article>
 
             <article className="paper-card summary-card quota-card">
-              <div className="summary-label"><span aria-hidden="true">💬</span>追问额度</div>
+              <div className="summary-label"><Icon name="chat" />追问额度</div>
               <p className="quota-lead">本月已用</p>
               <div className="quota-number">{quotaUsed}<small> / {meQuotaMeta.total} 次</small></div>
               <div className="quota-meter-bar" role="progressbar" aria-label="本月追问额度" aria-valuemin={0} aria-valuemax={meQuotaMeta.total} aria-valuenow={quotaUsed} aria-valuetext={`已用 ${quotaUsed} 次，共 ${meQuotaMeta.total} 次`}><i style={{ width: `${(quotaUsed / meQuotaMeta.total) * 100}%` }} /></div>
@@ -166,7 +167,7 @@ export function Me() {
 
           <section className="paper-card dashboard-section" aria-labelledby="month-title">
             <div className="section-heading">
-              <h2 className="section-title" id="month-title"><span aria-hidden="true">📊</span>本月概览</h2>
+              <h2 className="section-title" id="month-title"><Icon name="chart" />本月概览</h2>
               <Link className="view-all" to="/me/orders#quota">额度明细<span aria-hidden="true">›</span></Link>
             </div>
             <dl className="stat-row">
@@ -179,14 +180,14 @@ export function Me() {
 
           <section className="paper-card dashboard-section" aria-labelledby="charts-title">
             <div className="section-heading">
-              <h2 className="section-title" id="charts-title"><span aria-hidden="true">📄</span>我的命盘与报告</h2>
+              <h2 className="section-title" id="charts-title"><Icon name="document" />我的命盘与报告</h2>
               <Link className="view-all" to="/chart/new">新建命盘<span aria-hidden="true">＋</span></Link>
             </div>
             <div className="chart-grid">
               {chartList.map((c) => (
                 // ChartReport 目前不消费 ?person 参数（跨页问题已上报），这里先降级为不带参数的入口
                 <Link className="chart-item" key={c.id} to="/chart/demo/report">
-                  <div className={`chart-art ${c.color}`}><span aria-hidden="true">{c.id === 'lin-yao' ? '📖' : c.id === 'mother' ? '⛰' : c.id === 'partner' ? '❤' : '💼'}</span></div>
+                  <div className={`chart-art ${c.color}`}><Icon size={26} name={c.id === 'lin-yao' ? 'book' : c.id === 'mother' ? 'mountain' : c.id === 'partner' ? 'heart' : 'briefcase'} /></div>
                   <div className="chart-body">
                     <h3>{c.name} <span className="chart-relation">{c.relation}</span></h3>
                     <div className="chart-facts">
@@ -206,7 +207,7 @@ export function Me() {
 
           <section className="paper-card dashboard-section" aria-labelledby="activity-title">
             <div className="section-heading">
-              <h2 className="section-title" id="activity-title"><span aria-hidden="true">⏱</span>最近活动</h2>
+              <h2 className="section-title" id="activity-title"><Icon name="clock" />最近活动</h2>
               <Link className="view-all" to="/me/orders">订单与额度<span aria-hidden="true">›</span></Link>
             </div>
             <ol className="activity-list">
@@ -227,7 +228,7 @@ export function Me() {
 
           <section className="bottom-grid">
             <article className="paper-card recent-card" aria-labelledby="questions-title">
-              <h2 id="questions-title"><span aria-hidden="true">💬</span>最近的 AI 追问</h2>
+              <h2 id="questions-title"><Icon name="chat" />最近的 AI 追问</h2>
               <p style={{ margin: '0 0 12px', color: 'var(--ink-muted)', fontSize: 'var(--text-2xs)', lineHeight: 'var(--leading-snug)' }}>本月已用 {quotaUsed} / {meQuotaMeta.total} 次，剩余 {meQuotaMeta.remaining} 次。追问记录已同步到你的账户。</p>
               <table className="question-table">
                 <thead>
@@ -248,7 +249,7 @@ export function Me() {
             </article>
 
             <article className="paper-card privacy-card" aria-labelledby="privacy-title">
-              <h2 id="privacy-title"><span aria-hidden="true">🛡</span>数据与隐私</h2>
+              <h2 id="privacy-title"><Icon name="shield" />数据与隐私</h2>
               <p>排盘在你的浏览器本地完成，出生信息不上传服务器。账户数据只用于产品功能，不用于广告或第三方售卖。</p>
               <Link className="privacy-action" to="/me/settings#data-export">
                 <span><strong>导出数据</strong><small>打包下载命盘、报告与追问记录</small></span>

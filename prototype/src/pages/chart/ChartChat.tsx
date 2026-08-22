@@ -1,23 +1,17 @@
 // ============================================================
-// 文件作用：AI 追问对话页（1:1 复刻旧项目 ai-chat.html 的结构与类名）
+// 文件作用：AI 追问对话页
 // 使用方：  路由 /chart/:id/chat
 // 对外暴露：<ChartChat>
-// 纪律：    ai-shell / report-nav / conversation / message-stream / user-row / assistant-row /
-//           answer-card / answer-section（4 段式：结论/判断/现实条件/可执行）/ composer /
-//           context-panel / focus-item / quota-card 全部 1:1 复刻
-// 批次 3b：对话发送/流式生成状态机、额度单一真源（mocks/chat.ts）、会话/事实/附件/复制交互、
-//          乱码修复、无障碍（aria-busy/aria-live/焦点）
-// 修复（评审打回）：① cancel 真正打断在途流式定时器（ref + 批次守卫 + 卸载清理）；② error/timeout
-//          态「重新生成」重放原文重跑，不依赖已清空的 textarea。
-// 批次 A：③ 流式输出真正上屏——growing 态渲染 replyText 已生成部分（带光标），骨架降为文本下方
-//          轻占位条（移除卡中卡）；④ timeout 态「取消」放行修复；⑤ 右栏「最近一个问题」取最新一条；
-//          ⑥ answer-card 尾部补免责小字；⑦ 移动端工具按钮 / panel-close 接 toast 占位；
-//          ⑧ 会话删除走 ConfirmModal（重命名改内联编辑，弃用 window.prompt）；删除活跃会话后
-//          activeId 校验指向存在会话并清空消息流；⑨ 反馈按消息分片、text 型回答也渲染操作行；
-//          ⑩ 去裸路由文案 / 新会话空态引导 / chunk 语病修正 / thinking 三点跳动指示器；
-//          ⑪ Ctrl+Enter 收敛到 composer、Esc 中断避开搜索框/事实编辑器/弹窗/重命名框；
-//          ⑫ 智能滚底（用户上翻阅读时不拽回底部）；⑬ 左栏导出 PDF 接 toast、附件选中回显、
-//          会话未读红点真实化（打开即清除）
+// 说明：    对话发送/流式生成状态机、额度单一真源（mocks/chat.ts）、会话/事实/附件/复制交互、
+//           无障碍（aria-busy/aria-live/焦点）
+// 布局重建（2026-08-22）：本页早期复刻旧项目 ai-chat.html 的类名（ai-shell/report-nav/
+//           conversation/message-stream/composer 等），但其专属 CSS 未迁入原型，
+//           且 composer/action-check/quota-card 与 legacy 页面样式同名冲突，
+//           导致整页单列堆叠、宽度失控。现整体改为 Tailwind 工具类 + 令牌色实现：
+//           桌面 ≥1024px 三栏（左会话 240px / 中消息流 max-w-reading 居中 / 右上下文 280px），
+//           窄屏收合两侧栏；用户/AI 气泡以墨绿底白字 vs 米白底细描边区分。
+//           仅作 JS 钩子的类名（session-search/fact-editor/session-rename-input）保留原名，
+//           供全局 Esc 中断的 closest() 选择器使用（legacy 中无同名样式，不构成冲突）。
 // ============================================================
 
 import { useEffect, useRef, useState } from 'react'
@@ -26,6 +20,8 @@ import { Link } from 'react-router-dom'
 import { chatMeta } from '../../mocks/chat'
 import { toast } from '../../components/ui/Toast'
 import { ConfirmModal } from '../../components/ui/ConfirmModal'
+import { Icon } from '../../components/ui/Icon'
+import { LockIcon } from '../../components/ui/LockIcon'
 
 // ============ 验收 / 演示开关（批次 3b） ============
 // 额度耗尽模拟：为验收「额度耗尽态」而设。默认 false（走正常剩余 18 次）
@@ -127,18 +123,18 @@ const suggestions = [
   '和父母沟通总是很累，是官印相生的问题吗？',
 ]
 
-// 报告章节跳转
+// 报告章节跳转（图标为纯装饰，已随全站 emoji 清除一并移除，仅保留章节序号与标题）
 const chapters = [
-  { no: '01', t: '命盘结构总览', i: '🧭' },
-  { no: '02', t: '当前状态与节奏', i: '⏱' },
-  { no: '03', t: '优势与天赋分析', i: '⛰' },
-  { no: '04', t: '挑战与盲点提示', i: '🛡' },
-  { no: '05', t: '事业与价值实现', i: '💼' },
-  { no: '06', t: '关系与人际互动', i: '❤' },
-  { no: '07', t: '财富与资源管理', i: '💳', current: true },
-  { no: '08', t: '健康与精力管理', i: '⚖' },
-  { no: '09', t: '未来趋势与机会', i: '📅' },
-  { no: '10', t: '个性化行动清单', i: '✓' },
+  { no: '01', t: '命盘结构总览' },
+  { no: '02', t: '当前状态与节奏' },
+  { no: '03', t: '优势与天赋分析' },
+  { no: '04', t: '挑战与盲点提示' },
+  { no: '05', t: '事业与价值实现' },
+  { no: '06', t: '关系与人际互动' },
+  { no: '07', t: '财富与资源管理', current: true },
+  { no: '08', t: '健康与精力管理' },
+  { no: '09', t: '未来趋势与机会' },
+  { no: '10', t: '个性化行动清单' },
 ]
 
 // 生成中状态机
@@ -431,301 +427,316 @@ export function ChartChat() {
   const latestUserQuestion = [...messages].reverse().find((m) => m.role === 'user')?.text ?? '先想清楚才敢动，是结构还是习惯？'
 
   // ============ 渲染 ============
+  // 布局骨架（Tailwind 重建）：≥1024px 三栏 grid；窄屏单列，左右栏收合。
+  // 左栏宽取令牌 --workspace-left(240px)、右栏 --workspace-right(280px)，中栏 max-w-reading(760px) 居中。
   return (
-    <div className="ai-shell desktop-shell">
-      <aside className="report-nav" id="ai-report-panel" aria-label="会话与报告导航">
-        <button className="mobile-panel-close" type="button" aria-label="关闭会话与报告导航" onClick={() => toast.info('原型阶段该面板常驻展示，关闭手势待接入')}><span aria-hidden="true">×</span></button>
-        <Link className="back-link" to="/chart/demo/report"><span aria-hidden="true">‹</span>返回报告</Link>
+    <div className="desktop-shell py-6 pb-16">
+      <div className="grid gap-6 items-start lg:grid-cols-[240px_minmax(0,1fr)_280px]">
+        {/* 左栏：会话与报告导航（<1024px 收合） */}
+        <aside className="hidden lg:flex flex-col gap-4 lg:sticky lg:top-24 lg:max-h-[calc(100vh-120px)] lg:overflow-y-auto lg:pr-1" id="ai-report-panel" aria-label="会话与报告导航">
+          <Link className="inline-flex items-center gap-1 text-2xs text-green font-bold hover:text-green-deep" to="/chart/demo/report">
+            <span aria-hidden="true">‹</span>返回报告
+          </Link>
 
-        <section className="report-card">
-          <h2>林遥 · 完整报告</h2>
-          <p>10 章全部解锁 · 更新于 2026-07-24</p>
-          <div className="export-row" id="export-actions">
-            <button className="btn btn-small" id="export-pdf" type="button" aria-describedby="export-status" onClick={() => toast.info('导出 PDF（原型演示，已进入生成队列）')}><span aria-hidden="true">⬇</span>导出 PDF</button>
+          <section className="paper-card p-4">
+            <h2 className="font-display text-lg text-ink m-0">林遥 · 完整报告</h2>
+            <p className="text-2xs text-ink-muted mt-1 mb-3">10 章全部解锁 · 更新于 2026-07-24</p>
+            <div className="flex flex-wrap gap-2" id="export-actions">
+              <button className="btn btn-small" id="export-pdf" type="button" aria-describedby="export-status" onClick={() => toast.info('导出 PDF（原型演示，已进入生成队列）')}><Icon name="download" />导出 PDF</button>
+            </div>
+            <p className="export-status text-2xs text-ink-muted mt-2 mb-0" id="export-status" role="status" aria-live="polite">上次导出：2026-07-24 10:12</p>
+          </section>
+
+          <div className="flex items-baseline justify-between">
+            <h2 className="text-3xs font-ui tracking-widest text-ink-muted uppercase m-0">会话</h2>
+            <span className="text-3xs text-ink-muted" id="session-count">{sessionList.length} 个会话</span>
           </div>
-          <p className="export-status" id="export-status" role="status" aria-live="polite">上次导出：2026-07-24 10:12</p>
-        </section>
-
-        <div className="mini-heading">会话 <span id="session-count">{sessionList.length} 个会话</span></div>
-        <button className="new-session" id="new-session" type="button" onClick={newSession}><span aria-hidden="true">＋</span>新建会话</button>
-        <label className="sr-only" htmlFor="session-search">搜索会话标题</label>
-        <input className="session-search" id="session-search" type="search" placeholder="搜索会话标题" autoComplete="off" value={sessionSearch} onChange={(e) => setSessionSearch(e.target.value)} />
-        <div className="session-list" id="session-list">
-          {visibleSessions.map((s) => (
-            <div className={`session-item${s.id === activeId ? ' is-active' : ''}`} key={s.id}>
-              {renamingId === s.id ? (
-                // 内联重命名输入框：Enter 提交 / Esc 取消 / 失焦兜底提交
-                <input
-                  className="session-rename-input w-full min-h-9 px-2 bg-paper-soft border border-green-line rounded-sm text-xs text-ink"
-                  value={renameValue}
-                  maxLength={40}
-                  autoFocus
-                  aria-label="新的会话名称"
-                  onChange={(e) => setRenameValue(e.target.value)}
-                  onBlur={commitRename}
-                  onKeyDown={(e: ReactKeyboardEvent<HTMLInputElement>) => {
-                    if (e.key === 'Enter') { e.preventDefault(); commitRename() }
-                    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancelRename() }
-                  }}
-                />
-              ) : (
-                <button className="session-open" type="button" onClick={() => openSession(s.id)}>
-                  <span className="session-title">
-                    {s.title}
-                    {/* 未读红点：由 unread 数据驱动，打开会话后清除 */}
-                    {s.unread ? (
-                      <span className="ml-1 inline-flex items-center justify-center min-w-4 h-4 px-1 rounded-full bg-red text-paper text-3xs font-bold align-middle" aria-label={`${s.unread} 条未读`}>{s.unread}</span>
-                    ) : null}
-                  </span>
-                  <span className="session-time">{s.time}</span>
-                </button>
-              )}
-              <div className="session-actions">
-                <button className="session-act" type="button" aria-label="重命名" onClick={() => startRename(s.id, s.title)}>✎</button>
-                <button className="session-act" type="button" aria-label="删除" onClick={() => requestDeleteSession(s.id)}>×</button>
-              </div>
-            </div>
-          ))}
-        </div>
-        <p className="session-empty" id="session-empty" hidden={visibleSessions.length > 0}>没有匹配的会话，换个关键词试试。</p>
-
-        <details className="chapter-jump">
-          <summary>报告章节快捷跳转 <span>{chapters.length} 章</span></summary>
-          <nav className="report-chapters" aria-label="报告章节">
-            {chapters.map((c) => (
-              <Link className={`report-chapter${c.current ? ' current' : ''}`} key={c.no} to={`/chart/demo/report#chapter-${c.no}`}>
-                <span aria-hidden="true">{c.i}</span><span>第 {c.no} 章　{c.t}</span>
-              </Link>
-            ))}
-          </nav>
-        </details>
-      </aside>
-
-      <main className="conversation" id="main">
-        <img className="decor-bamboo" src="/assets/bamboo.svg" alt="" />
-        <div className="mobile-ai-tools" aria-label="AI 追问辅助工具">
-          {/* 移动端面板唤起：样式层暂无抽屉显隐支撑，先以 toast 占位（移交项见变更文档） */}
-          <button className="mobile-tool-button" type="button" onClick={() => toast.info('「会话与报告」面板：桌面端常驻左侧栏（原型演示）')}><span aria-hidden="true">💬</span>会话与报告</button>
-          <button className="mobile-tool-button" type="button" onClick={() => toast.info('「命盘与额度」面板：桌面端常驻右侧栏（原型演示）')}><span aria-hidden="true">📖</span>命盘与额度</button>
-        </div>
-        <header className="conversation-head">
-          <h1>围绕报告继续追问</h1>
-          <div className="head-meta">
-            <span className="head-chip"><span aria-hidden="true">🌿</span><span id="head-chart">林遥 · 乙木日主 · 月令申金</span></span>
-            <span className="head-chip"><span aria-hidden="true">💬</span><span data-quota-line>本月已用 {quotaUsed} / {quotaTotal} 次</span></span>
-            <span className="head-chip"><span aria-hidden="true">📄</span>依据：完整报告 10 章</span>
-          </div>
-        </header>
-
-        <section className="message-stream" id="message-stream" ref={streamRef} aria-label="对话记录" aria-live="polite" aria-busy={status === 'thinking' || status === 'growing'}>
-          {messages.length === 0 && status === 'idle' && (
-            /* 新建会话后的空状态引导：文案 + CTA（§4 空状态规范） */
-            <div className="assistant-row" key="empty">
-              <span className="assistant-mark" aria-hidden="true">木</span>
-              <article className="answer-card">
-                <p className="serif-title text-lg text-ink">新会话已就绪</p>
-                <p className="text-sm text-ink-secondary leading-relaxed mt-1">可以围绕报告里的任何一章继续追问，也可以在右侧补充现实情况，让回答更贴合你的处境。</p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <button className="btn btn-small" type="button" onClick={() => inputRef.current?.focus()}>开始提问</button>
-                  <Link className="btn btn-small btn-quiet" to="/chart/demo/report">先回顾报告</Link>
-                </div>
-              </article>
-            </div>
-          )}
-          {messages.map((m, i) => m.role === 'user' ? (
-            <div className="user-row" key={i}>
-              <div className="user-bubble">{m.text}</div>
-              <span className="user-avatar" aria-hidden="true">林</span>
-            </div>
-          ) : (
-            <div className="assistant-row" key={i}>
-              <span className="assistant-mark" aria-hidden="true">木</span>
-              <article className="answer-card">
-                {'sections' in m ? (
-                  m.sections.map((sec, idx) => renderSection(sec, idx))
+          <button className="w-full min-h-btn-sm inline-flex items-center justify-center gap-1 rounded-sm border border-dashed border-green-line bg-transparent text-xs text-green font-bold cursor-pointer hover:border-green hover:bg-green-soft" id="new-session" type="button" onClick={newSession}><span aria-hidden="true">＋</span>新建会话</button>
+          <label className="sr-only" htmlFor="session-search">搜索会话标题</label>
+          <input className="session-search w-full px-2 py-2 bg-paper-soft border border-control-border rounded-sm text-xs text-ink" id="session-search" type="search" placeholder="搜索会话标题" autoComplete="off" value={sessionSearch} onChange={(e) => setSessionSearch(e.target.value)} />
+          <div className="flex flex-col gap-1" id="session-list">
+            {visibleSessions.map((s) => (
+              <div className={`group relative flex items-center gap-1 rounded-sm border transition-colors ${s.id === activeId ? 'border-green-line bg-green-soft' : 'border-transparent hover:bg-paper-sunk'}`} key={s.id}>
+                {renamingId === s.id ? (
+                  // 内联重命名输入框：Enter 提交 / Esc 取消 / 失焦兜底提交
+                  <input
+                    className="session-rename-input w-full min-h-9 px-2 bg-paper-soft border border-green-line rounded-sm text-xs text-ink"
+                    value={renameValue}
+                    maxLength={40}
+                    autoFocus
+                    aria-label="新的会话名称"
+                    onChange={(e) => setRenameValue(e.target.value)}
+                    onBlur={commitRename}
+                    onKeyDown={(e: ReactKeyboardEvent<HTMLInputElement>) => {
+                      if (e.key === 'Enter') { e.preventDefault(); commitRename() }
+                      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancelRename() }
+                    }}
+                  />
                 ) : (
-                  <p>{m.text}</p>
-                )}
-                {/* 操作行：结构化与纯文本型回答都提供（复制 + 按消息分片的反馈） */}
-                <div className="msg-actions">
-                  <button className="msg-action" type="button" onClick={() => copyMessage(i)}><span aria-hidden="true">📄</span>复制回答</button>
-                  <button className="msg-action" type="button" aria-pressed={feedbackByMsg[i] === 'helpful'} onClick={() => toggleFeedback(i, 'helpful')}><span aria-hidden="true">👍</span>有帮助</button>
-                  <button className="msg-action" type="button" aria-pressed={feedbackByMsg[i] === 'improve'} onClick={() => toggleFeedback(i, 'improve')}><span aria-hidden="true">✋</span>需改进</button>
-                </div>
-                {/* AI 输出段落尾部免责（§5） */}
-                <p className="mt-3 pt-2 border-t border-line-soft text-2xs text-ink-muted">AI 生成 · 仅供娱乐参考，不构成医疗、投资、法律或婚恋决策建议</p>
-              </article>
-            </div>
-          ))}
-          {/* 生成中：thinking 态三点跳动轻气泡 / growing 态流式文本上屏 + 底部轻占位 */}
-          {(status === 'thinking' || status === 'growing') && (
-            <div className="assistant-row" key="gen">
-              <span className="assistant-mark" aria-hidden="true">木</span>
-              <article className="answer-card">
-                {status === 'thinking' ? (
-                  <p className="text-2xs text-ink-secondary inline-flex items-center gap-1.5">
-                    {chatMeta.streamingHint}
-                    <span className="inline-flex items-end gap-0.5" aria-hidden="true">
-                      <span className="w-1 h-1 rounded-full bg-green animate-bounce motion-reduce:animate-none" />
-                      <span className="w-1 h-1 rounded-full bg-green animate-bounce motion-reduce:animate-none [animation-delay:0.15s]" />
-                      <span className="w-1 h-1 rounded-full bg-green animate-bounce motion-reduce:animate-none [animation-delay:0.3s]" />
+                  <button className="session-open flex-1 min-w-0 text-left px-2 py-2 bg-transparent border-0 cursor-pointer" type="button" onClick={() => openSession(s.id)}>
+                    <span className={`flow-root truncate text-xs leading-snug ${s.id === activeId ? 'text-green font-bold' : 'text-ink'}`}>
+                      {s.title}
+                      {/* 未读红点：由 unread 数据驱动，打开会话后清除 */}
+                      {s.unread ? (
+                        <span className="ml-1 inline-flex items-center justify-center min-w-4 h-4 px-1 rounded-full bg-red text-paper text-3xs font-bold align-middle" aria-label={`${s.unread} 条未读`}>{s.unread}</span>
+                      ) : null}
                     </span>
-                  </p>
-                ) : (
-                  <>
-                    {/* 流式正文：已生成部分实时上屏，光标示意输出中 */}
-                    <p className="leading-relaxed whitespace-pre-wrap">{replyText}<span className="text-green" aria-hidden="true">▍</span></p>
-                    {/* 流式未完：文本下方轻占位条（替代原卡中卡骨架） */}
-                    <div className="mt-3 space-y-2" aria-hidden="true">
-                      <div className="h-3 rounded-sm bg-paper-sunk animate-pulse w-full" />
-                      <div className="h-3 rounded-sm bg-paper-sunk animate-pulse w-2/3" />
-                    </div>
-                    <p className="sr-only" role="status">回答正在逐段生成中，已输出 {replyText.length} 字。</p>
-                  </>
+                    <span className="flow-root text-3xs text-ink-muted mt-0.5">{s.time}</span>
+                  </button>
                 )}
-              </article>
-            </div>
-          )}
-          {/* 失败 / 超时：提供「重新生成」，超时另给「取消」（cancel 已放行 timeout 态，可正常退出） */}
-          {(status === 'error' || status === 'timeout') && (
-            <div className="assistant-row" key="err">
-              <span className="assistant-mark" aria-hidden="true">木</span>
-              <article className="answer-card">
-                <p className="text-red" role="alert">{status === 'timeout' ? '生成超过 30 秒，已自动停止。' : errorMsg || '生成出错，请重试。'}</p>
-                <div className="msg-actions">
-                  <button className="msg-action" type="button" onClick={regenerate}><span aria-hidden="true">🔄</span>重新生成</button>
-                  {status === 'timeout' && <button className="msg-action" type="button" onClick={cancel}><span aria-hidden="true">✕</span>取消</button>}
+                {/* 行尾操作：悬停/聚焦时浮现，避免常驻噪音 */}
+                <div className="session-actions hidden group-hover:flex group-focus-within:flex shrink-0 pr-1">
+                  <button className="session-act w-6 h-6 grid place-items-center rounded-sm border-0 bg-transparent text-ink-muted cursor-pointer hover:text-green hover:bg-paper-soft" type="button" aria-label="重命名" onClick={() => startRename(s.id, s.title)}><Icon name="edit" size={14} /></button>
+                  <button className="session-act w-6 h-6 grid place-items-center rounded-sm border-0 bg-transparent text-ink-muted cursor-pointer hover:text-red hover:bg-paper-soft" type="button" aria-label="删除" onClick={() => requestDeleteSession(s.id)}><Icon name="close" size={14} /></button>
                 </div>
-              </article>
-            </div>
-          )}
-        </section>
-        <p className="sr-only" id="stream-status" role="status" aria-live="polite" />
-
-        <details className="suggest-box" id="suggest-box">
-          <summary>可以这样问 <span>{suggestions.length} 条针对你命盘的追问</span></summary>
-          <div className="suggest-grid" id="suggest-grid">
-            {suggestions.map((s, idx) => (
-              <button className="suggest-card" type="button" key={idx} onClick={() => { setInputText(s); inputRef.current?.focus() }}>{s}</button>
-            ))}
-          </div>
-        </details>
-
-        <form className="composer" id="chat-form" noValidate onSubmit={(e: FormEvent<HTMLFormElement>) => { e.preventDefault(); send() }}>
-          <label className="sr-only" htmlFor="chat-message">继续追问</label>
-          {/* Ctrl/Cmd+Enter 发送：收敛到 composer 自身的 onKeyDown，不再全局监听 */}
-          <textarea id="chat-message" ref={inputRef} name="message" placeholder="接着问，或补充现实情况以获得更具体的建议……" aria-describedby="composer-help chat-feedback" maxLength={1000} required value={inputText} disabled={status === 'thinking' || status === 'growing'} onChange={(e) => setInputText(e.target.value)} onKeyDown={(e: ReactKeyboardEvent<HTMLTextAreaElement>) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send() } }} />
-          <p className="sr-only" id="composer-help">按 Ctrl / Cmd ＋ Enter 发送，生成过程中按 Esc 可中断。</p>
-          {/* 文案不暴露裸路由：指向右侧额度卡与定价页 */}
-          <p className="composer-feedback" id="chat-feedback" role="status" aria-live="polite">{quotaExhausted ? '本月追问额度已用完，可在右侧额度卡升级，或前往定价页了解加量包。' : ''}</p>
-          {/* 附件回显：选中后展示文件名，可移除（原型不实际上传） */}
-          <p className="attachment-status" id="attachment-status" role="status" aria-live="polite" hidden={!attachmentName}>
-            已选择附件：{attachmentName}（原型演示，不实际上传）
-            <button type="button" onClick={() => setAttachmentName('')}>移除</button>
-          </p>
-          <div className="composer-footer">
-            <div className="composer-tools">
-              <input id="attachment-input" ref={fileInputRef} type="file" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) setAttachmentName(f.name); e.target.value = '' }} />
-              <button className="composer-tool" id="attachment-button" type="button" onClick={() => fileInputRef.current?.click()}><span aria-hidden="true">📄</span>添加附件</button>
-            </div>
-            <div className="export-row">
-              {(status === 'thinking' || status === 'growing' || status === 'timeout') && (
-                <button className="btn btn-small" id="stop-button" type="button" onClick={cancel}><span aria-hidden="true">×</span>中断生成</button>
-              )}
-              <button className="btn btn-primary" id="send-button" type="submit" disabled={quotaExhausted || status === 'thinking' || status === 'growing' || !inputText.trim()}><span aria-hidden="true">›</span><span>发送</span></button>
-            </div>
-          </div>
-        </form>
-        <p className="quota" id="quota-line">本月已用 <strong>{quotaUsed}</strong> / {quotaTotal} 次 · {chatMeta.resetText}{quotaExhausted ? ' · 已用完' : ''}</p>
-
-        <div data-site-footer />
-      </main>
-
-      <aside className="context-panel" id="ai-context-panel" aria-label="命盘、现实情况与额度">
-        <button className="mobile-panel-close" type="button" aria-label="关闭命盘与额度面板" onClick={() => toast.info('原型阶段该面板常驻展示，关闭手势待接入')}><span aria-hidden="true">×</span></button>
-        <h2 className="context-title"><span aria-hidden="true">📖</span>本次回答参考的信息</h2>
-
-        <section className="context-section">
-          <h3>来源报告</h3>
-          <div className="source-card">
-            <span aria-hidden="true">📄</span>
-            <div><strong>林遥 · 完整报告</strong><small>10 章 · 更新于 2026-07-24</small></div>
-            <span aria-hidden="true">✓</span>
-          </div>
-        </section>
-
-        <section className="context-section">
-          <h3>最近一个问题</h3>
-          <div className="recent-question" id="latest-question">{latestUserQuestion}</div>
-        </section>
-
-        <section className="context-section">
-          <h3>命盘摘要</h3>
-          <div className="mini-pillars" id="mini-pillars">
-            <div className="mini-pillar"><span className="mini-label">年柱</span><span className="mini-pair"><span className="wood">甲</span><span className="earth">戌</span></span></div>
-            <div className="mini-pillar"><span className="mini-label">月柱</span><span className="mini-pair"><span className="water">壬</span><span className="metal">申</span></span></div>
-            <div className="mini-pillar active"><span className="mini-label">日柱</span><span className="mini-pair"><span className="wood">乙</span><span className="water">亥</span></span></div>
-            <div className="mini-pillar"><span className="mini-label">时柱</span><span className="mini-pair"><span className="metal">庚</span><span className="earth">辰</span></span></div>
-          </div>
-        </section>
-
-        <section className="context-section">
-          <h3>回答会用到的结构要点</h3>
-          <div className="focus-list">
-            <div className="focus-item"><span className="focus-icon" aria-hidden="true">💼</span><div>官印相生<small>时干庚、月令申两处正官，月干壬正印透出</small></div></div>
-            <div className="focus-item"><span className="focus-icon" aria-hidden="true">💳</span><div>正财分居年时<small>资源边界会反复重划</small></div></div>
-            <div className="focus-item"><span className="focus-icon" aria-hidden="true">🌿</span><div>输出通道偏薄<small>表达与呈现要靠刻意练习</small></div></div>
-          </div>
-        </section>
-
-        <section className="context-section">
-          <h3>你补充的现实情况</h3>
-          <div className="fact-list" id="fact-list">
-            {facts.map((f, j) => (
-              <div className="fact-chip" key={j}><span aria-hidden="true">📄</span><span>{f}</span><button className="remove-fact" aria-label="删除" onClick={() => removeFact(j)}>×</button></div>
-            ))}
-          </div>
-          <button className="add-fact" id="add-fact-button" type="button" aria-expanded={factEditorOpen} onClick={() => setFactEditorOpen((v) => !v)}><span aria-hidden="true">＋</span>添加现实情况</button>
-          {factEditorOpen && (
-            <div className="fact-editor" id="fact-editor">
-              <label htmlFor="new-fact">新增一条</label>
-              <input id="new-fact" type="text" maxLength={80} placeholder="例：计划三个月内开始面试" value={newFactValue} onChange={(e) => setNewFactValue(e.target.value)} onKeyDown={(e: ReactKeyboardEvent<HTMLInputElement>) => { if (e.key === 'Enter') addFact() }} />
-              <div className="fact-editor-actions">
-                <button id="cancel-fact" type="button" onClick={() => { setFactEditorOpen(false); setNewFactValue('') }}>取消</button>
-                <button id="confirm-fact" type="button" onClick={addFact} disabled={!newFactValue.trim()}>添加</button>
               </div>
+            ))}
+          </div>
+          <p className="session-empty text-2xs text-ink-muted m-0" id="session-empty" hidden={visibleSessions.length > 0}>没有匹配的会话，换个关键词试试。</p>
+
+          <details className="chapter-jump border-t border-line pt-3">
+            <summary className="cursor-pointer text-xs text-ink-secondary font-bold">报告章节快捷跳转 <span className="text-3xs text-ink-muted font-normal">{chapters.length} 章</span></summary>
+            <nav className="report-chapters mt-2 flex flex-col gap-0.5" aria-label="报告章节">
+              {chapters.map((c) => (
+                <Link className={`flex items-center gap-2 rounded-sm px-2 py-1.5 text-2xs no-underline transition-colors ${c.current ? 'bg-green-soft text-green font-bold' : 'text-ink-secondary hover:bg-paper-sunk hover:text-ink'}`} key={c.no} to={`/chart/demo/report#chapter-${c.no}`}>
+                  <span className="tabular-nums opacity-70">{c.no}</span><span className="truncate">第 {c.no} 章　{c.t}</span>
+                </Link>
+              ))}
+            </nav>
+          </details>
+        </aside>
+
+        {/* 中栏：消息流 + 输入区；内容限宽 760px 居中（--reading-max） */}
+        <main className="relative min-w-0" id="main">
+          <img className="decor-bamboo" src="/assets/bamboo.svg" alt="" />
+          {/* 窄屏面板唤起入口：样式层暂无抽屉显隐支撑，先以 toast 占位 */}
+          <div className="mobile-ai-tools flex lg:hidden gap-2 mb-3 relative z-1" aria-label="AI 追问辅助工具">
+            <button className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-sm border border-line bg-paper-soft text-xs text-ink-secondary cursor-pointer hover:border-green-line hover:text-green" type="button" onClick={() => toast.info('「会话与报告」面板：桌面端常驻左侧栏（原型演示）')}><Icon name="chat" size={15} />会话与报告</button>
+            <button className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-sm border border-line bg-paper-soft text-xs text-ink-secondary cursor-pointer hover:border-green-line hover:text-green" type="button" onClick={() => toast.info('「命盘与额度」面板：窄屏下随页面流展示于下方（原型演示）')}><Icon name="book" size={15} />命盘与额度</button>
+          </div>
+          <div className="max-w-reading w-full mx-auto flex flex-col gap-4">
+            <header className="conversation-head text-center">
+              <h1 className="font-display text-xl text-ink m-0">围绕报告继续追问</h1>
+              <div className="head-meta mt-2 flex flex-wrap justify-center gap-2">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-soft text-green text-3xs"><Icon name="leaf" size={12} /><span id="head-chart">林遥 · 乙木日主 · 月令申金</span></span>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-soft text-green text-3xs"><Icon name="chat" size={12} /><span data-quota-line>本月已用 {quotaUsed} / {quotaTotal} 次</span></span>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-soft text-green text-3xs"><Icon name="document" size={12} />依据：完整报告 10 章</span>
+              </div>
+            </header>
+
+            {/* 消息流：内部独立滚动（max-h 约束），智能滚底逻辑依赖该容器 */}
+            <section className="message-stream flex flex-col gap-4 max-h-[62vh] overflow-y-auto px-1 py-2" id="message-stream" ref={streamRef} aria-label="对话记录" aria-live="polite" aria-busy={status === 'thinking' || status === 'growing'}>
+              {messages.length === 0 && status === 'idle' && (
+                /* 新建会话后的空状态引导：文案 + CTA（§4 空状态规范） */
+                <div className="assistant-row flex gap-3 items-start" key="empty">
+                  <span className="assistant-mark shrink-0 w-8 h-8 grid place-items-center rounded-full border border-green-line bg-paper-soft font-display text-sm text-green" aria-hidden="true">木</span>
+                  <article className="answer-card flex-1 min-w-0 p-4 rounded-lg border border-line bg-paper-soft shadow-card">
+                    <p className="serif-title text-lg text-ink m-0">新会话已就绪</p>
+                    <p className="text-sm text-ink-secondary leading-relaxed mt-1 mb-0">可以围绕报告里的任何一章继续追问，也可以在右侧补充现实情况，让回答更贴合你的处境。</p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <button className="btn btn-small" type="button" onClick={() => inputRef.current?.focus()}>开始提问</button>
+                      <Link className="btn btn-small btn-quiet" to="/chart/demo/report">先回顾报告</Link>
+                    </div>
+                  </article>
+                </div>
+              )}
+              {messages.map((m, i) => m.role === 'user' ? (
+                // 用户消息：墨绿底白字气泡，靠右；AI 消息：米白底细描边卡片，靠左
+                <div className="user-row flex gap-3 items-start justify-end" key={i}>
+                  <div className="user-bubble max-w-[80%] px-4 py-3 rounded-lg bg-green text-paper leading-normal shadow-green">{m.text}</div>
+                  <span className="user-avatar shrink-0 w-8 h-8 grid place-items-center rounded-full bg-green-deep text-paper-on-dark font-display text-sm" aria-hidden="true">林</span>
+                </div>
+              ) : (
+                <div className="assistant-row flex gap-3 items-start" key={i}>
+                  <span className="assistant-mark shrink-0 w-8 h-8 grid place-items-center rounded-full border border-green-line bg-paper-soft font-display text-sm text-green" aria-hidden="true">木</span>
+                  <article className="answer-card flex-1 min-w-0 p-4 rounded-lg border border-line bg-paper-soft shadow-card">
+                    {'sections' in m ? (
+                      m.sections.map((sec, idx) => renderSection(sec, idx))
+                    ) : (
+                      <p>{m.text}</p>
+                    )}
+                    {/* 操作行：结构化与纯文本型回答都提供（复制 + 按消息分片的反馈） */}
+                    <div className="msg-actions mt-3 pt-2 border-t border-line-soft flex flex-wrap gap-1">
+                      <button className="msg-action inline-flex items-center gap-1 px-2 py-1 rounded-sm border-0 bg-transparent text-2xs text-ink-secondary cursor-pointer hover:bg-paper-sunk hover:text-green" type="button" onClick={() => copyMessage(i)}><Icon name="document" size={13} />复制回答</button>
+                      <button className={`msg-action inline-flex items-center gap-1 px-2 py-1 rounded-sm border-0 bg-transparent text-2xs cursor-pointer ${feedbackByMsg[i] === 'helpful' ? 'bg-green-soft text-green font-bold' : 'text-ink-secondary hover:bg-paper-sunk hover:text-green'}`} type="button" aria-pressed={feedbackByMsg[i] === 'helpful'} onClick={() => toggleFeedback(i, 'helpful')}><Icon name="thumb-up" size={13} />有帮助</button>
+                      <button className={`msg-action inline-flex items-center gap-1 px-2 py-1 rounded-sm border-0 bg-transparent text-2xs cursor-pointer ${feedbackByMsg[i] === 'improve' ? 'bg-gold-soft text-gold-text font-bold' : 'text-ink-secondary hover:bg-paper-sunk hover:text-green'}`} type="button" aria-pressed={feedbackByMsg[i] === 'improve'} onClick={() => toggleFeedback(i, 'improve')}><Icon name="hand" size={13} />需改进</button>
+                    </div>
+                    {/* AI 输出段落尾部免责（§5） */}
+                    <p className="mt-3 pt-2 border-t border-line-soft text-2xs text-ink-muted mb-0">AI 生成 · 仅供娱乐参考，不构成医疗、投资、法律或婚恋决策建议</p>
+                  </article>
+                </div>
+              ))}
+              {/* 生成中：thinking 态三点跳动轻气泡 / growing 态流式文本上屏 + 底部轻占位 */}
+              {(status === 'thinking' || status === 'growing') && (
+                <div className="assistant-row flex gap-3 items-start" key="gen">
+                  <span className="assistant-mark shrink-0 w-8 h-8 grid place-items-center rounded-full border border-green-line bg-paper-soft font-display text-sm text-green" aria-hidden="true">木</span>
+                  <article className="answer-card flex-1 min-w-0 p-4 rounded-lg border border-line bg-paper-soft shadow-card">
+                    {status === 'thinking' ? (
+                      <p className="text-2xs text-ink-secondary inline-flex items-center gap-1.5 m-0">
+                        {chatMeta.streamingHint}
+                        <span className="inline-flex items-end gap-0.5" aria-hidden="true">
+                          <span className="w-1 h-1 rounded-full bg-green animate-bounce motion-reduce:animate-none" />
+                          <span className="w-1 h-1 rounded-full bg-green animate-bounce motion-reduce:animate-none [animation-delay:0.15s]" />
+                          <span className="w-1 h-1 rounded-full bg-green animate-bounce motion-reduce:animate-none [animation-delay:0.3s]" />
+                        </span>
+                      </p>
+                    ) : (
+                      <>
+                        {/* 流式正文：已生成部分实时上屏，光标示意输出中 */}
+                        <p className="leading-relaxed whitespace-pre-wrap">{replyText}<span className="text-green" aria-hidden="true">▍</span></p>
+                        {/* 流式未完：文本下方轻占位条（替代原卡中卡骨架） */}
+                        <div className="mt-3 space-y-2" aria-hidden="true">
+                          <div className="h-3 rounded-sm bg-paper-sunk animate-pulse w-full" />
+                          <div className="h-3 rounded-sm bg-paper-sunk animate-pulse w-2/3" />
+                        </div>
+                        <p className="sr-only" role="status">回答正在逐段生成中，已输出 {replyText.length} 字。</p>
+                      </>
+                    )}
+                  </article>
+                </div>
+              )}
+              {/* 失败 / 超时：提供「重新生成」，超时另给「取消」（cancel 已放行 timeout 态，可正常退出） */}
+              {(status === 'error' || status === 'timeout') && (
+                <div className="assistant-row flex gap-3 items-start" key="err">
+                  <span className="assistant-mark shrink-0 w-8 h-8 grid place-items-center rounded-full border border-red-line bg-red-soft font-display text-sm text-red" aria-hidden="true">木</span>
+                  <article className="answer-card flex-1 min-w-0 p-4 rounded-lg border border-red-line bg-red-soft shadow-card">
+                    <p className="text-red m-0" role="alert">{status === 'timeout' ? '生成超过 30 秒，已自动停止。' : errorMsg || '生成出错，请重试。'}</p>
+                    <div className="msg-actions mt-3 flex flex-wrap gap-1">
+                      <button className="msg-action inline-flex items-center gap-1 px-2 py-1 rounded-sm border-0 bg-transparent text-2xs text-ink-secondary cursor-pointer hover:bg-paper-sunk hover:text-green" type="button" onClick={regenerate}><Icon name="refresh" size={13} />重新生成</button>
+                      {status === 'timeout' && <button className="msg-action inline-flex items-center gap-1 px-2 py-1 rounded-sm border-0 bg-transparent text-2xs text-ink-secondary cursor-pointer hover:bg-paper-sunk hover:text-red" type="button" onClick={cancel}><Icon name="close" size={13} />取消</button>}
+                    </div>
+                  </article>
+                </div>
+              )}
+            </section>
+            <p className="sr-only" id="stream-status" role="status" aria-live="polite" />
+
+            <details className="suggest-box rounded-lg border border-line bg-paper-soft">
+              <summary className="cursor-pointer px-4 py-3 text-xs text-ink-secondary font-bold">可以这样问 <span className="text-3xs text-ink-muted font-normal">{suggestions.length} 条针对你命盘的追问</span></summary>
+              <div className="suggest-grid px-4 pb-4 grid sm:grid-cols-2 gap-2" id="suggest-grid">
+                {suggestions.map((s, idx) => (
+                  <button className="suggest-card text-left px-3 py-2 rounded-md border border-line-soft bg-paper-soft text-2xs text-ink-secondary leading-snug cursor-pointer transition-colors hover:border-green-line hover:text-green hover:bg-green-soft" type="button" key={idx} onClick={() => { setInputText(s); inputRef.current?.focus() }}>{s}</button>
+                ))}
+              </div>
+            </details>
+
+            {/* 输入区：类名 chat-composer 避开 legacy daily.css 的 .composer 同名污染 */}
+            <form className="chat-composer paper-card p-4" id="chat-form" noValidate onSubmit={(e: FormEvent<HTMLFormElement>) => { e.preventDefault(); send() }}>
+              <label className="sr-only" htmlFor="chat-message">继续追问</label>
+              {/* Ctrl/Cmd+Enter 发送：收敛到 composer 自身的 onKeyDown，不再全局监听 */}
+              <textarea id="chat-message" ref={inputRef} name="message" placeholder="接着问，或补充现实情况以获得更具体的建议……" aria-describedby="composer-help chat-feedback" maxLength={1000} required value={inputText} disabled={status === 'thinking' || status === 'growing'} onChange={(e) => setInputText(e.target.value)} onKeyDown={(e: ReactKeyboardEvent<HTMLTextAreaElement>) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send() } }} className="w-full min-h-[92px] p-3 rounded-sm border border-control-border bg-paper-soft text-sm text-ink leading-normal resize-y disabled:opacity-60 focus:border-green focus:outline-none focus:ring-3 ring-green-2/40" />
+              <p className="sr-only" id="composer-help">按 Ctrl / Cmd ＋ Enter 发送，生成过程中按 Esc 可中断。</p>
+              {/* 文案不暴露裸路由：指向右侧额度卡与定价页 */}
+              <p className="composer-feedback text-2xs text-red mt-2 mb-0" id="chat-feedback" role="status" aria-live="polite">{quotaExhausted ? '本月追问额度已用完，可在右侧额度卡升级，或前往定价页了解加量包。' : ''}</p>
+              {/* 附件回显：选中后展示文件名，可移除（原型不实际上传） */}
+              <p className="attachment-status text-2xs text-ink-secondary mt-2 mb-0" id="attachment-status" role="status" aria-live="polite" hidden={!attachmentName}>
+                已选择附件：{attachmentName}（原型演示，不实际上传）
+                <button type="button" className="ml-2 underline underline-offset-2 text-green" onClick={() => setAttachmentName('')}>移除</button>
+              </p>
+              <div className="composer-footer mt-3 flex flex-wrap items-center justify-between gap-2">
+                <div className="composer-tools">
+                  <input id="attachment-input" ref={fileInputRef} type="file" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) setAttachmentName(f.name); e.target.value = '' }} />
+                  <button className="composer-tool inline-flex items-center gap-1 px-2 py-1 rounded-sm border-0 bg-transparent text-2xs text-ink-secondary cursor-pointer hover:text-green" id="attachment-button" type="button" onClick={() => fileInputRef.current?.click()}><Icon name="box" size={14} />添加附件</button>
+                </div>
+                <div className="export-row flex gap-2">
+                  {(status === 'thinking' || status === 'growing' || status === 'timeout') && (
+                    <button className="btn btn-small" id="stop-button" type="button" onClick={cancel}><span aria-hidden="true">×</span>中断生成</button>
+                  )}
+                  <button className="btn btn-primary" id="send-button" type="submit" disabled={quotaExhausted || status === 'thinking' || status === 'growing' || !inputText.trim()}><span aria-hidden="true">›</span><span>发送</span></button>
+                </div>
+              </div>
+            </form>
+            <p className="quota text-center text-3xs text-ink-muted m-0" id="quota-line">本月已用 <strong>{quotaUsed}</strong> / {quotaTotal} 次 · {chatMeta.resetText}{quotaExhausted ? ' · 已用完' : ''}</p>
+          </div>
+        </main>
+
+        {/* 右栏：命盘、现实情况与额度（<1024px 收合，随页面流展示于消息区之后） */}
+        <aside className="flex flex-col gap-4 min-w-0" id="ai-context-panel" aria-label="命盘、现实情况与额度">
+          <h2 className="context-title flex items-center gap-1.5 font-display text-lg text-ink m-0"><Icon name="book" size={17} />本次回答参考的信息</h2>
+
+          <section className="context-section paper-card p-4">
+            <h3 className="text-3xs font-ui tracking-widest text-ink-muted uppercase m-0 mb-2">来源报告</h3>
+            <div className="source-card flex items-center gap-2 p-2 rounded-md border border-line-soft bg-paper-soft">
+              <Icon name="document" size={16} className="shrink-0 text-green" />
+              <div className="min-w-0 flex-1"><strong className="flow-root text-xs text-ink truncate">林遥 · 完整报告</strong><small className="flow-root text-3xs text-ink-muted">10 章 · 更新于 2026-07-24</small></div>
+              <Icon name="check" size={14} className="shrink-0 text-green" />
             </div>
-          )}
-        </section>
+          </section>
 
-        <section className="context-section">
-          <div className="privacy-row">
-            <span className="privacy-label"><span aria-hidden="true">🔒</span>本轮不写入历史</span>
-          </div>
-          <p className="privacy-copy" id="privacy-copy">开启后，这一轮追问只在当前屏幕上呈现，不写入左侧会话历史，也不并入长期档案。</p>
-        </section>
+          <section className="context-section paper-card p-4">
+            <h3 className="text-3xs font-ui tracking-widest text-ink-muted uppercase m-0 mb-2">最近一个问题</h3>
+            <div className="recent-question text-2xs text-ink-secondary leading-relaxed" id="latest-question">{latestUserQuestion}</div>
+          </section>
 
-        <section className="context-section">
-          <h3>追问额度</h3>
-          <div className="quota-card">
-            <p>本月已用 <strong data-quota-used>{quotaUsed}</strong> / {quotaTotal} 次，剩余 <strong data-quota-left>{quotaRemaining}</strong> 次{quotaExhausted ? '（已用完）' : ''}</p>
-            <p data-quota-note>{chatMeta.quotaNote}</p>
-            {quotaExhausted ? <Link to="/pricing">本月额度已用完 · 升级会员或加量包 →</Link> : <Link to="/pricing">查看会员权益与加量包</Link>}
-          </div>
-        </section>
-      </aside>
+          <section className="context-section paper-card p-4">
+            <h3 className="text-3xs font-ui tracking-widest text-ink-muted uppercase m-0 mb-2">命盘摘要</h3>
+            <div className="mini-pillars grid grid-cols-4 gap-1.5" id="mini-pillars">
+              <div className="mini-pillar flex flex-col items-center gap-1 py-2 rounded-sm border border-line-soft bg-paper-soft"><span className="mini-label text-3xs text-ink-muted">年柱</span><span className="mini-pair font-display text-lg leading-none"><span className="text-wood">甲</span><span className="text-earth">戌</span></span></div>
+              <div className="mini-pillar flex flex-col items-center gap-1 py-2 rounded-sm border border-line-soft bg-paper-soft"><span className="mini-label text-3xs text-ink-muted">月柱</span><span className="mini-pair font-display text-lg leading-none"><span className="text-water">壬</span><span className="text-metal">申</span></span></div>
+              <div className="mini-pillar active flex flex-col items-center gap-1 py-2 rounded-sm border border-green-line bg-green-soft"><span className="mini-label text-3xs text-green font-bold">日柱</span><span className="mini-pair font-display text-lg leading-none"><span className="text-wood">乙</span><span className="text-water">亥</span></span></div>
+              <div className="mini-pillar flex flex-col items-center gap-1 py-2 rounded-sm border border-line-soft bg-paper-soft"><span className="mini-label text-3xs text-ink-muted">时柱</span><span className="mini-pair font-display text-lg leading-none"><span className="text-metal">庚</span><span className="text-earth">辰</span></span></div>
+            </div>
+          </section>
 
-      {/* 删除会话二次确认（危险操作走 ConfirmModal，替代 window.confirm） */}
-      <ConfirmModal
-        open={pendingDelete !== null}
-        title="删除会话"
-        description={`确认删除会话「${pendingDelete?.title ?? ''}」吗？删除后不可恢复。`}
-        confirmText="删除"
-        cancelText="暂不删除"
-        danger
-        onConfirm={confirmDeleteSession}
-        onCancel={() => setPendingDelete(null)}
-      />
+          <section className="context-section paper-card p-4">
+            <h3 className="text-3xs font-ui tracking-widest text-ink-muted uppercase m-0 mb-2">回答会用到的结构要点</h3>
+            <div className="focus-list flex flex-col gap-2">
+              <div className="focus-item flex items-start gap-2"><span className="focus-icon shrink-0 mt-0.5 w-1 self-stretch rounded-full bg-gold" aria-hidden="true" /><div className="min-w-0"><strong className="text-xs text-ink font-bold">官印相生</strong><small className="flow-root text-2xs text-ink-secondary leading-snug">时干庚、月令申两处正官，月干壬正印透出</small></div></div>
+              <div className="focus-item flex items-start gap-2"><span className="focus-icon shrink-0 mt-0.5 w-1 self-stretch rounded-full bg-gold" aria-hidden="true" /><div className="min-w-0"><strong className="text-xs text-ink font-bold">正财分居年时</strong><small className="flow-root text-2xs text-ink-secondary leading-snug">资源边界会反复重划</small></div></div>
+              <div className="focus-item flex items-start gap-2"><span className="focus-icon shrink-0 mt-0.5 w-1 self-stretch rounded-full bg-gold" aria-hidden="true" /><div className="min-w-0"><strong className="text-xs text-ink font-bold">输出通道偏薄</strong><small className="flow-root text-2xs text-ink-secondary leading-snug">表达与呈现要靠刻意练习</small></div></div>
+            </div>
+          </section>
+
+          <section className="context-section paper-card p-4">
+            <h3 className="text-3xs font-ui tracking-widest text-ink-muted uppercase m-0 mb-2">你补充的现实情况</h3>
+            <div className="fact-list flex flex-col gap-1.5" id="fact-list">
+              {facts.map((f, j) => (
+                <div className="fact-chip flex items-center gap-2 px-2 py-1.5 rounded-sm border border-line-soft bg-paper-soft text-2xs text-ink" key={j}><Icon name="document" size={13} className="shrink-0 text-ink-muted" /><span className="flex-1 min-w-0">{f}</span><button className="remove-fact shrink-0 w-5 h-5 grid place-items-center rounded-full border-0 bg-transparent text-ink-muted cursor-pointer hover:text-red hover:bg-red-soft" aria-label="删除" onClick={() => removeFact(j)}><Icon name="close" size={12} /></button></div>
+              ))}
+            </div>
+            <button className="add-fact mt-2 inline-flex items-center gap-1 px-2 py-1.5 rounded-sm border border-dashed border-green-line bg-transparent text-2xs text-green cursor-pointer hover:border-green hover:bg-green-soft" id="add-fact-button" type="button" aria-expanded={factEditorOpen} onClick={() => setFactEditorOpen((v) => !v)}><span aria-hidden="true">＋</span>添加现实情况</button>
+            {factEditorOpen && (
+              <div className="fact-editor mt-2 p-2 rounded-sm border border-line-soft bg-paper-sunk" id="fact-editor">
+                <label className="flow-root text-2xs text-ink-secondary mb-1" htmlFor="new-fact">新增一条</label>
+                <input id="new-fact" className="w-full px-2 py-1.5 rounded-sm border border-control-border bg-paper-soft text-xs text-ink" type="text" maxLength={80} placeholder="例：计划三个月内开始面试" value={newFactValue} onChange={(e) => setNewFactValue(e.target.value)} onKeyDown={(e: ReactKeyboardEvent<HTMLInputElement>) => { if (e.key === 'Enter') addFact() }} />
+                <div className="fact-editor-actions mt-2 flex justify-end gap-2">
+                  <button id="cancel-fact" className="px-2 py-1 rounded-sm border border-line bg-paper-soft text-2xs text-ink-secondary cursor-pointer hover:text-ink" type="button" onClick={() => { setFactEditorOpen(false); setNewFactValue('') }}>取消</button>
+                  <button id="confirm-fact" className="px-2 py-1 rounded-sm border border-green bg-green text-paper text-2xs cursor-pointer hover:bg-green-deep disabled:opacity-50" type="button" onClick={addFact} disabled={!newFactValue.trim()}>添加</button>
+                </div>
+              </div>
+            )}
+          </section>
+
+          <section className="context-section paper-card p-4">
+            <div className="privacy-row">
+              <span className="privacy-label inline-flex items-center gap-1.5 text-2xs text-gold-text font-bold"><LockIcon size={13} />本轮不写入历史</span>
+            </div>
+            <p className="privacy-copy mt-1.5 mb-0 text-2xs text-ink-muted leading-relaxed" id="privacy-copy">开启后，这一轮追问只在当前屏幕上呈现，不写入左侧会话历史，也不并入长期档案。</p>
+          </section>
+
+          <section className="context-section paper-card p-4">
+            <h3 className="text-3xs font-ui tracking-widest text-ink-muted uppercase m-0 mb-2">追问额度</h3>
+            {/* 类名 chat-quota-card 避开 legacy dashboard.css 的 .quota-card 同名污染 */}
+            <div className="chat-quota-card rounded-md border border-gold-line bg-gold-soft p-3">
+              <p className="m-0 text-2xs text-ink-secondary leading-relaxed">本月已用 <strong data-quota-used>{quotaUsed}</strong> / {quotaTotal} 次，剩余 <strong data-quota-left>{quotaRemaining}</strong> 次{quotaExhausted ? '（已用完）' : ''}</p>
+              <p data-quota-note className="mt-1 mb-2 text-2xs text-ink-muted leading-relaxed">{chatMeta.quotaNote}</p>
+              {quotaExhausted ? <Link to="/pricing" className="text-2xs text-gold-text font-bold underline underline-offset-2">本月额度已用完 · 升级会员或加量包 →</Link> : <Link to="/pricing" className="text-2xs text-gold-text font-bold underline underline-offset-2">查看会员权益与加量包</Link>}
+            </div>
+          </section>
+        </aside>
+
+        {/* 删除会话二次确认（危险操作走 ConfirmModal，替代 window.confirm） */}
+        <ConfirmModal
+          open={pendingDelete !== null}
+          title="删除会话"
+          description={`确认删除会话「${pendingDelete?.title ?? ''}」吗？删除后不可恢复。`}
+          confirmText="删除"
+          cancelText="暂不删除"
+          danger
+          onConfirm={confirmDeleteSession}
+          onCancel={() => setPendingDelete(null)}
+        />
+      </div>
     </div>
   )
 }
@@ -735,7 +746,7 @@ function renderSection(sec: Section, idx: number) {
   if (sec.kind === 'conclusion') {
     return (
       <section className="answer-section" key={idx}>
-        <h2 className="answer-heading"><span className="answer-no" aria-hidden="true">{idx + 1}</span>{sec.title}</h2>
+        <h2 className="answer-heading flex items-baseline gap-2 font-display text-md text-ink mt-0 mb-2"><span className="answer-no inline-grid place-items-center w-5 h-5 rounded-full bg-green-soft text-green text-3xs font-bold self-center" aria-hidden="true">{idx + 1}</span>{sec.title}</h2>
         <p>{sec.text}</p>
       </section>
     )
@@ -743,19 +754,20 @@ function renderSection(sec: Section, idx: number) {
   if (sec.kind === 'reasons' || sec.kind === 'reality') {
     return (
       <section className="answer-section" key={idx}>
-        <h2 className="answer-heading"><span className="answer-no" aria-hidden="true">{idx + 1}</span>{sec.title}</h2>
-        <ul>{sec.items?.map((it, j) => <li key={j}>{it}</li>)}</ul>
+        <h2 className="answer-heading flex items-baseline gap-2 font-display text-md text-ink mt-0 mb-2"><span className="answer-no inline-grid place-items-center w-5 h-5 rounded-full bg-green-soft text-green text-3xs font-bold self-center" aria-hidden="true">{idx + 1}</span>{sec.title}</h2>
+        <ul className="list-none p-0 m-0 space-y-2 text-sm leading-normal text-ink">{sec.items?.map((it, j) => <li key={j}>{it}</li>)}</ul>
       </section>
     )
   }
   if (sec.kind === 'actions') {
     return (
       <section className="answer-section" key={idx}>
-        <h2 className="answer-heading"><span className="answer-no" aria-hidden="true">4</span>{sec.title}</h2>
-        <div className="action-checks">{sec.checks?.map((c, j) => <div className="action-check" key={j}><span /><span>{c}</span></div>)}</div>
+        <h2 className="answer-heading flex items-baseline gap-2 font-display text-md text-ink mt-0 mb-2"><span className="answer-no inline-grid place-items-center w-5 h-5 rounded-full bg-green-soft text-green text-3xs font-bold self-center" aria-hidden="true">4</span>{sec.title}</h2>
+        {/* 类名 chat-action-check 避开 legacy daily.css 的 .action-check 同名污染 */}
+        <div className="chat-action-checks flex flex-col gap-1.5">{sec.checks?.map((c, j) => <div className="chat-action-check flex items-start gap-2 text-sm leading-snug text-ink" key={j}><span className="shrink-0 mt-1 w-1.5 h-1.5 rounded-full border border-green" aria-hidden="true" /><span>{c}</span></div>)}</div>
         {sec.cite && (
-          <a className="citation" href={`/chart/demo/report#chapter-${sec.cite.no}`}>
-            <span aria-hidden="true">📚</span>依据：{sec.cite.label}
+          <a className="citation inline-flex items-center gap-1.5 mt-3 text-2xs text-green no-underline underline-offset-2 hover:underline" href={`/chart/demo/report#chapter-${sec.cite.no}`}>
+            <Icon name="book" size={13} />依据：{sec.cite.label}
           </a>
         )}
       </section>

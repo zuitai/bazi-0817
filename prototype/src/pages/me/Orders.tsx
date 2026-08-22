@@ -13,6 +13,7 @@ import { meUser } from '../../mocks/me'
 import { meOrders, meQuotaMeta } from '../../mocks/meorders'
 import { Button } from '../../components/ui/Button'
 import { toast } from '../../components/ui/Toast'
+import { Icon } from '../../components/ui/Icon'
 
 // 订阅：按 meUser.membership 推导套餐名（free/monthly/yearly）；会员有效期用 meUser.membershipExpireAt
 const PLAN_NAME: Record<string, string> = {
@@ -55,12 +56,12 @@ export function Orders() {
         </div>
         <nav className="side-nav" aria-label="账户导航">
           {/* 站内跳转一律走 Link（SPA 路由）；概览图标用正常图标，不再用 ░ 占位 */}
-          <Link to="/me"><span className="icon" aria-hidden="true">🏠</span>概览</Link>
-          <Link to="/chart/demo"><span className="icon" aria-hidden="true">📅</span>我的命盘</Link>
-          <Link to="/chart/demo/report"><span className="icon" aria-hidden="true">📄</span>我的报告</Link>
-          <Link to="/chart/demo/chat"><span className="icon" aria-hidden="true">💬</span>AI 追问</Link>
-          <Link className="active" aria-current="page" to="/me/orders"><span className="icon" aria-hidden="true">💼</span>订单与额度</Link>
-          <Link to="/me/settings"><span className="icon" aria-hidden="true">⚙</span>设置与隐私</Link>
+          <Link to="/me"><Icon name="mountain" />概览</Link>
+          <Link to="/chart/demo"><Icon name="calendar" />我的命盘</Link>
+          <Link to="/chart/demo/report"><Icon name="document" />我的报告</Link>
+          <Link to="/chart/demo/chat"><Icon name="chat" />AI 追问</Link>
+          <Link className="active" aria-current="page" to="/me/orders"><Icon name="briefcase" />订单与额度</Link>
+          <Link to="/me/settings"><Icon name="gear" />设置与隐私</Link>
         </nav>
         <div className="plan-card">
           <strong>{activePlan}</strong>
@@ -104,7 +105,7 @@ export function Orders() {
           {/* 订阅 / 会员卡 */}
           <section className="summary-grid" aria-label="订阅状态">
             <article className="paper-card summary-card">
-              <div className="summary-label"><span aria-hidden="true">🧾</span>当前套餐</div>
+              <div className="summary-label"><Icon name="receipt" />当前套餐</div>
               <span className="plan-badge"><span className="icon" aria-hidden="true">✓</span>{activePlan}</span>
               {!isFree && (
                 <p className="quota-copy" style={{ margin: 'var(--space-2) 0 0' }}>有效期至 <time dateTime={expireAt}>{expireAt}</time></p>
@@ -115,7 +116,7 @@ export function Orders() {
 
             {/* 追问额度 */}
             <article className="paper-card summary-card quota-card" id="quota" style={{ scrollMarginTop: '6rem' }}>
-              <div className="summary-label"><span aria-hidden="true">💬</span>追问额度</div>
+              <div className="summary-label"><Icon name="chat" />追问额度</div>
               <p className="quota-lead">本月已用</p>
               <div className="quota-number">{used}<small> / {meQuotaMeta.total} 次</small></div>
               <div className="quota-meter-bar" role="progressbar" aria-label="本月追问额度" aria-valuemin={0} aria-valuemax={meQuotaMeta.total} aria-valuenow={used} aria-valuetext={`已用 ${used} 次，共 ${meQuotaMeta.total} 次`}><i style={{ width: `${usedPct}%` }} /></div>
@@ -127,7 +128,7 @@ export function Orders() {
           {/* 订单历史 */}
           <section className="paper-card dashboard-section" aria-labelledby="orders-section-title">
             <div className="section-heading">
-              <h2 className="section-title" id="orders-section-title"><span aria-hidden="true">💼</span>订单历史</h2>
+              <h2 className="section-title" id="orders-section-title"><Icon name="briefcase" />订单历史</h2>
             </div>
             <ul className="order-list">
               {meOrders.map((o) => {
@@ -171,7 +172,7 @@ export function Orders() {
                             <dd>{st.label}</dd>
                           </div>
                         </dl>
-                        <p className="account-note"><span className="icon" aria-hidden="true">ℹ</span>{o.detail}</p>
+                        <p className="account-note"><Icon name="info" />{o.detail}</p>
                       </div>
                     )}
                   </li>
@@ -183,10 +184,10 @@ export function Orders() {
           {/* 发票 / 账单：占位入口，未接入真实开票流程 */}
           <section className="paper-card dashboard-section" aria-labelledby="orders-invoice-title">
             <div className="section-heading">
-              <h2 className="section-title" id="orders-invoice-title"><span aria-hidden="true">🧾</span>发票与账单</h2>
+              <h2 className="section-title" id="orders-invoice-title"><Icon name="receipt" />发票与账单</h2>
             </div>
             <p>对已完成支付的会员订单可申请电子发票，发票将发送到账户邮箱。</p>
-            <p className="account-note"><span className="icon" aria-hidden="true">ℹ</span>演示环境暂不开票，点击按钮仅提示。</p>
+            <p className="account-note"><Icon name="info" />演示环境暂不开票，点击按钮仅提示。</p>
             <Button variant="secondary" onClick={() => toast.info('发票申请即将上线，当前为演示预览')}>申请发票</Button>
           </section>
         </div>

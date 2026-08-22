@@ -3,7 +3,7 @@
 > 用途：列出 docs/ 下所有文档（及项目根目录关键文档），一句话 + 指向，方便任何智能体按需查找。
 > 职责：**必须始终准确、够细**。任何文档的新增/变化，必须同步更新本索引，否则别人找不到 = 等于没写。
 > 使用：工作开始前先读本索引，判定该看哪几份，不瞎翻。
-> 维护：2026-08-21 更新（第二轮打磨：新增拍板决策、A–E 五批变更留痕与五份独立评审记录；六批优化后二轮审查约 180 条问题，五批并行修复 + 三轮打回返工全部闭环，build 绿）。
+> 维护：2026-08-22 更新（用户端全量 emoji 清除与 Chat 布局修复：公共组件 Button/UnlockGuideModal/LanguageSwitcher 三处漏清 emoji 改 LockIcon/globe、locked 按钮双锁重影根治、icons.svg 删 3 死 symbol、新增 Icon.tsx/LockIcon.tsx、ChartChat 改名 chat-composer 等避 legacy 同名冲突、双锁截图验收；管理端 emoji 清除：AdminLayout 印章式 logo + 10 侧栏项改线性 SVG 图标、ai-cost 告警 ⚠ 改三角叹号 SVG，新增 components/ui/AdminIcons.tsx 零依赖图标集；build 绿、grep 零残留、截图验收）。
 
 ---
 
@@ -76,6 +76,10 @@
 
 | 文档 | 一句话说明 |
 |---|---|
+| 变更/2026-08-22-用户端全量emoji清除与Chat布局修复.md | **用户端 emoji 清除 + Chat 布局修复**：Button/UnlockGuideModal/LanguageSwitcher 三处公共组件 emoji 补清（🔒→LockIcon、🌐→globe）、locked 按钮双锁重影根治（ChartFortune/Daily 删子级锁）、icons.svg 删 3 死 symbol（compass/dice/flower）、上轮页面级 17 文件 emoji 全量替换（Icon/LockIcon 雪碧图）、ChartChat 改名 chat-composer/chat-quota-card/chat-action-check 避 legacy 同名类冲突（行为 19 条零改动）；build 绿、grep 零残留、双锁截图验收 |
+| 变更/2026-08-22-管理端全量emoji清除.md | **管理端 emoji 清除**：AdminLayout logo 改印章式 SVG + 10 侧栏导航项改线性 SVG 图标（stroke=currentColor/1.5px/16px）、ai-cost 告警 ⚠ 改三角叹号 SVG；新建零依赖 AdminIcons.tsx 图标集；build 绿、grep 零残留、截图验收 |
+| 变更/2026-08-22-修复管理端筛选区与详情卡布局.md | **管理端布局修复**：legacy `.block` 与 Tailwind 同名冲突致表单 label 成框（Input.tsx label 改 flex 根治）、config 模型路由行复选框/启用/权重框同行重排、aicost 告警 Badge 改描边按钮、手动调额度统一描边、users/conversations 详情卡空态垂直居中；附 4 项待拍板（AdminLayout 导航污染/用户端 3 处 block/`.block` 改名根治/Badge 缺失类）；build 绿 |
+| 变更/2026-08-22-用户端六页视觉细节打磨.md | **视觉细节打磨**：Home hero 左5右7+数据点、ChartDetail 按钮主次分层、ChartFortune 大运卡提密度+徽章统一右上、CelebrityDetail 印章改标题旁徽章、Pricing 页头面包屑化+双徽章并列 4px、Daily 间距 token 化；错别字「自已」经核验此前已修；build 绿 |
 | 变更/2026-08-21-批次A-AI报告与对话页打磨.md | **批次 A**：林遥盘统一乙木申月女盘重写五章、额度对齐 2/20、流式输出真实上屏、timeout 取消修复、StrictMode 死锁打回修复（启动清理同 effect）、免责/移动端按钮/反馈分片等 19 条；build 绿 |
 | 变更/2026-08-21-批次B-合盘大运每日页打磨.md | **批次 B**：ChartFortune 付费墙直通废除改弹窗+error 态、Compat 十神真算+免责否定词+雷达图轴标签、Daily 三套干支单源派生（示意推演）+journal 接活；compat 两人出生日期打回返工（数值实算自洽）；build 绿 |
 | 变更/2026-08-21-批次C-内容与我的空间页打磨.md | **批次 C**：名人库单一真源+补王羲之蔡元培+整理中空态（乱码清除）、会员年度口径落地、学习分组补五行大运、Me 页统计全真源化、Orders/Settings 收尾；13 条核对落实 |
@@ -136,7 +140,9 @@
 ## 评审（docs/评审/）
 
 | 文档 | 一句话说明 |
-|---|---|
+|---|---|---|
+| 评审/2026-08-22-用户端emoji清除与Chat布局修复-评审.md | **视觉打磨用户端独立评审（打回→修复→复审通过）**：红项 2 条（A1 留痕缺失、公共组件层 emoji 漏清+双锁重影）→ A1 补完（Button/UnlockGuideModal/LanguageSwitcher 替换、去重影、删 3 死 symbol、补档）→ 复审 5 项全绿放行；ChartChat 644 行 diff 确认为类名 Tailwind 化、行为 19 条零改动 |
+| 评审/2026-08-22-管理端emoji清除与布局修复-评审.md | **视觉打磨管理端独立评审（一轮通过）**：AdminIcons 零依赖/零裸 hex、Input.tsx 必要越界合理、留痕与 diff 属实、无自作主张；4 项遗留（.block 改名根治、Badge 缺失类、导航仍带框、用户端同类污染）如实上报待拍板 |
 | 评审/2026-08-21-批次A-AI报告与对话页打磨-评审.md | **批次 A 独立评审（打回→修复→复审通过）**：StrictMode 下报告页生成链死锁 P1 回归 → 启动清理合一同 effect → 复审确认双挂载正确重启；其余 19 条全绿 |
 | 评审/2026-08-21-批次B-合盘大运每日页打磨-评审.md | **批次 B 独立评审（打回→修复→复审通过）**：compat 两人出生日期"声称自洽"经六十甲子实算证伪 → 数值返工（辛巳/辛未）→ 复审独立锚点复核吻合；付费墙弹窗链路与 Daily 派生链数学级验证通过；含 UnlockGuideModal onConfirm 集成修复验收 |
 | 评审/2026-08-21-批次C-内容与我的空间页打磨-评审.md | **批次 C 独立评审（通过）**：13 条落实无红项；4 移交项处理完毕（2 留痕修正、Home 对齐并入 D、实算矛盾上报老板）；新增居里/安重根降级整理中待拍板项 |

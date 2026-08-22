@@ -16,6 +16,7 @@ import {
   shiShen, GAN_ELEMENT, ZHI_ELEMENT,
   type CompatPerson,
 } from '../mocks/compat'
+import { Icon } from '../components/ui/Icon'
 import { UnlockGuideModal } from '../components/ui/UnlockGuideModal'
 import { Button } from '../components/ui/Button'
 import { toast } from '../components/ui/Toast'
@@ -267,7 +268,7 @@ export function Compat() {
         {/* ===== 合盘总评：大分数 + 六维雷达图（数据真源来自 mocks/compat） ===== */}
         <section className="paper-card panel" aria-labelledby="rating-title">
           <h2 className="panel-title flex items-center gap-2" id="rating-title">
-            <span aria-hidden="true">😊</span>合盘总评
+            <Icon name="star" size={20} className="shrink-0 text-gold-text" />合盘总评
             {/* 分数与雷达数值为示意数据，徽标诚实标「示例」 */}
             <em className="tag-computed">示例</em>
           </h2>
@@ -311,25 +312,25 @@ export function Compat() {
 
         <section className="paper-card panel" aria-labelledby="compare-title">
           <h2 className="panel-title" id="compare-title">
-            <span aria-hidden="true">❤</span>结构对照
+            <Icon name="heart" size={18} className="shrink-0 text-red" />结构对照
             {/* 本区依据（十神 / 月令）按天干地支生克关系真实推导，徽标保留「实算」 */}
             <em className="tag-computed">实算</em>
           </h2>
           <div className="compare-grid">
             <article className="paper-card compare-card">
-              <h3><span aria-hidden="true">💬</span>沟通节奏</h3>
+              <h3 className="flex items-center gap-1.5"><Icon name="chat" size={16} />沟通节奏</h3>
               <p>{relationText[relationKey]}</p>
               {/* 十神真算：shiShen(me, other) 以 me 为日主参照系推导 other 的十神
                   （例：乙木日主见壬水＝正印，即 shiShen('乙','壬')） */}
               <p className="compare-basis">依据：左盘{dmFullOf(left)}、右盘{dmFullOf(right)}；以左盘为日主，右盘是「{shiShen(leftStem, rightStem)}」；以右盘为日主，左盘是「{shiShen(rightStem, leftStem)}」。</p>
             </article>
             <article className="paper-card compare-card">
-              <h3><span aria-hidden="true">⚖</span>决策方式</h3>
+              <h3 className="flex items-center gap-1.5"><Icon name="scale" size={16} />决策方式</h3>
               <p>左盘：{decisionText[leftEl]}<br />右盘：{decisionText[rightEl]}</p>
               <p className="compare-basis">依据：日主五行{leftEl}与{rightEl}的固有倾向；实际决策还取决于月令与十神组合，这里只给方向。</p>
             </article>
             <article className="paper-card compare-card">
-              <h3><span aria-hidden="true">⚑</span>容易起摩擦的位置</h3>
+              <h3 className="flex items-center gap-1.5"><Icon name="alert" size={16} />容易起摩擦的位置</h3>
               <p>{frictionText[frictionKey] || `月令环境不同（${monthQiOf(left)} vs ${monthQiOf(right)}），压力点通常出现在「各自觉得理所当然的默认值」上——先把默认值说出来，比猜对方的意图有效。`}</p>
               <p className="compare-basis">依据：日主五行 {leftEl}×{rightEl} 与月令 {monthQiOf(left)}×{monthQiOf(right)} 的结构对照。</p>
             </article>

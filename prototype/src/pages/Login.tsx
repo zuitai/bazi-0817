@@ -12,6 +12,8 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from '../components/ui/Toast'
+import { Icon } from '../components/ui/Icon'
+import { LockIcon } from '../components/ui/LockIcon'
 
 export function Login() {
   const navigate = useNavigate()
@@ -132,13 +134,13 @@ export function Login() {
       <img className="decor-mountains" src="/assets/mountains.svg" alt="" />
       <div className="desktop-shell auth-shell">
         <section className="auth-intro" aria-labelledby="login-intro-title">
-          <span className="auth-kicker"><span aria-hidden="true">🔐</span>账户入口</span>
+          <span className="auth-kicker"><LockIcon size={14} />账户入口</span>
           <h1 id="login-intro-title">回到你的<br />清晰空间</h1>
           <p>命盘、报告、追问记录与每日指引都在账户里。换一台设备登录，进度会接着上次的位置继续。</p>
           <div className="auth-points">
-            <div className="auth-point"><span aria-hidden="true">📄</span><div><strong>报告集中管理</strong><span>已生成的命盘与报告按人分组，阅读位置自动记住。</span></div></div>
-            <div className="auth-point"><span aria-hidden="true">💼</span><div><strong>权益与额度清楚可见</strong><span>会员有效期、追问额度、订单与发票都有独立页面。</span></div></div>
-            <div className="auth-point"><span aria-hidden="true">⚙</span><div><strong>排盘在本地完成</strong><span>出生信息在你的浏览器里计算，不上传服务器。</span></div></div>
+            <div className="auth-point"><Icon name="document" /><div><strong>报告集中管理</strong><span>已生成的命盘与报告按人分组，阅读位置自动记住。</span></div></div>
+            <div className="auth-point"><Icon name="briefcase" /><div><strong>权益与额度清楚可见</strong><span>会员有效期、追问额度、订单与发票都有独立页面。</span></div></div>
+            <div className="auth-point"><Icon name="gear" /><div><strong>排盘在本地完成</strong><span>出生信息在你的浏览器里计算，不上传服务器。</span></div></div>
           </div>
         </section>
 
@@ -179,12 +181,12 @@ export function Login() {
                 <form className="auth-form" data-auth-form="login" noValidate role="tabpanel" id="login-panel-password" aria-labelledby="login-tab-password" onSubmit={handlePasswordSubmit}>
                   <div className="auth-field">
                     <label htmlFor="login-email">邮箱</label>
-                    <div className="auth-input-shell"><span aria-hidden="true">📧</span><input id="login-email" name="email" type="email" placeholder="name@example.com" required onChange={clearErrors} /><span /></div>
+                    <div className="auth-input-shell"><Icon name="mail" /><input id="login-email" name="email" type="email" placeholder="name@example.com" required onChange={clearErrors} /><span /></div>
                     <p className="field-error" id="login-email-error" data-error-for="login-email" aria-live="polite">{errors['login-email']}</p>
                   </div>
                   <div className="auth-field">
                     <label htmlFor="login-password">密码</label>
-                    <div className="auth-input-shell"><span aria-hidden="true">🔒</span><input id="login-password" name="password" type={showPassword ? 'text' : 'password'} placeholder="至少 8 个字符" minLength={8} required onChange={clearErrors} /><button className="password-toggle" type="button" aria-controls="login-password" aria-pressed={showPassword} onClick={() => setShowPassword((v) => !v)}>{showPassword ? '隐藏' : '显示'}</button></div>
+                    <div className="auth-input-shell"><LockIcon size={14} /><input id="login-password" name="password" type={showPassword ? 'text' : 'password'} placeholder="至少 8 个字符" minLength={8} required onChange={clearErrors} /><button className="password-toggle" type="button" aria-controls="login-password" aria-pressed={showPassword} onClick={() => setShowPassword((v) => !v)}>{showPassword ? '隐藏' : '显示'}</button></div>
                     <p className="field-error" id="login-password-error" data-error-for="login-password" aria-live="polite">{errors['login-password']}</p>
                   </div>
                   <div className="auth-form-row">
@@ -200,12 +202,12 @@ export function Login() {
                 <form className="auth-form" data-code-login noValidate role="tabpanel" id="login-panel-code" aria-labelledby="login-tab-code" onSubmit={handleCodeSubmit}>
                   <div className="auth-field">
                     <label htmlFor="login-phone">手机号</label>
-                    <div className="auth-input-shell"><span aria-hidden="true">👤</span><input id="login-phone" name="phone" type="tel" inputMode="numeric" maxLength={11} placeholder="11 位手机号" required onChange={clearErrors} /><span /></div>
+                    <div className="auth-input-shell"><Icon name="user" /><input id="login-phone" name="phone" type="tel" inputMode="numeric" maxLength={11} placeholder="11 位手机号" required onChange={clearErrors} /><span /></div>
                     <p className="field-error" id="login-phone-error" data-error-for="login-phone" aria-live="polite">{errors['login-phone']}</p>
                   </div>
                   <div className="auth-field">
                     <label htmlFor="login-code">短信验证码</label>
-                    <div className="auth-input-shell"><span aria-hidden="true">🛡</span><input id="login-code" name="code" type="text" inputMode="numeric" maxLength={6} placeholder="6 位数字" required onChange={clearErrors} /><button className="code-button" type="button" disabled={sending} onClick={handleSendCode}>{sending ? `${countdown} 秒后重发` : '获取验证码'}</button></div>
+                    <div className="auth-input-shell"><Icon name="shield" /><input id="login-code" name="code" type="text" inputMode="numeric" maxLength={6} placeholder="6 位数字" required onChange={clearErrors} /><button className="code-button" type="button" disabled={sending} onClick={handleSendCode}>{sending ? `${countdown} 秒后重发` : '获取验证码'}</button></div>
                     <p className="field-error" id="login-code-error" data-error-for="login-code" aria-live="polite">{errors['login-code']}</p>
                   </div>
                   <p className="auth-hint">首次在新设备登录会收到一封安全提醒邮件，可在设置里查看登录设备。</p>
@@ -230,10 +232,10 @@ export function Login() {
               <form className="auth-form" data-reset-form noValidate onSubmit={handleResetSubmit}>
                 <div className="auth-field">
                   <label htmlFor="reset-email">注册邮箱</label>
-                  <div className="auth-input-shell"><span aria-hidden="true">📧</span><input id="reset-email" name="resetEmail" type="email" placeholder="name@example.com" required onChange={clearErrors} /><span /></div>
+                  <div className="auth-input-shell"><Icon name="mail" /><input id="reset-email" name="resetEmail" type="email" placeholder="name@example.com" required onChange={clearErrors} /><span /></div>
                   <p className="field-error" id="reset-email-error" data-error-for="reset-email" aria-live="polite">{errors['reset-email']}</p>
                 </div>
-                <button className="btn btn-primary auth-submit" type="submit"><span aria-hidden="true">✉</span>发送重置链接</button>
+                <button className="btn btn-primary auth-submit" type="submit"><Icon name="mail" />发送重置链接</button>
               </form>
               <div data-reset-receipt hidden={!resetSent}>
                 <div className="auth-receipt">
@@ -270,7 +272,7 @@ export function Login() {
                     ? <>二维码有效期 <b>{qrTimeLabel}</b></>
                     : '二维码已过期，请点击下方刷新'}
                 </p>
-                <button className="btn btn-small" type="button" onClick={() => { setQrSecondsLeft(QR_TOTAL_SECONDS); toast.success('二维码已刷新') }}><span aria-hidden="true">🔄</span>刷新二维码</button>
+                <button className="btn btn-small" type="button" onClick={() => { setQrSecondsLeft(QR_TOTAL_SECONDS); toast.success('二维码已刷新') }}><Icon name="refresh" />刷新二维码</button>
               </div>
               <p className="auth-hint is-spaced">授权后我们只会获取你的微信昵称与头像，不会获取好友关系或聊天内容。</p>
               <p className="auth-switch">无法扫码？<button className="text-button" type="button" onClick={() => { setView('main'); setTab('code') }}>改用手机验证码登录</button></p>
@@ -285,7 +287,7 @@ export function Login() {
                 <p>Apple 会向 知命 Clarity 提供你的姓名与一个邮箱地址。你可以选择隐藏真实邮箱，我们只用它发送账户与账单邮件。</p>
               </div>
               <div className="auth-receipt">
-                <strong><span aria-hidden="true">🛡</span>将要共享的信息</strong>
+                <strong><Icon name="shield" />将要共享的信息</strong>
                 <p>姓名（可编辑） · 邮箱（可选择隐藏） · 不包含通讯录、位置或健康数据。</p>
               </div>
               <div className="auth-form is-spaced">

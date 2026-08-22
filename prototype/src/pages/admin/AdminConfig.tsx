@@ -58,18 +58,22 @@ export function AdminConfig() {
           <h2 className="section-title mb-3">AI 模型路由</h2>
           <div className="space-y-3">
             {adminConfig.model.map((m) => (
-              <div key={m.key} className="flex items-center justify-between paper-card p-3">
-                <div>
+              <div key={m.key} className="flex items-center justify-between gap-4 paper-card p-3">
+                {/* 左侧：模型名 + 权重摘要；min-w-0 防止长模型名把右侧控制组挤出 */}
+                <div className="min-w-0">
                   <div className="text-base text-ink">{m.label}</div>
                   <div className="text-2xs text-ink-secondary">权重 {m.weight}%</div>
                 </div>
-                <div className="flex items-center gap-3">
-                  <label className="text-2xs text-ink-secondary">
-                    <input type="checkbox" defaultChecked={m.enabled} aria-label={`启用 ${m.label}`} className="accent-green mr-1" />启用
+                {/* 右侧控制组固定宽不参与挤压：复选框 + 「启用」横排 + 带 % 后缀的权重输入框 */}
+                <div className="flex items-center gap-4 shrink-0">
+                  <label className="flex items-center gap-1.5 whitespace-nowrap cursor-pointer text-2xs text-ink-secondary">
+                    <input type="checkbox" defaultChecked={m.enabled} aria-label={`启用 ${m.label}`} className="accent-green" />启用
                   </label>
-                  {/* 权重输入补无障碍标签（屏幕阅读器可感知这是哪个模型的权重） */}
-                  <Input type="number" defaultValue={m.weight} aria-label={`${m.label} 路由权重（%）`} className="w-20" />
-                  <span className="text-2xs text-ink-muted">%</span>
+                  {/* 权重输入补无障碍标签（屏幕阅读器可感知这是哪个模型的权重）；% 作框内后缀 */}
+                  <div className="relative w-24">
+                    <Input type="number" defaultValue={m.weight} aria-label={`${m.label} 路由权重（%）`} className="pr-7" />
+                    <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-2xs text-ink-muted">%</span>
+                  </div>
                 </div>
               </div>
             ))}

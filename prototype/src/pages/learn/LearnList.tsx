@@ -9,6 +9,7 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from '../../components/ui/Toast'
+import { Icon } from '../../components/ui/Icon'
 
 /** 文章统一元数据结构：列表卡与详情页共用一个来源，避免两处字段打架 */
 export interface LearnItem {
@@ -155,13 +156,13 @@ export function LearnList() {
       <div className="desktop-shell learning-shell">
         <section className="paper-card learning-hero" aria-labelledby="learning-title">
           <div className="learning-hero-copy">
-            <span className="learning-kicker"><span aria-hidden="true">📖</span>知命学习中心</span>
+            <span className="learning-kicker"><Icon name="book" />知命学习中心</span>
             <h1 id="learning-title">从概念开始，逐步读懂命盘</h1>
             <p>共 {learnArticles.length} 篇文章分为 {topicGroups.length} 个专题：先把四柱与五行的坐标系搭起来，再进入十天干、十二地支与十神关系，最后是大运流年与常见题型。每篇都标明难度、所需时间与分析边界。</p>
             <div className="learning-hero-points">
               <span><span aria-hidden="true">✓</span>方法论团队审核</span>
-              <span><span aria-hidden="true">🛡</span>不做确定性断言</span>
-              <span><span aria-hidden="true">📄</span>阅读位置自动记录</span>
+              <span><Icon name="shield" size={14} />不做确定性断言</span>
+              <span><Icon name="document" size={14} />阅读位置自动记录</span>
             </div>
           </div>
 <div className="learning-progress" aria-labelledby="learning-progress-title">
@@ -252,7 +253,7 @@ export function LearnList() {
             <div className="learning-search-panel" role="search">
               <label htmlFor="learning-search">搜索学习内容</label>
               <div className="learning-search-shell">
-                <span aria-hidden="true">📖</span>
+                <Icon name="search" size={15} />
                 <input
                   id="learning-search"
                   type="search"
@@ -380,7 +381,7 @@ export function LearnList() {
         </section>
 
         <aside className="learning-note">
-          <span aria-hidden="true">🛡</span>
+          <Icon name="shield" />
           <span>学习内容用于解释传统命理的结构与方法边界，不构成对个人未来的确定性预测，也不替代医疗、法律或财务建议。文中的干支举例只用于说明推导过程。</span>
         </aside>
       </div>

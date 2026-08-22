@@ -7,6 +7,7 @@
 // ============================================================
 
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import { LockIcon } from './LockIcon'
 
 type Variant = 'primary' | 'secondary' | 'gold' | 'danger' | 'locked' | 'ghost'
 type Size = 'sm' | 'md' | 'lg'
@@ -56,7 +57,7 @@ export function Button({
       disabled={loading || (rest.disabled ?? false)}
       {...rest}
     >
-      {variant === 'locked' && <span aria-hidden>🔒</span>}
+      {variant === 'locked' && <LockIcon size={14} />}
       {loading && (
         <svg
           className="inline-block animate-spin"

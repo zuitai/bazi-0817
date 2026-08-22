@@ -16,6 +16,8 @@ import { Button } from '../../components/ui/Button'
 import { Input } from '../../components/ui/Input'
 import { ConfirmModal } from '../../components/ui/ConfirmModal'
 import { toast } from '../../components/ui/Toast'
+import { Icon } from '../../components/ui/Icon'
+import { LockIcon } from '../../components/ui/LockIcon'
 
 export function Settings() {
   // 账户信息「修改」按钮：真实编辑不在此批，仅 toast 反馈
@@ -86,12 +88,12 @@ export function Settings() {
         </div>
         <nav className="side-nav" aria-label="账户导航">
           {/* 站内跳转一律走 Link（SPA 路由），与 Me/Orders 两页保持一致 */}
-          <Link to="/me"><span className="icon" aria-hidden="true">🏠</span>概览</Link>
-          <Link to="/chart/demo"><span className="icon" aria-hidden="true">📅</span>我的命盘</Link>
-          <Link to="/chart/demo/report"><span className="icon" aria-hidden="true">📄</span>我的报告</Link>
-          <Link to="/chart/demo/chat"><span className="icon" aria-hidden="true">💬</span>AI 追问</Link>
-          <Link to="/me/orders"><span className="icon" aria-hidden="true">💼</span>订单与额度</Link>
-          <Link className="active" aria-current="page" to="/me/settings"><span className="icon" aria-hidden="true">⚙</span>设置与隐私</Link>
+          <Link to="/me"><Icon name="mountain" />概览</Link>
+          <Link to="/chart/demo"><Icon name="calendar" />我的命盘</Link>
+          <Link to="/chart/demo/report"><Icon name="document" />我的报告</Link>
+          <Link to="/chart/demo/chat"><Icon name="chat" />AI 追问</Link>
+          <Link to="/me/orders"><Icon name="briefcase" />订单与额度</Link>
+          <Link className="active" aria-current="page" to="/me/settings"><Icon name="gear" />设置与隐私</Link>
         </nav>
       </aside>
 
@@ -114,13 +116,13 @@ export function Settings() {
               <h1>设置与隐私</h1>
               <p>管理账户信息、登录安全、通知授权与数据导出</p>
             </div>
-            <span className="meta-badge"><span aria-hidden="true">🔒</span>数据仅用于产品功能</span>
+            <span className="meta-badge"><LockIcon size={12} />数据仅用于产品功能</span>
           </header>
 
           {/* 账户 */}
           <section className="paper-card dashboard-section" id="account" aria-labelledby="settings-account" style={{ scrollMarginTop: '6rem' }}>
             <div className="section-heading">
-              <h2 className="section-title" id="settings-account"><span aria-hidden="true">👤</span>账户</h2>
+              <h2 className="section-title" id="settings-account"><Icon name="user" />账户</h2>
             </div>
             <dl className="stat-row" style={{ gridTemplateColumns: 'repeat(3, minmax(0,1fr))' }}>
               <div className="stat-cell">
@@ -147,7 +149,7 @@ export function Settings() {
           {/* 登录与安全 */}
           <section className="paper-card dashboard-section" aria-labelledby="settings-security">
             <div className="section-heading">
-              <h2 className="section-title" id="settings-security"><span aria-hidden="true">🔐</span>登录与安全</h2>
+              <h2 className="section-title" id="settings-security"><LockIcon size={15} />登录与安全</h2>
             </div>
 
             <h3 className="settings-sub">修改密码</h3>
@@ -171,7 +173,7 @@ export function Settings() {
             <ul className="device-list">
               {devices.map((d) => (
                 <li key={d.id} className="device-row">
-                  <span className="device-icon" aria-hidden="true">🖥</span>
+                  <span className="device-icon"><Icon name="monitor" size={18} /></span>
                   <span className="device-main">
                     <strong>{d.name}</strong>
                     {d.current && <em className="device-current">当前设备</em>}
@@ -186,7 +188,7 @@ export function Settings() {
           {/* 通知与隐私 */}
           <section className="paper-card dashboard-section" aria-labelledby="settings-notify">
             <div className="section-heading">
-              <h2 className="section-title" id="settings-notify"><span aria-hidden="true">🔔</span>通知与隐私</h2>
+              <h2 className="section-title" id="settings-notify"><Icon name="bell" />通知与隐私</h2>
             </div>
             <ul className="switch-list">
               {meNotificationSettings.map((s) => (
@@ -216,7 +218,7 @@ export function Settings() {
           {/* 数据导出 */}
           <section className="paper-card dashboard-section" id="data-export" aria-labelledby="settings-export">
             <div className="section-heading">
-              <h2 className="section-title" id="settings-export"><span aria-hidden="true">📦</span>数据导出</h2>
+              <h2 className="section-title" id="settings-export"><Icon name="box" />数据导出</h2>
             </div>
             <p className="settings-copy">{meDataExport.desc}</p>
             <Button variant="primary" onClick={onExport}>导出数据</Button>
@@ -225,7 +227,7 @@ export function Settings() {
           {/* 危险区：注销账户 */}
           <section className="paper-card dashboard-section danger-zone" aria-labelledby="settings-danger">
             <div className="section-heading">
-              <h2 className="section-title" id="settings-danger"><span aria-hidden="true">⚠</span>危险区</h2>
+              <h2 className="section-title" id="settings-danger"><Icon name="alert" className="text-red" />危险区</h2>
             </div>
             <div className="settings-danger-row">
               <p className="settings-copy">{meAccountDanger.desc}</p>

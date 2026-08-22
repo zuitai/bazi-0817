@@ -11,6 +11,7 @@
 
 import { useState } from 'react'
 import { useOverlay } from './useOverlay'
+import { Icon } from './Icon'
 
 const LANGS = [
   { code: 'zh-Hans', label: '简体中文' },
@@ -49,7 +50,7 @@ export function LanguageSwitcher() {
         aria-expanded={open}
         className="inline-flex items-center gap-1 px-3 py-1 text-2xs text-ink-secondary border border-line-soft rounded-full hover:border-green-line hover:text-green bg-transparent transition-colors"
       >
-        <span aria-hidden>🌐</span>
+        <Icon name="globe" size={14} className="text-ink-secondary" />
         <span>{label}</span>
         <span className="text-ink-muted" aria-hidden>▾</span>
       </button>
