@@ -45,10 +45,11 @@
 .auth-divider::before,.auth-divider::after{content:"";height:1px;background:var(--line)}
 
 /* ---------- 3. 登录方式切换 ---------- */
-.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-1);padding:var(--space-1);margin-bottom:var(--space-4);border:1px solid var(--line-soft);border-radius:var(--radius-sm);background:rgba(255,255,255,.3)}
-.auth-tab{min-height:40px;border:1px solid transparent;border-radius:var(--radius-sm);background:transparent;color:var(--ink-secondary);font-family:var(--sans);font-size:var(--text-xs)}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-bottom:var(--space-4);border-bottom:1px solid var(--line-soft)}
+.auth-tab{min-height:40px;border:1px solid transparent;border-bottom:3px solid transparent;background:transparent;color:var(--ink-secondary);font-family:var(--sans);font-size:var(--text-xs)}
 .auth-tab:hover{color:var(--green)}
-.auth-tab[aria-selected="true"]{border-color:var(--green-line);background:var(--green-soft);color:var(--green);font-weight:700}
+/* 登录方式 Tab 选中态统一（2026-08-22）：绿字 + 底部 3px 绿条 + 700，不再是浅绿底+描边 */
+.auth-tab[aria-selected="true"]{border-bottom-color:var(--green);color:var(--green);font-weight:700}
 
 /* ---------- 4. 表单 ---------- */
 .auth-form{display:grid;gap:var(--space-4)}
@@ -260,10 +261,11 @@
 .tone-swatch[data-tone="ink"] i{background:var(--blue)}
 
 /* 分段选择器（字号 / 行距 / 发票类型） */
-.segmented{display:inline-flex;flex-wrap:wrap;gap:var(--space-1);padding:var(--space-1);border:1px solid var(--line-soft);border-radius:var(--radius-sm);background:rgba(255,255,255,.3)}
-.segmented button{min-height:38px;min-width:64px;padding:0 var(--space-3);border:1px solid transparent;border-radius:5px;background:transparent;color:var(--ink-secondary);font-family:var(--sans);font-size:var(--text-2xs)}
+.segmented{display:inline-flex;flex-wrap:wrap;gap:0;border-bottom:1px solid var(--line-soft)}
+.segmented button{min-height:38px;min-width:64px;padding:0 var(--space-3);border:1px solid transparent;border-bottom:3px solid transparent;background:transparent;color:var(--ink-secondary);font-family:var(--sans);font-size:var(--text-2xs)}
 .segmented button:hover{color:var(--green)}
-.segmented button[aria-pressed="true"]{border-color:var(--green-line);background:var(--green-soft);color:var(--green);font-weight:700}
+/* 分段选中态统一（2026-08-22）：绿字 + 底部 3px 绿条 + 700 */
+.segmented button[aria-pressed="true"]{border-bottom-color:var(--green);color:var(--green);font-weight:700}
 
 /* 字号偏好真实作用于设置页正文（小字保持 13px 下限） */
 .settings-page .settings-row-main span,

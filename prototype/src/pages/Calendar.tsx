@@ -60,17 +60,17 @@ export function Calendar() {
     <div className="container-page py-5">
       <div className="section-heading">
         <div>
-          <span className="eyebrow">运势日历</span>
           <h1 className="page-title text-ink mt-2 mb-1">运势日历</h1>
           <p className="text-base text-ink-secondary">{calendarMeta.month} · 基于{calendarMeta.school}喜忌评估</p>
         </div>
+        {/* 月/周/年分段控件：唯一选中态 = 绿字 + 底部 3px 绿条 + 700（UI 规范 §1 当前项标记纪律） */}
         <div className="flex gap-1 border border-line-soft rounded-md overflow-hidden bg-paper-soft" role="group" aria-label="切换视图">
           {(['week', 'month', 'year'] as ViewMode[]).map((v) => (
             <button
               key={v}
               onClick={() => setView(v)}
               aria-pressed={view === v}
-              className={`px-3 py-1.5 text-2xs transition-colors ${view === v ? 'bg-green-deep text-paper-on-dark' : 'bg-paper-soft text-ink hover:bg-paper-sunk'}`}
+              className={`px-3 py-1.5 text-2xs transition-colors border-b-marker ${view === v ? 'border-green text-green font-bold' : 'border-transparent text-ink-secondary hover:text-green'}`}
             >
               {v === 'week' ? calendarMeta.weekView : v === 'month' ? calendarMeta.monthView : calendarMeta.yearView}
             </button>

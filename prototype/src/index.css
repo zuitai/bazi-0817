@@ -66,3 +66,9 @@
   box-shadow:var(--sheen-top),var(--shadow-lifted);
   transform:translateY(-1px);
 }
+
+/* 管理端页标题字体（2026-08-22，UI 规范 §7）：h1 用 UI 系统字体（黑体系），
+   不套用用户端楷体大标题；以 .admin-shell 作用域覆盖组件库 .page-title 的 --serif。 */
+.admin-shell .page-title{
+  font-family:var(--sans);
+}

@@ -278,7 +278,7 @@ export function Home() {
                 <strong>今日指引</strong>
                 <small>今天的节奏提示已更新，两分钟读完</small>
               </span>
-              <span className="resume-link-arrow" aria-hidden="true">›</span>
+              <span className="resume-link-arrow"><Icon name="arrow" size={14} /></span>
             </Link>
             <Link className="resume-link" to="/chart/demo/report">
               <span className="resume-link-icon"><Icon name="document" size={18} /></span>
@@ -287,15 +287,15 @@ export function Home() {
                 <small>停在第 07 章 · 财富与资源管理</small>
                 <span className="resume-progress" role="img" aria-label="已读 6 章，共 10 章"><i style={{ width: '60%' }} /></span>
               </span>
-              <span className="resume-link-arrow" aria-hidden="true">›</span>
+              <span className="resume-link-arrow"><Icon name="arrow" size={14} /></span>
             </Link>
             <Link className="resume-link" to="/me">
-              <span className="resume-link-icon"><span aria-hidden="true">✓</span></span>
+              <span className="resume-link-icon"><Icon name="check" size={16} /></span>
               <span className="resume-link-copy">
-                <strong>连续 31 天</strong>
+                <strong>连续记录 31 天</strong>
                 <small>本月已记录 26 天，在我的空间查看</small>
               </span>
-              <span className="resume-link-arrow" aria-hidden="true">›</span>
+              <span className="resume-link-arrow"><Icon name="arrow" size={14} /></span>
             </Link>
           </div>
         </div>
@@ -318,7 +318,7 @@ export function Home() {
             <p className="hero-lead">知命 Clarity 将传统四柱结构与现代分析方法结合，把复杂的命理结构，转化为清晰、可核对、可执行的人生洞察。</p>
             <div className="hero-actions">
               <Link className="btn btn-primary" to="/chart/new">
-                <span aria-hidden="true">✓</span>创建新命盘
+                <Icon name="check" size={15} />创建新命盘
               </Link>
               <Link className="btn btn-gold is-member-only" to="/chart/demo">
                 <Icon name="document" />打开我的命盘
@@ -358,9 +358,9 @@ export function Home() {
               <span className="celebrity-carousel-tools">
                 <span className="chart-status" data-celebrity-status data-short-status="—">名人命盘</span>
                 <span className="carousel-controls">
-                  <button className="carousel-control" type="button" aria-label="上一位名人命盘" onClick={goPrev}>‹</button>
-                  <button className="carousel-control" type="button" aria-label={paused ? '继续自动轮播' : '暂停自动轮播'} aria-pressed={paused} onClick={() => setPaused((p) => !p)}>{paused ? '▶' : 'Ⅱ'}</button>
-                  <button className="carousel-control" type="button" aria-label="下一位名人命盘" onClick={goNext}>›</button>
+                  <button className="carousel-control" type="button" aria-label="上一位名人命盘" onClick={goPrev}><Icon name="back" size={18} /></button>
+                  <button className="carousel-control" type="button" aria-label={paused ? '继续自动轮播' : '暂停自动轮播'} aria-pressed={paused} onClick={() => setPaused((p) => !p)}>{paused ? <Icon name="play" size={18} /> : <Icon name="pause" size={18} />}</button>
+                  <button className="carousel-control" type="button" aria-label="下一位名人命盘" onClick={goNext}><Icon name="arrow" size={18} /></button>
                 </span>
               </span>
             </div>
@@ -419,7 +419,7 @@ export function Home() {
                   ))}
                 </span>
                 <Link className="btn btn-small" data-celebrity-link to={`/celebrity/${current.id}`}>
-                  查看完整命盘 <span aria-hidden="true">›</span>
+                  查看完整命盘 <Icon name="arrow" size={14} />
                 </Link>
               </div>
             </div>
@@ -466,7 +466,7 @@ export function Home() {
             <strong>从基础概念开始理解命盘</strong>
             <p>进入学习中心，了解日主、月令、五行关系，以及我们如何避免把命理简化成性格标签。已读 9 / 24 篇。</p>
           </span>
-          <span className="learning-entry-action">进入学习中心 <span aria-hidden="true">›</span></span>
+          <span className="learning-entry-action">进入学习中心 <Icon name="arrow" size={13} /></span>
         </Link>
       </section>
 
@@ -498,7 +498,7 @@ export function Home() {
       {/* ============ 我的完整报告 + 分析方法 ============ */}
       <section className="shell home-bottom">
         <article className="paper-card sample-report">
-          <div className="section-heading"><h2 className="section-title">我的完整报告</h2><Link to="/chart/demo/report">继续阅读 <span aria-hidden="true">›</span></Link></div>
+          <div className="section-heading"><h2 className="section-title">我的完整报告</h2><Link to="/chart/demo/report">继续阅读 <Icon name="arrow" size={13} /></Link></div>
           <div className="sample-content">
             <div className="report-cover">
               <strong>林遥<br />完整报告</strong>
@@ -509,7 +509,7 @@ export function Home() {
                 <Link className={`report-row${ch.current ? ' is-current' : ''}`} key={ch.no} to="/chart/demo/report">
                   <Icon name={ch.no === '07' ? 'credit-card' : ch.no === '05' ? 'briefcase' : ch.no === '06' ? 'heart' : 'leaf'} />
                   <div><strong>{ch.no} · {ch.title}</strong><small>{ch.state}</small></div>
-                  <span className="icon" aria-hidden="true">›</span>
+                  <Icon name="arrow" size={14} />
                 </Link>
               ))}
             </div>
@@ -518,7 +518,7 @@ export function Home() {
         </article>
 
         <article className="paper-card method-panel" id="method">
-          <div className="section-heading"><h2 className="section-title">知命 Clarity 的分析方法</h2><Link to="/learn">完整方法说明 <span aria-hidden="true">›</span></Link></div>
+          <div className="section-heading"><h2 className="section-title">知命 Clarity 的分析方法</h2><Link to="/learn">完整方法说明 <Icon name="arrow" size={13} /></Link></div>
           <div className="method-flow">
             <div className="method-step">
               <div className="method-symbol"><Icon className="method-icon" name="method-structure" /></div>

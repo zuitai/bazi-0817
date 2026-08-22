@@ -60,7 +60,9 @@ button:disabled,input:disabled,select:disabled,textarea:disabled{cursor:not-allo
 /* ---------- 图标 ---------- */
 svg.icon{
   width:1.2em;height:1.2em;fill:none;stroke:currentColor;
-  stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;
+  /* 线宽统一 1.5：与管理端 AdminIcons 规格一致（16px / 1.5px 线性描边），
+     2026-08-22 图标体系收敛由 1.7 下调 */
+  stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;
   vertical-align:-.18em;
 }
 .icon-label{display:inline-flex;align-items:center;gap:var(--space-2)}

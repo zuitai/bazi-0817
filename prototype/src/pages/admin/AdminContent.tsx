@@ -143,16 +143,17 @@ export function AdminContent() {
               <Input label={kind === 'article' ? '标题' : '姓名'} placeholder={editor.mode === 'new' ? '请输入' : undefined} defaultValue={editing ? (isCelebrityItem(editing) ? editing.name : editing.title) : ''} aria-label={kind === 'article' ? '文章标题' : '名人姓名'} />
               <Input label="Slug（URL 标识）" defaultValue={editing?.slug ?? ''} readOnly={editor.mode === 'edit'} helperText={editor.mode === 'new' ? '小写字母与连字符，如 tiangan-dizhi' : '已发布条目不可修改 slug'} aria-label="Slug" />
             </div>
-            {/* 五语言字段分 Tab（受控切换） */}
-            <div className="flex flex-wrap gap-2 mb-2">
+            {/* 五语言字段分 Tab（受控切换）；选中态统一为绿字 + 底部 3px 绿条 + 700（UI 规范 §1） */}
+            <div className="flex gap-2 mb-2 border-b border-line-soft">
               {LANGS.map((l) => (
                 <button
                   key={l.code}
                   onClick={() => setLangTab(l.code)}
                   aria-pressed={langTab === l.code}
-                  className={`px-3 py-1 text-2xs rounded-full border transition-colors ${langTab === l.code ? 'border-green bg-green-soft text-green font-bold' : 'border-line-soft bg-paper-soft text-ink-secondary hover:border-green-line hover:text-green'}`}
+                  className={`relative px-3 py-1 text-2xs transition-colors ${langTab === l.code ? 'text-green font-bold' : 'text-ink-secondary hover:text-green'}`}
                 >
                   {langName(l.code)}
+                  {langTab === l.code && <span className="absolute left-0 right-0 bottom-[-1px] h-[3px] bg-green rounded-t-full" />}
                 </button>
               ))}
             </div>
@@ -181,15 +182,16 @@ export function AdminContent() {
       {/* 多语言字段示意（底部独立示意卡，随 Tab 切换文案） */}
       <Card bordered padding="lg" className="mt-4">
         <h2 className="section-title mb-3">多语言字段（编辑示意）</h2>
-        <div className="flex flex-wrap gap-2 mb-3">
+        <div className="flex gap-2 mb-3 border-b border-line-soft">
           {LANGS.map((l) => (
             <button
               key={l.code}
               onClick={() => setLangTab(l.code)}
               aria-pressed={langTab === l.code}
-              className={`px-3 py-1 text-2xs rounded-full border transition-colors ${langTab === l.code ? 'border-green bg-green-soft text-green font-bold' : 'border-line-soft bg-paper-soft text-ink-secondary hover:border-green-line hover:text-green'}`}
+              className={`relative px-3 py-1 text-2xs transition-colors ${langTab === l.code ? 'text-green font-bold' : 'text-ink-secondary hover:text-green'}`}
             >
               {langName(l.code)}
+              {langTab === l.code && <span className="absolute left-0 right-0 bottom-[-1px] h-[3px] bg-green rounded-t-full" />}
             </button>
           ))}
         </div>

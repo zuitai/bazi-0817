@@ -97,7 +97,7 @@ export function Orders() {
               <p>管理你的订阅套餐、AI 追问额度与历史订单。</p>
             </div>
             <span className="meta-badge">
-              <span aria-hidden="true">✓</span>{activePlan}
+              <Icon name="check" size={13} />{activePlan}
               {!isFree && ` · 有效期至 ${expireAt}`}
             </span>
           </header>
@@ -106,12 +106,12 @@ export function Orders() {
           <section className="summary-grid" aria-label="订阅状态">
             <article className="paper-card summary-card">
               <div className="summary-label"><Icon name="receipt" />当前套餐</div>
-              <span className="plan-badge"><span className="icon" aria-hidden="true">✓</span>{activePlan}</span>
+              <span className="plan-badge"><Icon name="check" size={12} />{activePlan}</span>
               {!isFree && (
                 <p className="quota-copy" style={{ margin: 'var(--space-2) 0 0' }}>有效期至 <time dateTime={expireAt}>{expireAt}</time></p>
               )}
               <p className="quota-copy">会员与 AI 追问额度随套餐生效。</p>
-              <Link className="quota-link" to="/pricing">管理订阅<span aria-hidden="true">›</span></Link>
+              <Link className="quota-link" to="/pricing">管理订阅<Icon name="arrow" size={13} /></Link>
             </article>
 
             {/* 追问额度 */}
@@ -121,7 +121,7 @@ export function Orders() {
               <div className="quota-number">{used}<small> / {meQuotaMeta.total} 次</small></div>
               <div className="quota-meter-bar" role="progressbar" aria-label="本月追问额度" aria-valuemin={0} aria-valuemax={meQuotaMeta.total} aria-valuenow={used} aria-valuetext={`已用 ${used} 次，共 ${meQuotaMeta.total} 次`}><i style={{ width: `${usedPct}%` }} /></div>
               <p className="quota-copy">剩余 {meQuotaMeta.remaining} 次 · <time dateTime={meQuotaMeta.resetDay}>{meQuotaMeta.resetDay}</time> 重置</p>
-              <Link className="quota-link" to="/chart/demo/chat">去追问<span aria-hidden="true">›</span></Link>
+              <Link className="quota-link" to="/chart/demo/chat">去追问<Icon name="arrow" size={13} /></Link>
             </article>
           </section>
 
@@ -142,7 +142,7 @@ export function Orders() {
                       aria-expanded={open}
                       onClick={() => toggleOrder(o.id)}
                     >
-                      <span className="order-mark" aria-hidden="true">{o.status === 'refunded' ? '⤾' : '✓'}</span>
+                      <span className="order-mark">{o.status === 'refunded' ? <Icon name="refresh" size={14} /> : <Icon name="check" size={14} />}</span>
                       <span className="order-main">
                         <strong>{o.item}</strong>
                         <small>{o.id} · <time dateTime={o.date}>{o.date}</time></small>
@@ -150,7 +150,7 @@ export function Orders() {
                       <span className="order-amount">¥{o.amount}</span>
                       {/* 状态徽标配色由 ORDER_STATUS.cls 落地（pending=金、refunded=红） */}
                       <span className={`order-status${st.cls}`}>{st.label}</span>
-                      <span className="order-toggle" aria-hidden="true">{open ? '▲' : '▼'}</span>
+                      <span className="order-toggle" aria-hidden="true">{open ? <Icon name="chevron-up" size={14} /> : <Icon name="chevron-down" size={14} />}</span>
                     </button>
                     {open && (
                       <div className="order-detail">

@@ -250,7 +250,7 @@ export function ChartReport() {
         </nav>
         {/* 章节切换播报区（读屏用户通过 aria-live 感知跳转结果） */}
         <p className="toc-feedback" role="status" aria-live="polite">{tocAnnounce}</p>
-        <Link className="back-report" to="/chart/new"><span aria-hidden="true">＋</span>为新的人创建命盘</Link>
+        <Link className="back-report" to="/chart/new"><Icon name="plus" size={14} />为新的人创建命盘</Link>
       </aside>
 
       {/* ===== 主区 ===== */}
@@ -266,7 +266,7 @@ export function ChartReport() {
                 <strong>{activePerson.name} · 分章报告</strong>
                 <small>{activePerson.relation} · {activePerson.birthDate} · {activePerson.tag}</small>
               </span>
-              <span className="person-select-chevron" aria-hidden="true"><span>⌄</span></span>
+              <span className="person-select-chevron" aria-hidden="true"><Icon name="chevron-down" size={16} /></span>
             </button>
             <div className="person-select-panel" role="listbox" aria-label="选择命盘" hidden={!personOpen}>
               <div className="person-select-list">
@@ -313,7 +313,7 @@ export function ChartReport() {
                 disabled={favorited}
                 aria-pressed={favorited}
               >
-                <span aria-hidden="true">{favorited ? '★' : '☆'}</span>{favorited ? '已收藏' : '收藏'}
+                <Icon name={favorited ? 'star-filled' : 'star'} size={14} className="text-gold-text" />{favorited ? '已收藏' : '收藏'}
               </button>
               <Link className="btn btn-small btn-quiet" to="/pricing"><Icon name="shield" />会员权益</Link>
             </div>

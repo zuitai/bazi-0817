@@ -190,7 +190,7 @@ export function ChartNew() {
         <img className="decor-mountains" src="/assets/mountains.svg" alt="" />
         <div className="onboarding-content">
           <div className="flow-toolbar">
-            <Link to="/me"><span aria-hidden="true">‹</span>返回我的空间</Link>
+            <Link to="/me"><Icon name="back" size={14} />返回我的空间</Link>
             <span className="flow-progress">新建命盘 · 一页填完</span>
             <Link to="/chart/demo">我的命盘</Link>
           </div>
@@ -227,7 +227,7 @@ export function ChartNew() {
                       <option value="partner">伴侣</option>
                       <option value="client">客户</option>
                       <option value="friend">朋友</option>
-                    </select><span aria-hidden="true">⌄</span></div>
+                    </select><Icon name="chevron-down" size={16} /></div>
                     <p className="field-help" id="relation-help">关系标签会显示在命盘列表里，便于快速找人。</p>
                   </div>
                 </div>
@@ -296,7 +296,7 @@ export function ChartNew() {
                       <option value="东京">东京</option><option value="洛杉矶">洛杉矶</option>
                     </optgroup>
                     <optgroup label="其他"><option value="__manual__">列表里没有 · 手动输入经度</option></optgroup>
-                  </select><span aria-hidden="true">⌄</span></div>
+                  </select><Icon name="chevron-down" size={16} /></div>
                   <p className="field-help" id="birth-city-help" data-city-note>选中城市后，下方会显示按该城市经度算出的真太阳时校正分钟数。</p>
                   <p className="field-error" id="birth-city-error">{errors['birth-city']}</p>
                 </div>
@@ -314,7 +314,7 @@ export function ChartNew() {
                   <label className="field-label" htmlFor="timezone">出生地时区 <span className="required-mark" aria-hidden="true">*</span></label>
                   <div className="field-shell"><Icon name="clock" /><select className="field-select" id="timezone" name="timezone" aria-describedby={`timezone-help${errors['timezone'] ? ' timezone-error' : ''}`} aria-invalid={errors['timezone'] ? true : undefined} required value={timezone} onChange={(e) => setTimezone(e.target.value)}>
                     {timezoneOptions.map((z) => <option key={z.value} value={z.value}>{z.label}</option>)}
-                  </select><span aria-hidden="true">⌄</span></div>
+                  </select><Icon name="chevron-down" size={16} /></div>
                   <p className="field-help" id="timezone-help">选择城市时会自动跟随，跨境出生可以手动改。</p>
                   <p className="field-error" id="timezone-error">{errors['timezone']}</p>
                 </div>
@@ -343,19 +343,19 @@ export function ChartNew() {
                       <label className="field-label" htmlFor="zishi-rule">子时换日流派</label>
                       <div className="field-shell"><select className="field-select" id="zishi-rule" name="zishiRule" value={ziShiRule} onChange={(e) => setZiShiRule(e.target.value)}>
                         {ziShiOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-                      </select><span aria-hidden="true">⌄</span></div>
+                      </select><Icon name="chevron-down" size={16} /></div>
                     </div>
                     <div className="field-group">
                       <label className="field-label" htmlFor="nianjie-rule">年干支界线</label>
                       <div className="field-shell"><select className="field-select" id="nianjie-rule" name="nianJieRule" value={nianJieRule} onChange={(e) => setNianJieRule(e.target.value)}>
                         {nianJieOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-                      </select><span aria-hidden="true">⌄</span></div>
+                      </select><Icon name="chevron-down" size={16} /></div>
                     </div>
                     <div className="field-group">
                       <label className="field-label" htmlFor="yuejie-rule">月干支界线</label>
                       <div className="field-shell"><select className="field-select" id="yuejie-rule" name="yueJieRule" value={yueJieRule} onChange={(e) => setYueJieRule(e.target.value)}>
                         {yueJieOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-                      </select><span aria-hidden="true">⌄</span></div>
+                      </select><Icon name="chevron-down" size={16} /></div>
                     </div>
                   </div>
                   <p className="advanced-rules-status" data-rule-status aria-live="polite">当前规则：{ziShiLabel} · {nianJieLabel} · {yueJieLabel}</p>
@@ -372,7 +372,7 @@ export function ChartNew() {
                         {/* 受控多选：至少保留一项（见 toggleTopic） */}
                         <input className="topic-input" type="checkbox" name="focus" value={t.v} checked={topics.includes(t.v)} onChange={() => toggleTopic(t.v)} />
                         <span className="topic-content">
-                          <span className="topic-box" aria-hidden="true"><span>✓</span></span>
+                          <span className="topic-box" aria-hidden="true"><Icon name="check" size={12} /></span>
                           {t.label}
                         </span>
                       </label>
@@ -387,7 +387,7 @@ export function ChartNew() {
                 </div>
                 <div className="desktop-form-actions">
                   <Link className="btn btn-gold" to="/celebrity">查看名人命盘参考</Link>
-                  <button className="btn btn-primary" type="submit">生成命盘<span aria-hidden="true">›</span></button>
+                  <button className="btn btn-primary" type="submit">生成命盘<Icon name="arrow" size={15} /></button>
                 </div>
                 <p className="form-footnote">已为你创建 <strong>4</strong> 份命盘 · 年度会员不限份数</p>
               </form>
@@ -468,7 +468,7 @@ export function ChartNew() {
 
       <footer className="onboarding-actions">
         <Link className="btn btn-gold" to="/celebrity">名人命盘</Link>
-        <button className="btn btn-primary" type="submit" form="chart-form">生成命盘<span aria-hidden="true">›</span></button>
+        <button className="btn btn-primary" type="submit" form="chart-form">生成命盘<Icon name="arrow" size={15} /></button>
       </footer>
     </div>
   )

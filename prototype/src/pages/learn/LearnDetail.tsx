@@ -159,7 +159,7 @@ export function LearnDetail() {
         <div className="learning-empty" role="status">
           <h2>没有找到这篇文章</h2>
           <p>「{slug}」不在学习中心的文章列表里，可能已下线或链接有误。</p>
-          <Link className="btn btn-primary" to="/learn"><span aria-hidden="true">‹</span> 返回学习中心</Link>
+          <Link className="btn btn-primary" to="/learn"><Icon name="back" size={15} /> 返回学习中心</Link>
         </div>
       </main>
     )
@@ -184,15 +184,15 @@ export function LearnDetail() {
               ))}
             </nav>
             <button className="toc-save" type="button" aria-pressed={faved ? 'true' : 'false'} onClick={onSave}>
-              <span aria-hidden="true">{faved ? '★' : '☆'}</span>{faved ? '已收藏' : '收藏到我的清单'}
+              {faved ? <Icon name="star-filled" size={15} /> : <Icon name="star" size={15} />}{faved ? '已收藏' : '收藏到我的清单'}
             </button>
           </div>
         </aside>
 
         <article className="article-main">
-          <Link className="back-to-learning" to="/learn"><span aria-hidden="true">‹</span>返回学习中心</Link>
+          <Link className="back-to-learning" to="/learn"><Icon name="back" size={13} />返回学习中心</Link>
           {/* 面包屑中间的分类项只是定位提示，不带筛选参数故不做链接（避免「点了没反应/丢失上下文」） */}
-          <div className="breadcrumb"><Link to="/learn">学习</Link><span>›</span><span>{meta.cat}</span><span>›</span><span aria-current="page">{meta.title}</span></div>
+          <div className="breadcrumb"><Link to="/learn">学习</Link><span aria-hidden="true"><Icon name="arrow" size={12} /></span><span>{meta.cat}</span><span aria-hidden="true"><Icon name="arrow" size={12} /></span><span aria-current="page">{meta.title}</span></div>
           <header className="article-header">
             <h1>{meta.title}</h1>
             <div className="article-meta">
@@ -205,7 +205,7 @@ export function LearnDetail() {
               <span className="update">更新于 {full?.updated ?? '2026-08-19'}</span>
             </div>
             <button className="article-save-button" type="button" aria-pressed={faved ? 'true' : 'false'} onClick={onSave}>
-              <span aria-hidden="true">{faved ? '★' : '☆'}</span>{faved ? '已收藏' : '收藏'}
+              {faved ? <Icon name="star-filled" size={15} /> : <Icon name="star" size={15} />}{faved ? '已收藏' : '收藏'}
             </button>
           </header>
           <section className="article-lead">
@@ -255,38 +255,38 @@ export function LearnDetail() {
 
           <section className="article-section" id="quiz">
             <h2>练一练</h2>
-            <p>本节的配套练习整理中，上线后会出现在这里；现在可以先点下方「✓ 已读本节」记录学习进度。</p>
+            <p>本节的配套练习整理中，上线后会出现在这里；现在可以先点下方「已读本节」记录学习进度。</p>
           </section>
 
           <div className="article-tools">
-            <button className="btn" type="button" onClick={scrollTop}>↑ 回到顶部</button>
-            <button className="btn btn-read-done" type="button" data-done={done ? 'true' : 'false'} aria-pressed={done ? 'true' : 'false'} onClick={onDone}>✓ 已读本节</button>
+            <button className="btn" type="button" onClick={scrollTop}><Icon name="chevron-up" size={15} /> 回到顶部</button>
+            <button className="btn btn-read-done" type="button" data-done={done ? 'true' : 'false'} aria-pressed={done ? 'true' : 'false'} onClick={onDone}><Icon name="check" size={15} /> 已读本节</button>
             <button className="btn inline-flex items-center gap-1.5" type="button" onClick={onNote}><Icon name="edit" size={15} />记笔记</button>
           </div>
 
           <nav className="article-nav">
             {prevArticle ? (
               <Link to={`/learn/${prevArticle.slug}`} className="article-nav-cell">
-                <span className="article-nav-label">← 上一篇</span>
+                <span className="article-nav-label"><Icon name="back" size={13} /> 上一篇</span>
                 <span className="article-nav-title">{prevArticle.title}</span>
                 <span className="article-nav-meta">{prevArticle.minutes} 分钟 · {levelLabel(prevArticle.level)}</span>
               </Link>
             ) : (
               <Link to="/learn" className="article-nav-cell is-hub">
-                <span className="article-nav-label">← 上一篇</span>
+                <span className="article-nav-label"><Icon name="back" size={13} /> 上一篇</span>
                 <span className="article-nav-title">这已经是第一篇</span>
                 <span className="article-nav-meta">返回学习中心查看全部内容</span>
               </Link>
             )}
             {nextArticle ? (
               <Link to={`/learn/${nextArticle.slug}`} className="article-nav-cell">
-                <span className="article-nav-label">下一篇 →</span>
+                <span className="article-nav-label">下一篇 <Icon name="arrow" size={13} /></span>
                 <span className="article-nav-title">{nextArticle.title}</span>
                 <span className="article-nav-meta">{nextArticle.minutes} 分钟 · {levelLabel(nextArticle.level)}</span>
               </Link>
             ) : (
               <Link to="/learn" className="article-nav-cell is-hub">
-                <span className="article-nav-label">下一篇 →</span>
+                <span className="article-nav-label">下一篇 <Icon name="arrow" size={13} /></span>
                 <span className="article-nav-title">这已经是最后一篇</span>
                 <span className="article-nav-meta">返回学习中心查看全部内容</span>
               </Link>
@@ -321,7 +321,7 @@ export function LearnDetail() {
             <div className="tool-icon"><Icon name="method-structure" size={26} /></div>
             <h3>边学边用</h3>
             <p>把你刚刚理解的概念放进你的命盘，看它在四柱中的位置。</p>
-            <Link to="/chart/demo">打开我的命盘 →</Link>
+            <Link to="/chart/demo">打开我的命盘 <Icon name="arrow" size={13} /></Link>
           </section>
         </aside>
       </div>

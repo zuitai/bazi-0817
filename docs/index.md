@@ -76,6 +76,7 @@
 
 | 文档 | 一句话说明 |
 |---|---|
+| 变更/2026-08-22-用户端剩余页面glyph清零收尾.md | **glyph 清零收尾**：Me/Daily/Celebrity×2/ChartNew/Learn×2/Orders/Pricing 共 9 文件约 70 处文本符号图标（✓‹›×＋★☆⤾▲▼↑→−⏱▤ℹ）全量替换为 Icon 雪碧图线性图标（零新增 symbol）；tsc+build 绿、grep 零残留 |
 | 变更/2026-08-22-用户端全量emoji清除与Chat布局修复.md | **用户端 emoji 清除 + Chat 布局修复**：Button/UnlockGuideModal/LanguageSwitcher 三处公共组件 emoji 补清（🔒→LockIcon、🌐→globe）、locked 按钮双锁重影根治（ChartFortune/Daily 删子级锁）、icons.svg 删 3 死 symbol（compass/dice/flower）、上轮页面级 17 文件 emoji 全量替换（Icon/LockIcon 雪碧图）、ChartChat 改名 chat-composer/chat-quota-card/chat-action-check 避 legacy 同名类冲突（行为 19 条零改动）；build 绿、grep 零残留、双锁截图验收 |
 | 变更/2026-08-22-管理端全量emoji清除.md | **管理端 emoji 清除**：AdminLayout logo 改印章式 SVG + 10 侧栏导航项改线性 SVG 图标（stroke=currentColor/1.5px/16px）、ai-cost 告警 ⚠ 改三角叹号 SVG；新建零依赖 AdminIcons.tsx 图标集；build 绿、grep 零残留、截图验收 |
 | 变更/2026-08-22-修复管理端筛选区与详情卡布局.md | **管理端布局修复**：legacy `.block` 与 Tailwind 同名冲突致表单 label 成框（Input.tsx label 改 flex 根治）、config 模型路由行复选框/启用/权重框同行重排、aicost 告警 Badge 改描边按钮、手动调额度统一描边、users/conversations 详情卡空态垂直居中；附 4 项待拍板（AdminLayout 导航污染/用户端 3 处 block/`.block` 改名根治/Badge 缺失类）；build 绿 |
@@ -141,6 +142,7 @@
 
 | 文档 | 一句话说明 |
 |---|---|---|
+| 评审/2026-08-22-glyph清零收尾-评审.md | **glyph 清零收尾评审（一轮通过）**：tsc+build 绿、9 文件约 84 处替换零越界、1920×1080 九页截图视觉验收无残留/无错位；视觉模型两处疑点经源码核对均为正常 SVG 图标 |
 | 评审/2026-08-22-用户端emoji清除与Chat布局修复-评审.md | **视觉打磨用户端独立评审（打回→修复→复审通过）**：红项 2 条（A1 留痕缺失、公共组件层 emoji 漏清+双锁重影）→ A1 补完（Button/UnlockGuideModal/LanguageSwitcher 替换、去重影、删 3 死 symbol、补档）→ 复审 5 项全绿放行；ChartChat 644 行 diff 确认为类名 Tailwind 化、行为 19 条零改动 |
 | 评审/2026-08-22-管理端emoji清除与布局修复-评审.md | **视觉打磨管理端独立评审（一轮通过）**：AdminIcons 零依赖/零裸 hex、Input.tsx 必要越界合理、留痕与 diff 属实、无自作主张；4 项遗留（.block 改名根治、Badge 缺失类、导航仍带框、用户端同类污染）如实上报待拍板 |
 | 评审/2026-08-21-批次A-AI报告与对话页打磨-评审.md | **批次 A 独立评审（打回→修复→复审通过）**：StrictMode 下报告页生成链死锁 P1 回归 → 启动清理合一同 effect → 复审确认双挂载正确重启；其余 19 条全绿 |

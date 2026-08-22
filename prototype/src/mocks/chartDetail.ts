@@ -93,7 +93,7 @@ export interface ChartEvidenceItem {
 /** 结构洞察卡单条 */
 export interface ChartInsightItem {
   key: string                    // 渲染 key
-  symbol: string                 // 图标字符
+  symbol: string                 // 线性图标名（icons.svg symbol id：mountain/scale/sun，glyph 清零后不再存字符）
   tone?: 'red' | 'gold'          // 图标着色（缺省绿色）
   title: string
   text: string
@@ -201,7 +201,7 @@ export const mockChart: ChartDetailMock = {
   insightsMain: [
     {
       key: 'strength',
-      symbol: '⛰',
+      symbol: 'mountain',
       title: '核心优势',
       text: '印星与比肩同透，吸收与输出平衡：你能把外部信息消化成自己的东西，再用自己的语言讲出来。这是盘里最稳的部分。',
       basis: '依据：月干壬水偏印透出，日坐午火伤官得令。',
@@ -209,7 +209,7 @@ export const mockChart: ChartDetailMock = {
     },
     {
       key: 'tension',
-      symbol: '⚖',
+      symbol: 'scale',
       tone: 'red',
       title: '反复出现的内在拉扯',
       text: '正官（辛金）与偏印（壬水）贴身，容易在「我应该按规则做」和「我需要先想清楚」之间反复摆荡。知道这一点就能提前安排节奏。',
@@ -219,7 +219,7 @@ export const mockChart: ChartDetailMock = {
   ],
   insightReminder: {
     key: 'reminder',
-    symbol: '☀',
+    symbol: 'sun',
     tone: 'gold',
     title: '当前阶段的一条提醒',
     text: '流年丙火食神透出，输出通道打开：把上半年攒的东西写出来，比开新的摊子更划算。',
@@ -304,7 +304,7 @@ export const mockChartSecond: ChartDetailMock = {
   insightsMain: [
     {
       key: 'strength',
-      symbol: '⛰',
+      symbol: 'mountain',
       title: '核心优势',
       text: '印星化杀生身：外部压力到了你这里会被转成学习与积累，越是有要求的环境，你反而长得越快。',
       basis: '依据：年干壬水正印透出，坐下申金杀印相生。',
@@ -312,7 +312,7 @@ export const mockChartSecond: ChartDetailMock = {
     },
     {
       key: 'tension',
-      symbol: '⚖',
+      symbol: 'scale',
       tone: 'red',
       title: '反复出现的内在拉扯',
       text: '七杀当令而财星贴身，容易在「硬扛压力证明自己」和「先顾好眼前收益」之间摇摆；提前定好取舍的边界会轻松很多。',
@@ -322,7 +322,7 @@ export const mockChartSecond: ChartDetailMock = {
   ],
   insightReminder: {
     key: 'reminder',
-    symbol: '☀',
+    symbol: 'sun',
     tone: 'gold',
     title: '当前阶段的一条提醒',
     text: '流年丙午与大运丙午叠见，火旺耗身：今年适合收尾与复盘，不适合同时开几条新线。',

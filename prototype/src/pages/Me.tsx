@@ -110,7 +110,7 @@ export function Me() {
               <p>你已保存 4 份命盘，本月读完 6 章报告、追问 {quotaUsed} 次；每日指引已连续 31 天。</p>
             </div>
             <span className="meta-badge">
-              <span aria-hidden="true">✓</span>{planName}
+              <Icon name="check" size={13} />{planName}
               {meUser.membership !== 'free' && ` · 有效期至 ${meUser.membershipExpireAt}`}
             </span>
           </header>
@@ -122,7 +122,7 @@ export function Me() {
               <div className="daily-copy">
                 <h2>先收束，再推进</h2>
                 <p>申月金气仍旺，把手上摊开的事收成两三件再往前走，比同时推进更省力。</p>
-                <Link className="btn btn-primary btn-small" to="/daily">查看今日建议 <span aria-hidden="true">›</span></Link>
+                <Link className="btn btn-primary btn-small" to="/daily">查看今日建议 <Icon name="arrow" size={13} /></Link>
               </div>
             </article>
 
@@ -136,8 +136,8 @@ export function Me() {
                 <div className="compact-pillar"><small>时柱</small><strong data-pillar="hour">庚{'\n'}辰</strong></div>
               </div>
               <div className="chart-foot">
-                <span><span aria-hidden="true">✓</span>已校正真太阳时</span>
-                <Link to="/chart/demo">查看详情<span aria-hidden="true">›</span></Link>
+                <span><Icon name="check" size={12} />已校正真太阳时</span>
+                <Link to="/chart/demo">查看详情<Icon name="arrow" size={13} /></Link>
               </div>
             </article>
 
@@ -147,7 +147,7 @@ export function Me() {
               <div className="quota-number">{quotaUsed}<small> / {meQuotaMeta.total} 次</small></div>
               <div className="quota-meter-bar" role="progressbar" aria-label="本月追问额度" aria-valuemin={0} aria-valuemax={meQuotaMeta.total} aria-valuenow={quotaUsed} aria-valuetext={`已用 ${quotaUsed} 次，共 ${meQuotaMeta.total} 次`}><i style={{ width: `${(quotaUsed / meQuotaMeta.total) * 100}%` }} /></div>
               <p className="quota-copy">剩余 {meQuotaMeta.remaining} 次 · <time dateTime={meQuotaMeta.resetDay} data-quota-reset>{meQuotaMeta.resetDay}</time> 重置</p>
-              <Link className="quota-link" to="/chart/demo/chat">去追问<span aria-hidden="true">›</span></Link>
+              <Link className="quota-link" to="/chart/demo/chat">去追问<Icon name="arrow" size={13} /></Link>
             </article>
           </section>
 
@@ -162,13 +162,13 @@ export function Me() {
               </p>
             </div>
             {/* ChartReport 目前不消费 ?chapter 参数（跨页问题已上报），这里先降级为不带参数的入口 */}
-            <Link className="btn btn-primary btn-small" to="/chart/demo/report">继续读第 07 章 <span aria-hidden="true">›</span></Link>
+            <Link className="btn btn-primary btn-small" to="/chart/demo/report">继续读第 07 章 <Icon name="arrow" size={13} /></Link>
           </section>
 
           <section className="paper-card dashboard-section" aria-labelledby="month-title">
             <div className="section-heading">
               <h2 className="section-title" id="month-title"><Icon name="chart" />本月概览</h2>
-              <Link className="view-all" to="/me/orders#quota">额度明细<span aria-hidden="true">›</span></Link>
+              <Link className="view-all" to="/me/orders#quota">额度明细<Icon name="arrow" size={13} /></Link>
             </div>
             <dl className="stat-row">
               <div className="stat-cell"><dt>读完章节</dt><dd>6 <small>章</small></dd></div>
@@ -181,7 +181,7 @@ export function Me() {
           <section className="paper-card dashboard-section" aria-labelledby="charts-title">
             <div className="section-heading">
               <h2 className="section-title" id="charts-title"><Icon name="document" />我的命盘与报告</h2>
-              <Link className="view-all" to="/chart/new">新建命盘<span aria-hidden="true">＋</span></Link>
+              <Link className="view-all" to="/chart/new">新建命盘<Icon name="plus" size={13} /></Link>
             </div>
             <div className="chart-grid">
               {chartList.map((c) => (
@@ -208,7 +208,7 @@ export function Me() {
           <section className="paper-card dashboard-section" aria-labelledby="activity-title">
             <div className="section-heading">
               <h2 className="section-title" id="activity-title"><Icon name="clock" />最近活动</h2>
-              <Link className="view-all" to="/me/orders">订单与额度<span aria-hidden="true">›</span></Link>
+              <Link className="view-all" to="/me/orders">订单与额度<Icon name="arrow" size={13} /></Link>
             </div>
             <ol className="activity-list">
               {activity.map((a, i) => (
@@ -240,12 +240,12 @@ export function Me() {
                       <td>{q.q}</td>
                       {/* dateTime 合法格式：把「07-25 21:14」拼成 2026-07-25T21:14 */}
                       <td><time dateTime={`2026-${q.time.replace(' ', 'T')}`}>{q.time}</time></td>
-                      <td className="answered"><span aria-hidden="true">✓</span>已回答</td>
+                      <td className="answered"><Icon name="check" size={12} />已回答</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              <Link className="card-footer-link" to="/chart/demo/chat">打开 AI 追问<span aria-hidden="true">›</span></Link>
+              <Link className="card-footer-link" to="/chart/demo/chat">打开 AI 追问<Icon name="arrow" size={13} /></Link>
             </article>
 
             <article className="paper-card privacy-card" aria-labelledby="privacy-title">
@@ -253,15 +253,15 @@ export function Me() {
               <p>排盘在你的浏览器本地完成，出生信息不上传服务器。账户数据只用于产品功能，不用于广告或第三方售卖。</p>
               <Link className="privacy-action" to="/me/settings#data-export">
                 <span><strong>导出数据</strong><small>打包下载命盘、报告与追问记录</small></span>
-                <span aria-hidden="true">›</span>
+                <Icon name="arrow" size={14} />
               </Link>
               <Link className="privacy-action" to="/me/settings#account">
                 <span><strong>账户管理</strong><small>手机号、邮箱、密码与注销账户</small></span>
-                <span aria-hidden="true">›</span>
+                <Icon name="arrow" size={14} />
               </Link>
               <Link className="privacy-action" to="/me/settings">
                 <span><strong>设置与隐私</strong><small>登录设备、通知提醒与数据授权</small></span>
-                <span aria-hidden="true">›</span>
+                <Icon name="arrow" size={14} />
               </Link>
             </article>
           </section>

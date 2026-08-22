@@ -193,7 +193,7 @@ export function Login() {
                     <label className="terms-label" htmlFor="login-remember"><input id="login-remember" type="checkbox" defaultChecked /><span>记住登录状态 30 天</span></label>
                     <button className="text-button" type="button" onClick={() => setView('reset')}>忘记密码？</button>
                   </div>
-                  <button className="btn btn-primary auth-submit" type="submit"><span aria-hidden="true">✓</span>登录</button>
+                  <button className="btn btn-primary auth-submit" type="submit">登录</button>
                   <p className="auth-status" id="login-status" data-auth-status role="status" aria-live="polite" />
                 </form>
               )}
@@ -211,7 +211,7 @@ export function Login() {
                     <p className="field-error" id="login-code-error" data-error-for="login-code" aria-live="polite">{errors['login-code']}</p>
                   </div>
                   <p className="auth-hint">首次在新设备登录会收到一封安全提醒邮件，可在设置里查看登录设备。</p>
-                  <button className="btn btn-primary auth-submit" type="submit"><span aria-hidden="true">✓</span>登录</button>
+                  <button className="btn btn-primary auth-submit" type="submit">登录</button>
                   <p className="auth-status" data-code-status role="status" aria-live="polite" />
                 </form>
               )}
@@ -224,7 +224,7 @@ export function Login() {
 
           {view === 'reset' && (
             <div data-auth-view="reset">
-              <button className="auth-back" type="button" onClick={() => setView('main')}><span aria-hidden="true">‹</span>返回登录</button>
+              <button className="auth-back" type="button" onClick={() => setView('main')}><Icon name="back" size={14} />返回登录</button>
               <div className="auth-view-head">
                 <h3>重置密码</h3>
                 <p>填写注册邮箱，我们会发送一条有效期 10 分钟的重置链接。</p>
@@ -239,7 +239,7 @@ export function Login() {
               </form>
               <div data-reset-receipt hidden={!resetSent}>
                 <div className="auth-receipt">
-                  <strong><span aria-hidden="true">✓</span><span data-reset-line>重置链接已发送</span></strong>
+                  <strong><Icon name="check" size={14} /><span data-reset-line>重置链接已发送</span></strong>
                   <p>没收到可以先看垃圾邮件目录，或联系 support@zhiming.app。</p>
                 </div>
               </div>
@@ -249,7 +249,7 @@ export function Login() {
 
           {view === 'wechat' && (
             <div data-auth-view="wechat">
-              <button className="auth-back" type="button" onClick={() => setView('main')}><span aria-hidden="true">‹</span>返回登录</button>
+              <button className="auth-back" type="button" onClick={() => setView('main')}><Icon name="back" size={14} />返回登录</button>
               <div className="auth-view-head">
                 <h3>微信扫码登录</h3>
                 <p>用微信扫描下方二维码，在手机上点「确认登录」即可进入账户。</p>
@@ -281,7 +281,7 @@ export function Login() {
 
           {view === 'apple' && (
             <div data-auth-view="apple">
-              <button className="auth-back" type="button" onClick={() => setView('main')}><span aria-hidden="true">‹</span>返回登录</button>
+              <button className="auth-back" type="button" onClick={() => setView('main')}><Icon name="back" size={14} />返回登录</button>
               <div className="auth-view-head">
                 <h3>使用 Apple 账户登录</h3>
                 <p>Apple 会向 知命 Clarity 提供你的姓名与一个邮箱地址。你可以选择隐藏真实邮箱，我们只用它发送账户与账单邮件。</p>
@@ -300,7 +300,7 @@ export function Login() {
                     if (!agreed) { toast.error('请先阅读并同意《服务条款》与《隐私政策》'); return }
                     navigate('/me')
                   }}
-                ><span aria-hidden="true">✓</span>继续</button>
+                >继续</button>
               </div>
             </div>
           )}

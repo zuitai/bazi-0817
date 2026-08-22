@@ -39,7 +39,7 @@ export function CelebrityList() {
       <img className="decor-bamboo" src="/assets/bamboo.svg" alt="" />
       <div className="content-layer">
         <nav className="celeb-breadcrumb" aria-label="面包屑">
-          <Link to="/"><span aria-hidden="true">‹</span>首页</Link>
+          <Link to="/"><Icon name="back" size={12} />首页</Link>
           <span aria-hidden="true">/</span>
           {/* 当前页即列表自身，中间项不再链回自己 */}
           <span aria-current="page">{celebrityProfiles.length} 位人物</span>
@@ -148,7 +148,7 @@ export function CelebrityList() {
               </h2>
               <div className="celeb-cta">
                 <Link className="btn btn-primary" to="/chart/new"><Icon name="calendar" />创建我的命盘</Link>
-                <Link className="btn" to="/chart/demo"><span aria-hidden="true">›</span>打开我已有的命盘</Link>
+                <Link className="btn" to="/chart/demo"><Icon name="arrow" size={15} />打开我已有的命盘</Link>
                 <p>上面这一整套——四柱、藏干十神、五行占比、大运时间轴——用的是同一个排盘引擎。排盘在你的浏览器本地完成，出生信息不上传服务器。</p>
               </div>
             </section>

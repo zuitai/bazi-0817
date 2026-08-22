@@ -160,7 +160,7 @@ export function LearnList() {
             <h1 id="learning-title">从概念开始，逐步读懂命盘</h1>
             <p>共 {learnArticles.length} 篇文章分为 {topicGroups.length} 个专题：先把四柱与五行的坐标系搭起来，再进入十天干、十二地支与十神关系，最后是大运流年与常见题型。每篇都标明难度、所需时间与分析边界。</p>
             <div className="learning-hero-points">
-              <span><span aria-hidden="true">✓</span>方法论团队审核</span>
+              <span><Icon name="check" size={14} />方法论团队审核</span>
               <span><Icon name="shield" size={14} />不做确定性断言</span>
               <span><Icon name="document" size={14} />阅读位置自动记录</span>
             </div>
@@ -207,7 +207,7 @@ export function LearnList() {
             </div>
             <div className="learning-continue-side">
               <div className="learning-continue-meter"><span style={{ width: `${continueProgress}%` }} /></div>
-              <Link className="btn btn-primary" to={`/learn/${continueTarget.slug}`}>继续阅读 ›</Link>
+              <Link className="btn btn-primary" to={`/learn/${continueTarget.slug}`}>继续阅读 <Icon name="arrow" size={15} /></Link>
             </div>
           </div>
         </section>
@@ -226,7 +226,7 @@ export function LearnList() {
               { reason: '火占比仅 1.6% → 输出通道偏薄', title: '天干地支基础', slug: 'tiangan-dizhi' },
             ].map((r) => (
               <article className="learning-reco" key={r.slug}>
-                <p className="learning-reco-reason"><span aria-hidden="true">★</span>{r.reason}</p>
+                <p className="learning-reco-reason"><Icon name="star-filled" size={13} />{r.reason}</p>
                 <Link to={`/learn/${r.slug}`} className="learning-card">
                   <div className="learning-card-topline">
                     <span className="learning-category">为你推荐</span>
@@ -235,7 +235,7 @@ export function LearnList() {
                   </div>
                   <span className="learning-card-title">{r.title}</span>
                   <span className="learning-card-summary">匹配你盘面里的一项结构事实。</span>
-                  <div className="learning-card-foot">阅读 ›</div>
+                  <div className="learning-card-foot">阅读 <Icon name="arrow" size={13} /></div>
                 </Link>
               </article>
             ))}
@@ -322,7 +322,7 @@ export function LearnList() {
                           </div>
                           <span className="learning-card-title">{a.title}</span>
                           <span className="learning-card-summary">{a.summary}</span>
-                          <div className="learning-card-foot">{learnReadSet.has(a.slug) ? <span className="learning-read-flag"><span>✓</span>已读</span> : null}<span>阅读 ›</span></div>
+                          <div className="learning-card-foot">{learnReadSet.has(a.slug) ? <span className="learning-read-flag"><Icon name="check" size={12} />已读</span> : null}<span>阅读 <Icon name="arrow" size={13} /></span></div>
                         </Link>
                         <button
                           className="learning-fav learning-fav-float"
@@ -330,7 +330,7 @@ export function LearnList() {
                           aria-pressed={learnFavSet.has(a.slug)}
                           aria-label={learnFavSet.has(a.slug) ? `取消收藏 ${a.title}` : `收藏 ${a.title}`}
                           onClick={() => onClickFav(a)}
-                        >{learnFavSet.has(a.slug) ? '★' : '☆'}</button>
+                        >{learnFavSet.has(a.slug) ? <Icon name="star-filled" size={16} /> : <Icon name="star" size={16} />}</button>
                       </div>
                     ))}
                   </div>
@@ -365,7 +365,7 @@ export function LearnList() {
                   </div>
                   <span className="learning-card-title">{a.title}</span>
                   <span className="learning-card-summary">{a.summary}</span>
-                  <div className="learning-card-foot">{a.minutes} 分钟 · 阅读 ›</div>
+                  <div className="learning-card-foot">{a.minutes} 分钟 · 阅读 <Icon name="arrow" size={13} /></div>
                 </Link>
                 <button
                   className="learning-fav learning-fav-float in-compact"
@@ -373,10 +373,10 @@ export function LearnList() {
                   aria-pressed="true"
                   aria-label={`取消收藏 ${a.title}`}
                   onClick={() => onClickFav(a)}
-                >★</button>
+                ><Icon name="star-filled" size={16} /></button>
               </div>
             ))}
-            {learnFavSet.size === 0 && <p className="learning-empty" role="status">还没有收藏的文章，在卡片上点 ☆ 即可收藏。</p>}
+            {learnFavSet.size === 0 && <p className="learning-empty" role="status">还没有收藏的文章，在卡片上点星标即可收藏。</p>}
           </div>
         </section>
 

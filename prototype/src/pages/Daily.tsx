@@ -113,12 +113,12 @@ export function Daily() {
           <div className="daily-heading-meta">
             <div className="cal-wrap">
               <div className="date-stepper" role="group" aria-label="切换日期">
-                <button className="datebar-nav" type="button" aria-label="前一天" disabled={chipIndex <= 0} onClick={() => shiftDay(-1)}><span aria-hidden="true">‹</span></button>
+                <button className="datebar-nav" type="button" aria-label="前一天" disabled={chipIndex <= 0} onClick={() => shiftDay(-1)}><Icon name="back" size={14} /></button>
                 {/* 纯展示按钮：无日历面板，不带 haspopup/controls/expanded 等失真语义 */}
                 <button className="date-button" type="button">
                   <Icon name="calendar" /><span data-day-label>{selected.slice(5, 7)}月{selected.slice(8, 10)}日 · {dayLabel}</span>
                 </button>
-                <button className="datebar-nav" type="button" aria-label="后一天" disabled={chipIndex >= dayChips.length - 1} onClick={() => shiftDay(1)}><span aria-hidden="true">›</span></button>
+                <button className="datebar-nav" type="button" aria-label="后一天" disabled={chipIndex >= dayChips.length - 1} onClick={() => shiftDay(1)}><Icon name="arrow" size={14} /></button>
               </div>
             </div>
             <span className="daily-label"><Icon name="leaf" size={20} />每日指引</span>
@@ -126,7 +126,7 @@ export function Daily() {
         </section>
 
         <section className="paper-card datebar" aria-label="最近日期">
-          <button className="datebar-nav" type="button" aria-label="更早一周" disabled={chipIndex <= 0} onClick={() => shiftWeek(-1)}><span aria-hidden="true">‹</span></button>
+          <button className="datebar-nav" type="button" aria-label="更早一周" disabled={chipIndex <= 0} onClick={() => shiftWeek(-1)}><Icon name="back" size={14} /></button>
           {/* 普通工具组语义：多选钮用 aria-pressed 表达选中态，不再伪装 listbox */}
           <div className="datebar-scroll" role="group" aria-label="选择日期" data-strip>
             {dayChips.map((d) => (
@@ -146,7 +146,7 @@ export function Daily() {
               </button>
             ))}
           </div>
-          <button className="datebar-nav" type="button" aria-label="更晚一周" disabled={chipIndex >= dayChips.length - 1} onClick={() => shiftWeek(1)}><span aria-hidden="true">›</span></button>
+          <button className="datebar-nav" type="button" aria-label="更晚一周" disabled={chipIndex >= dayChips.length - 1} onClick={() => shiftWeek(1)}><Icon name="arrow" size={14} /></button>
         </section>
 
         <p className="sr-only" role="status" aria-live="polite" data-day-announce />
@@ -231,11 +231,11 @@ export function Daily() {
                 <h3>今天的一步</h3>
                 <p>从一个具体的小行动开始，做完就算。</p>
                 <button className="action-check" type="button" role="checkbox" aria-checked={actionDone} data-action-check key={selected} onClick={() => setDoneMap((m) => ({ ...m, [selected]: !m[selected] }))}>
-                  <span className="checkbox"><span aria-hidden="true">✓</span></span>
+                  <span className="checkbox"><Icon name="check" size={12} /></span>
                   <span className="ac-text" data-action-text>{selectedDay.actionText}</span>
                 </button>
                 <p className="action-status" role="status" aria-live="polite" data-action-status>
-                  {actionDone ? '已打卡，今天这一步完成了 ✓' : ''}
+                  {actionDone ? '已打卡，今天这一步完成了' : ''}
                 </p>
               </div>
             </section>
@@ -252,7 +252,7 @@ export function Daily() {
               <h3>这条指引对你有帮助吗？</h3>
               <div className="feedback-options" role="group" aria-label="指引反馈">
                 <button type="button" data-feedback="helpful" aria-pressed={feedback.marked === 'helpful'} onClick={() => sendFeedback('helpful')}><Icon name="thumb-up" size={15} />有帮助</button>
-                <button type="button" data-feedback="irrelevant" aria-pressed={feedback.marked === 'irrelevant'} onClick={() => sendFeedback('irrelevant')}><span aria-hidden="true">−</span>不相关</button>
+                <button type="button" data-feedback="irrelevant" aria-pressed={feedback.marked === 'irrelevant'} onClick={() => sendFeedback('irrelevant')}><Icon name="minus-circle" size={15} />不相关</button>
               </div>
               <p className="feedback-status" role="status" aria-live="polite" data-feedback-status>{feedback.label}</p>
             </section>
@@ -319,23 +319,23 @@ export function Daily() {
               <p className="ji-text">今天把上个月开起来的一个小项目收了尾，写完了总结，发出去之后心里踏实了。下午的会议没有发言，听别人讲。</p>
               <span className="ji-tools">
                 <button aria-label="编辑" onClick={() => stubAction('编辑')}><Icon name="edit" size={16} /></button>
-                <button aria-label="删除" onClick={() => stubAction('删除')}>×</button>
+                <button aria-label="删除" onClick={() => stubAction('删除')}><Icon name="close" size={16} /></button>
               </span>
             </li>
             <li className="journal-item">
               <span className="ji-date"><b>07月25日</b><em>庚子日</em></span>
               <p className="ji-text">早晨按昨天的清单把房间收拾了。把"想读的书"挪到了床头，今天翻了几页。</p>
-              <span className="ji-tools"><button aria-label="编辑" onClick={() => stubAction('编辑')}><Icon name="edit" size={16} /></button><button aria-label="删除" onClick={() => stubAction('删除')}>×</button></span>
+              <span className="ji-tools"><button aria-label="编辑" onClick={() => stubAction('编辑')}><Icon name="edit" size={16} /></button><button aria-label="删除" onClick={() => stubAction('删除')}><Icon name="close" size={16} /></button></span>
             </li>
             <li className="journal-item">
               <span className="ji-date"><b>07月24日</b><em>己亥日</em></span>
               <p className="ji-text">上午和团队对了一遍下半年要做的事，发现三件可以并行。两件砍掉。</p>
-              <span className="ji-tools"><button aria-label="编辑" onClick={() => stubAction('编辑')}><Icon name="edit" size={16} /></button><button aria-label="删除" onClick={() => stubAction('删除')}>×</button></span>
+              <span className="ji-tools"><button aria-label="编辑" onClick={() => stubAction('编辑')}><Icon name="edit" size={16} /></button><button aria-label="删除" onClick={() => stubAction('删除')}><Icon name="close" size={16} /></button></span>
             </li>
             <li className="journal-item">
               <span className="ji-date"><b>07月23日</b><em>戊戌日</em></span>
               <p className="ji-text">今天没怎么推进新东西，把昨天没想清楚的几个点重新画了一遍。</p>
-              <span className="ji-tools"><button aria-label="编辑" onClick={() => stubAction('编辑')}><Icon name="edit" size={16} /></button><button aria-label="删除" onClick={() => stubAction('删除')}>×</button></span>
+              <span className="ji-tools"><button aria-label="编辑" onClick={() => stubAction('编辑')}><Icon name="edit" size={16} /></button><button aria-label="删除" onClick={() => stubAction('删除')}><Icon name="close" size={16} /></button></span>
             </li>
           </ul>
           <button className="journal-more" type="button" data-journal-more onClick={() => stubAction('展开更早的记录')}>展开更早的记录</button>

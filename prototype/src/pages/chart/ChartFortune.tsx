@@ -76,9 +76,8 @@ export function ChartFortune() {
 
   return (
     <div className="container-page py-5">
-      <span className="eyebrow">大运流年</span>
       <h1 className="page-title text-ink mt-2 mb-1">大运流年</h1>
-      {/* 人物与口径展示，替代对用户无意义的盘面 ID */}
+      {/* 人物与口径展示，替代对用户无意义的盘面 ID（页头小字不复述 h1，防重复） */}
       <p className="text-base text-ink-secondary mb-5">林遥 · 乙木日主 · 基于扶抑法喜忌评估</p>
 
       <Card bordered padding="lg">

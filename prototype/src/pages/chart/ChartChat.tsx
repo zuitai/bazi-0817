@@ -435,7 +435,7 @@ export function ChartChat() {
         {/* 左栏：会话与报告导航（<1024px 收合） */}
         <aside className="hidden lg:flex flex-col gap-4 lg:sticky lg:top-24 lg:max-h-[calc(100vh-120px)] lg:overflow-y-auto lg:pr-1" id="ai-report-panel" aria-label="会话与报告导航">
           <Link className="inline-flex items-center gap-1 text-2xs text-green font-bold hover:text-green-deep" to="/chart/demo/report">
-            <span aria-hidden="true">‹</span>返回报告
+            <Icon name="back" size={14} />返回报告
           </Link>
 
           <section className="paper-card p-4">
@@ -451,7 +451,7 @@ export function ChartChat() {
             <h2 className="text-3xs font-ui tracking-widest text-ink-muted uppercase m-0">会话</h2>
             <span className="text-3xs text-ink-muted" id="session-count">{sessionList.length} 个会话</span>
           </div>
-          <button className="w-full min-h-btn-sm inline-flex items-center justify-center gap-1 rounded-sm border border-dashed border-green-line bg-transparent text-xs text-green font-bold cursor-pointer hover:border-green hover:bg-green-soft" id="new-session" type="button" onClick={newSession}><span aria-hidden="true">＋</span>新建会话</button>
+          <button className="w-full min-h-btn-sm inline-flex items-center justify-center gap-1 rounded-sm border border-dashed border-green-line bg-transparent text-xs text-green font-bold cursor-pointer hover:border-green hover:bg-green-soft" id="new-session" type="button" onClick={newSession}><Icon name="plus" size={14} />新建会话</button>
           <label className="sr-only" htmlFor="session-search">搜索会话标题</label>
           <input className="session-search w-full px-2 py-2 bg-paper-soft border border-control-border rounded-sm text-xs text-ink" id="session-search" type="search" placeholder="搜索会话标题" autoComplete="off" value={sessionSearch} onChange={(e) => setSessionSearch(e.target.value)} />
           <div className="flex flex-col gap-1" id="session-list">
@@ -583,7 +583,7 @@ export function ChartChat() {
                     ) : (
                       <>
                         {/* 流式正文：已生成部分实时上屏，光标示意输出中 */}
-                        <p className="leading-relaxed whitespace-pre-wrap">{replyText}<span className="text-green" aria-hidden="true">▍</span></p>
+                        <p className="leading-relaxed whitespace-pre-wrap">{replyText}<span className="inline-block w-0.5 h-[1.1em] bg-green align-middle motion-safe:animate-pulse" aria-hidden="true" /></p>
                         {/* 流式未完：文本下方轻占位条（替代原卡中卡骨架） */}
                         <div className="mt-3 space-y-2" aria-hidden="true">
                           <div className="h-3 rounded-sm bg-paper-sunk animate-pulse w-full" />
@@ -625,7 +625,7 @@ export function ChartChat() {
               <label className="sr-only" htmlFor="chat-message">继续追问</label>
               {/* Ctrl/Cmd+Enter 发送：收敛到 composer 自身的 onKeyDown，不再全局监听 */}
               <textarea id="chat-message" ref={inputRef} name="message" placeholder="接着问，或补充现实情况以获得更具体的建议……" aria-describedby="composer-help chat-feedback" maxLength={1000} required value={inputText} disabled={status === 'thinking' || status === 'growing'} onChange={(e) => setInputText(e.target.value)} onKeyDown={(e: ReactKeyboardEvent<HTMLTextAreaElement>) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send() } }} className="w-full min-h-[92px] p-3 rounded-sm border border-control-border bg-paper-soft text-sm text-ink leading-normal resize-y disabled:opacity-60 focus:border-green focus:outline-none focus:ring-3 ring-green-2/40" />
-              <p className="sr-only" id="composer-help">按 Ctrl / Cmd ＋ Enter 发送，生成过程中按 Esc 可中断。</p>
+              <p className="sr-only" id="composer-help">按 Ctrl / Cmd + Enter 发送，生成过程中按 Esc 可中断。</p>
               {/* 文案不暴露裸路由：指向右侧额度卡与定价页 */}
               <p className="composer-feedback text-2xs text-red mt-2 mb-0" id="chat-feedback" role="status" aria-live="polite">{quotaExhausted ? '本月追问额度已用完，可在右侧额度卡升级，或前往定价页了解加量包。' : ''}</p>
               {/* 附件回显：选中后展示文件名，可移除（原型不实际上传） */}
@@ -640,9 +640,9 @@ export function ChartChat() {
                 </div>
                 <div className="export-row flex gap-2">
                   {(status === 'thinking' || status === 'growing' || status === 'timeout') && (
-                    <button className="btn btn-small" id="stop-button" type="button" onClick={cancel}><span aria-hidden="true">×</span>中断生成</button>
+                    <button className="btn btn-small" id="stop-button" type="button" onClick={cancel}><Icon name="close" size={15} />中断生成</button>
                   )}
-                  <button className="btn btn-primary" id="send-button" type="submit" disabled={quotaExhausted || status === 'thinking' || status === 'growing' || !inputText.trim()}><span aria-hidden="true">›</span><span>发送</span></button>
+                  <button className="btn btn-primary" id="send-button" type="submit" disabled={quotaExhausted || status === 'thinking' || status === 'growing' || !inputText.trim()}><Icon name="arrow" size={14} /><span>发送</span></button>
                 </div>
               </div>
             </form>
@@ -694,7 +694,7 @@ export function ChartChat() {
                 <div className="fact-chip flex items-center gap-2 px-2 py-1.5 rounded-sm border border-line-soft bg-paper-soft text-2xs text-ink" key={j}><Icon name="document" size={13} className="shrink-0 text-ink-muted" /><span className="flex-1 min-w-0">{f}</span><button className="remove-fact shrink-0 w-5 h-5 grid place-items-center rounded-full border-0 bg-transparent text-ink-muted cursor-pointer hover:text-red hover:bg-red-soft" aria-label="删除" onClick={() => removeFact(j)}><Icon name="close" size={12} /></button></div>
               ))}
             </div>
-            <button className="add-fact mt-2 inline-flex items-center gap-1 px-2 py-1.5 rounded-sm border border-dashed border-green-line bg-transparent text-2xs text-green cursor-pointer hover:border-green hover:bg-green-soft" id="add-fact-button" type="button" aria-expanded={factEditorOpen} onClick={() => setFactEditorOpen((v) => !v)}><span aria-hidden="true">＋</span>添加现实情况</button>
+            <button className="add-fact mt-2 inline-flex items-center gap-1 px-2 py-1.5 rounded-sm border border-dashed border-green-line bg-transparent text-2xs text-green cursor-pointer hover:border-green hover:bg-green-soft" id="add-fact-button" type="button" aria-expanded={factEditorOpen} onClick={() => setFactEditorOpen((v) => !v)}><Icon name="plus" size={13} />添加现实情况</button>
             {factEditorOpen && (
               <div className="fact-editor mt-2 p-2 rounded-sm border border-line-soft bg-paper-sunk" id="fact-editor">
                 <label className="flow-root text-2xs text-ink-secondary mb-1" htmlFor="new-fact">新增一条</label>
@@ -720,7 +720,7 @@ export function ChartChat() {
             <div className="chat-quota-card rounded-md border border-gold-line bg-gold-soft p-3">
               <p className="m-0 text-2xs text-ink-secondary leading-relaxed">本月已用 <strong data-quota-used>{quotaUsed}</strong> / {quotaTotal} 次，剩余 <strong data-quota-left>{quotaRemaining}</strong> 次{quotaExhausted ? '（已用完）' : ''}</p>
               <p data-quota-note className="mt-1 mb-2 text-2xs text-ink-muted leading-relaxed">{chatMeta.quotaNote}</p>
-              {quotaExhausted ? <Link to="/pricing" className="text-2xs text-gold-text font-bold underline underline-offset-2">本月额度已用完 · 升级会员或加量包 →</Link> : <Link to="/pricing" className="text-2xs text-gold-text font-bold underline underline-offset-2">查看会员权益与加量包</Link>}
+              {quotaExhausted ? <Link to="/pricing" className="text-2xs text-gold-text font-bold underline underline-offset-2">本月额度已用完 · 升级会员或加量包 <Icon name="arrow" size={13} /></Link> : <Link to="/pricing" className="text-2xs text-gold-text font-bold underline underline-offset-2">查看会员权益与加量包</Link>}
             </div>
           </section>
         </aside>

@@ -36,7 +36,7 @@ export function CelebrityDetail() {
         <img className="decor-bamboo" src="/assets/bamboo.svg" alt="" />
         <div className="content-layer">
           <nav className="celeb-breadcrumb" aria-label="面包屑">
-            <Link to="/"><span aria-hidden="true">‹</span>首页</Link>
+            <Link to="/"><Icon name="back" size={12} />首页</Link>
             <span aria-hidden="true">/</span>
             <Link to="/celebrity">名人命盘库</Link>
             <span aria-hidden="true">/</span>
@@ -51,20 +51,20 @@ export function CelebrityDetail() {
                 ? '这位人物的完整命盘解读（四柱十神、五行占比、大运时间轴与结构观察）正在整理与核对中，暂不展示。我们不用其他人物的数据静默兜底。'
                 : '这个链接没有对应库内人物，请从列表中选择。'}
             </p>
-            <Link className="btn btn-primary" to="/celebrity"><span aria-hidden="true">‹</span> 返回名人命盘库</Link>
+            <Link className="btn btn-primary" to="/celebrity"><Icon name="back" size={15} /> 返回名人命盘库</Link>
           </div>
 
           {profile && (
             <nav className="celeb-neighbours" aria-label="人物导航">
               {prevProfile ? (
                 <Link className="celeb-neighbour celeb-neighbour-prev" to={`/celebrity/${prevProfile.slug}`}>
-                  <span aria-hidden="true">‹</span><small>上一位</small>
+                  <Icon name="back" size={14} /><small>上一位</small>
                   <strong>{prevProfile.name}</strong>
                   <span>{prevProfile.field} · {prevProfile.years}{!prevProfile.ready && ' · 整理中'}</span>
                 </Link>
               ) : (
                 <Link className="celeb-neighbour celeb-neighbour-prev" to="/celebrity">
-                  <span aria-hidden="true">‹</span><small>全部</small>
+                  <Icon name="back" size={14} /><small>全部</small>
                   <strong>{total} 位名人命盘库</strong>
                   <span>查看列表</span>
                 </Link>
@@ -72,13 +72,13 @@ export function CelebrityDetail() {
               <span className="celeb-position" data-celeb-position>{idx + 1} / {total}</span>
               {nextProfile ? (
                 <Link className="celeb-neighbour celeb-neighbour-next" to={`/celebrity/${nextProfile.slug}`}>
-                  <span aria-hidden="true">›</span><small>下一位</small>
+                  <Icon name="arrow" size={14} /><small>下一位</small>
                   <strong>{nextProfile.name}</strong>
                   <span>{nextProfile.field} · {nextProfile.years}{!nextProfile.ready && ' · 整理中'}</span>
                 </Link>
               ) : (
                 <Link className="celeb-neighbour celeb-neighbour-next" to="/celebrity">
-                  <span aria-hidden="true">›</span><small>全部</small>
+                  <Icon name="arrow" size={14} /><small>全部</small>
                   <strong>{total} 位名人命盘库</strong>
                   <span>查看列表</span>
                 </Link>
@@ -100,7 +100,7 @@ export function CelebrityDetail() {
       <img className="decor-bamboo" src="/assets/bamboo.svg" alt="" />
       <div className="content-layer">
         <nav className="celeb-breadcrumb" aria-label="面包屑">
-          <Link to="/"><span aria-hidden="true">‹</span>首页</Link>
+          <Link to="/"><Icon name="back" size={12} />首页</Link>
           <span aria-hidden="true">/</span>
           <Link to="/celebrity">名人命盘库</Link>
           <span aria-hidden="true">/</span>
@@ -203,7 +203,7 @@ export function CelebrityDetail() {
 
             <section className="celeb-card" aria-labelledby="celeb-luck-title">
               <h2 className="celeb-card-title" id="celeb-luck-title">
-                <span aria-hidden="true">⏱</span>大运时间轴
+                <Icon name="clock" size={16} />大运时间轴
               </h2>
               <div data-celeb-luck>
                 <ol className="celeb-luck-track">
@@ -225,7 +225,7 @@ export function CelebrityDetail() {
 
             <section aria-labelledby="celeb-observation-title">
               <h2 className="celeb-card-title" id="celeb-observation-title">
-                <span aria-hidden="true">▤</span>结构观察
+                <Icon name="chart" size={16} />结构观察
               </h2>
               <div className="celeb-observations" data-celeb-observations>
                 {d.observations.map((o, i) => (
@@ -256,7 +256,7 @@ export function CelebrityDetail() {
           <aside className="celeb-aside" aria-label="判断依据与史料">
             <section className="celeb-card">
               <h2 className="celeb-card-title">
-                <span aria-hidden="true">ℹ</span>为什么选这个人
+                <Icon name="info" size={16} />为什么选这个人
               </h2>
               <p className="celeb-why" data-celeb-why>{d.why}</p>
             </section>
@@ -312,7 +312,7 @@ export function CelebrityDetail() {
               </h2>
               <div className="celeb-cta">
                 <Link className="btn btn-primary" to="/chart/new"><Icon name="calendar" />创建我的命盘</Link>
-                <Link className="btn" to="/chart/demo"><span aria-hidden="true">›</span>打开我已有的命盘</Link>
+                <Link className="btn" to="/chart/demo"><Icon name="arrow" size={15} />打开我已有的命盘</Link>
                 <p>上面这一整套——四柱、藏干十神、五行占比、大运时间轴——用的是同一个排盘引擎。排盘在你的浏览器本地完成，出生信息不上传服务器。</p>
               </div>
             </section>
@@ -322,13 +322,13 @@ export function CelebrityDetail() {
         <nav className="celeb-neighbours" aria-label="人物导航">
           {prevProfile ? (
             <Link className="celeb-neighbour celeb-neighbour-prev" to={`/celebrity/${prevProfile.slug}`}>
-              <span aria-hidden="true">‹</span><small>上一位</small>
+              <Icon name="back" size={14} /><small>上一位</small>
               <strong>{prevProfile.name}</strong>
               <span>{prevProfile.field} · {prevProfile.years}{!prevProfile.ready && ' · 整理中'}</span>
             </Link>
           ) : (
             <Link className="celeb-neighbour celeb-neighbour-prev" to="/celebrity">
-              <span aria-hidden="true">‹</span><small>全部</small>
+              <Icon name="back" size={14} /><small>全部</small>
               <strong>{total} 位名人命盘库</strong>
               <span>查看列表</span>
             </Link>
@@ -336,13 +336,13 @@ export function CelebrityDetail() {
           <span className="celeb-position" data-celeb-position>{idx + 1} / {total}</span>
           {nextProfile ? (
             <Link className="celeb-neighbour celeb-neighbour-next" to={`/celebrity/${nextProfile.slug}`}>
-              <span aria-hidden="true">›</span><small>下一位</small>
+              <Icon name="arrow" size={14} /><small>下一位</small>
               <strong>{nextProfile.name}</strong>
               <span>{nextProfile.field} · {nextProfile.years}{!nextProfile.ready && ' · 整理中'}</span>
             </Link>
           ) : (
             <Link className="celeb-neighbour celeb-neighbour-next" to="/celebrity">
-              <span aria-hidden="true">›</span><small>全部</small>
+              <Icon name="arrow" size={14} /><small>全部</small>
               <strong>{total} 位名人命盘库</strong>
               <span>查看列表</span>
             </Link>

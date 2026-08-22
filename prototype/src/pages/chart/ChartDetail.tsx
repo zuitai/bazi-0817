@@ -70,15 +70,16 @@ export function ChartDetail() {
   /** 渲染单张洞察卡（Link 承载卡片样式，保持 SPA 导航） */
   const renderInsightCard = (it: ChartInsightItem, extraClass = '') => (
     <Link className={`insight-card${extraClass ? ` ${extraClass}` : ''}`} key={it.key} to={`/chart/demo/report?chapter=${it.chapter}`}>
+      {/* 洞察卡图标符号：mock 存 icon 名（mountain/scale/sun），渲染层统一 linear SVG（glyph 清零） */}
       <span className="insight-symbol" style={it.tone === 'red' ? { color: 'var(--red)' } : it.tone === 'gold' ? { color: 'var(--gold-text)' } : undefined}>
-        <span aria-hidden="true">{it.symbol}</span>
+        <Icon name={it.symbol} />
       </span>
       <div className="insight-copy">
         <h2>{it.title}</h2>
         <p>{it.text}</p>
         <span className="basis">{it.basis}</span>
       </div>
-      <span className="insight-arrow" aria-hidden="true">›</span>
+      <span className="insight-arrow"><Icon name="arrow" size={18} /></span>
     </Link>
   )
 
@@ -130,7 +131,7 @@ export function ChartDetail() {
                 </button>
                 <span className="hidden md:block basis-full" aria-hidden="true" />
                 <Link className="btn" to="/chart/new">
-                  <span aria-hidden="true">＋</span>创建新命盘
+                  <Icon name="plus" size={15} />创建新命盘
                 </Link>
                 <Link className="btn" to="/chart/demo/chat">
                   <Icon name="chat" />就这张盘追问
@@ -142,7 +143,7 @@ export function ChartDetail() {
                 <button type="button" className={`chart-person${activeIndex === 0 ? ' is-active' : ''}`} onClick={() => switchChart(0)} aria-pressed={activeIndex === 0}><b>示例用户</b><small>我的命盘 · 1990-06-15</small></button>
                 {/* 切换按钮的日期从 mock 读取，不写死——避免与 birthDate 修正后同屏矛盾 */}
                 <button type="button" className={`chart-person${activeIndex === 1 ? ' is-active' : ''}`} onClick={() => switchChart(1)} aria-pressed={activeIndex === 1}><b>示例伙伴</b><small>{charts[1].birthDate}</small></button>
-                <button type="button" className="chart-person is-add" onClick={() => navigate('/chart/new')}><b>＋</b><small>新建一份</small></button>
+                <button type="button" className="chart-person is-add" onClick={() => navigate('/chart/new')}><b className="self-center"><Icon name="plus" size={13} /></b><small>新建一份</small></button>
               </nav>
             </header>
 
@@ -249,7 +250,7 @@ export function ChartDetail() {
 
               <section className="paper-card panel" aria-labelledby="h-solar">
                 <h2 className="panel-title" id="h-solar">
-                  <span aria-hidden="true">⏱</span>排盘参数与真太阳时
+                  <Icon name="clock" className="text-ink-secondary" />排盘参数与真太阳时
                 </h2>
                 <dl className="param-list" data-solar-list>
                   <div className="param-row"><dt>出生日期</dt><dd>{chart.birthDate}</dd></div>
@@ -267,7 +268,7 @@ export function ChartDetail() {
 
             <section className="paper-card panel" data-luck-section aria-label="大运时间轴">
               <h2 className="panel-title">
-                <span aria-hidden="true">⏳</span>大运时间轴
+                <Icon name="clock" className="text-ink-secondary" />大运时间轴
                 <em className="tag-computed">实算</em>
               </h2>
               {/* 大运导语随盘读取 */}
@@ -323,7 +324,7 @@ export function ChartDetail() {
               <div className="insight-pair">
                 {renderInsightCard(chart.insightReminder)}
                 <Link className="insight-card action" to="/chart/new">
-                  <span className="insight-symbol"><span aria-hidden="true">＋</span></span>
+                  <span className="insight-symbol"><Icon name="plus" /></span>
                   <div className="insight-copy">
                     <h2>为家人或客户创建命盘</h2>
                     <p>填出生日期、时间与地点即可排盘，年度会员不限份数。已创建 4 份，都保存在你的账户里。</p>
@@ -391,7 +392,9 @@ export function ChartDetail() {
                     key={ch.no}
                     to={`/chart/demo/report?chapter=${ch.no}`}
                   >
-                    <span aria-hidden="true">{ch.read ? '✓' : ch.current ? '◐' : '○'}</span>
+                    <span aria-hidden="true">
+                      {ch.read ? <Icon name="check" /> : ch.current ? <Icon name="clock" /> : <Icon name="circle" />}
+                    </span>
                     <span>
                       <strong>{ch.no} · {ch.name}</strong>
                       <div style={{ fontSize: 'var(--text-3xs)', color: 'var(--ink-muted)' }}>{ch.time || '未读'}</div>

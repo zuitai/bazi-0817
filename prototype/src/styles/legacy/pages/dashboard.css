@@ -12,7 +12,7 @@
 .profile-summary strong{display:block;font-family:var(--serif);font-size:var(--text-xl);letter-spacing:.12em}
 .profile-summary small{display:block;color:var(--ink-muted);font-size:var(--text-2xs)}
 .profile-contact{margin:10px 0 0;display:grid;gap:2px;color:var(--ink-muted);font-family:var(--sans);font-size:var(--text-2xs)}
-.side-nav{position:relative;z-index:1;display:grid;gap:7px}.side-nav a{min-height:44px;padding:0 14px;display:flex;align-items:center;gap:13px;border:1px solid transparent;border-radius:7px;color:var(--ink-muted)}.side-nav a.active{border-color:var(--green-line-soft);background:rgba(232,239,233,.8);color:var(--green);font-weight:700}.side-nav svg{font-size:19px}.side-nav .nav-mark{width:20px;height:20px;display:grid;grid-template-columns:1fr 1fr;gap:3px}.side-nav .nav-mark i{background:currentColor;border-radius:1px}
+.side-nav{position:relative;z-index:1;display:grid;gap:7px}.side-nav a{min-height:44px;padding:0 14px;display:flex;align-items:center;gap:13px;border:1px solid transparent;border-left:3px solid transparent;border-radius:7px;color:var(--ink-muted)}/* 2026-08-22 侧栏当前项瘦身到「绿字+左侧 3px 绿条」两手段：取消浅绿底与描边，nav-mark 标记图标移除 */.side-nav a.active{border-color:transparent;border-left-color:var(--green);background:transparent;color:var(--green);font-weight:700}
 .plan-card{position:relative;z-index:2;margin-top:var(--space-6);padding:var(--space-4);border:1px solid var(--gold-line);border-radius:var(--radius-md);background:rgba(250,246,237,.92);font-size:var(--text-2xs)}
 .plan-card strong{display:block;font-family:var(--serif);font-size:var(--text-md)}
 .plan-card span{display:block;color:var(--ink-muted)}

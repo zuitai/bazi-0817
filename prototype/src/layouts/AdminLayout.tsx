@@ -51,7 +51,7 @@ export function AdminLayout() {
   }
 
   return (
-    <div className="min-h-screen flex bg-paper text-ink font-reading">
+    <div className="min-h-screen flex bg-paper text-ink font-reading admin-shell">
       {/* 左侧导航 */}
       <aside className="w-60 bg-paper-soft border-r border-line flex-shrink-0 flex flex-col">
         <div className="px-4 py-4 border-b border-line">

@@ -93,8 +93,8 @@
 .celeb-fold{margin-top:var(--space-4);border-top:1px solid var(--line-soft)}
 .celeb-fold>summary{min-height:var(--tap-min);display:flex;align-items:center;gap:var(--space-2);color:var(--green);font-family:var(--sans);font-size:var(--text-2xs);font-weight:700;cursor:pointer;list-style:none}
 .celeb-fold>summary::-webkit-details-marker{display:none}
-.celeb-fold>summary::after{content:"＋";font-weight:400}
-.celeb-fold[open]>summary::after{content:"－"}
+.celeb-fold>summary::after{content:"";width:7px;height:7px;margin-left:auto;border-right:1.5px solid var(--ink-muted);border-bottom:1.5px solid var(--ink-muted);transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.celeb-fold[open]>summary::after{transform:rotate(225deg) translateY(2px)}
 .celeb-fold>summary:hover{text-decoration:underline;text-underline-offset:3px}
 .celeb-fold>summary:focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px;border-radius:var(--radius-sm)}
 .celeb-fold .celeb-note{margin-top:0}

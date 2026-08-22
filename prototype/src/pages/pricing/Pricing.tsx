@@ -15,6 +15,7 @@ import { Card } from '../../components/ui/Card'
 import { Button } from '../../components/ui/Button'
 import { Badge } from '../../components/ui/Badge'
 import { toast } from '../../components/ui/Toast'
+import { Icon } from '../../components/ui/Icon'
 import { pricePlans, priceAddons, priceFAQ, priceBenefitMeta } from '../../mocks/pricing'
 import { meUser } from '../../mocks/me'
 
@@ -104,7 +105,7 @@ export function Pricing() {
               <ul className="space-y-2 mb-6 text-sm text-ink-secondary flex-1">
                 {plan.features.map((f) => (
                   <li key={f} className="flex gap-2">
-                    <span aria-hidden="true" className="text-green">✓</span>
+                    <Icon name="check" size={14} className="text-green" />
                     <span>{f}</span>
                   </li>
                 ))}
