@@ -2,11 +2,14 @@
 // 文件作用：合盘对比页（1:1 复刻旧项目 compatibility.html）
 // 使用方：  路由 /compat
 // 对外暴露：<Compat>
-// 纪律：    compat-shell / breadcrumb / compat-head / compat-pickers / picker-field / swap-btn / compat-grid / chart-card / pillars / pillar / pillar-pair / compare-grid / compare-card / compat-note 全部 1:1 复刻；
+// 纪律：    compat-shell / breadcrumb / compat-head / compat-pickers / picker-field / swap-btn / compat-grid / chart-card / pillars / pillar / pillar-pair / compare-grid / compare-card 全部 1:1 复刻；
 //           四柱 / 月令 / 五行条随所选人物联动（数据真源 mocks/compat.ts）；
 //           柱区十神与对照卡依据用 shiShen 真算（天干五行阴阳推导），
 //           不顶着「实算」招牌放错数据；总评分数为示意，徽标标「示例」；
-//           左右下拉禁止选同一人（toast 提示）
+//           左右下拉禁止选同一人（toast 提示）；
+//           信息减负（2026-08-22 六律）：合盘总评卡前置到选择器之后（律四结论先行）；
+//           每张命盘卡五行条收进 FoldNote 默认折叠（律三，展开可达功能不减）；
+//           分析边界长文收进 FoldNote 默认折叠（律一/律三）
 // ============================================================
 
 import { useState } from 'react'
@@ -19,6 +22,7 @@ import {
 import { Icon } from '../components/ui/Icon'
 import { UnlockGuideModal } from '../components/ui/UnlockGuideModal'
 import { Button } from '../components/ui/Button'
+import { FoldNote } from '../components/ui/FoldNote'
 import { toast } from '../components/ui/Toast'
 
 const relationMap: Record<string, string> = {
@@ -209,15 +213,19 @@ export function Compat() {
           <div className="fact"><dt>出生</dt><dd>{p.birth}{p.place ? ` · ${p.place}` : ''}</dd></div>
           <div className="fact"><dt>主题</dt><dd>{p.theme}</dd></div>
         </dl>
-        <div className="element-bars" aria-label="五行结构（示意占比）">
-          {p.elements.map((r) => (
-            <div className={`eb-row ${elementClass(r.e)}`} key={r.e}>
-              <span>{r.e}</span>
-              <span className="eb-track"><i className="eb-fill" style={{ width: `${r.v}%` }} /></span>
-              <span className="eb-num">{r.v}%</span>
-            </div>
-          ))}
-        </div>
+        {/* 律三：五行条收进折叠块默认收起（展开可达，功能不减）——四柱与事实是本卡主体，
+            五行占比属细节数据，不与其抢视觉权重 */}
+        <FoldNote title="五行明细" className="element-fold">
+          <div className="element-bars" aria-label="五行结构（示意占比）">
+            {p.elements.map((r) => (
+              <div className={`eb-row ${elementClass(r.e)}`} key={r.e}>
+                <span>{r.e}</span>
+                <span className="eb-track"><i className="eb-fill" style={{ width: `${r.v}%` }} /></span>
+                <span className="eb-num">{r.v}%</span>
+              </div>
+            ))}
+          </div>
+        </FoldNote>
       </section>
     )
   }
@@ -249,7 +257,7 @@ export function Compat() {
             const t = leftId
             setLeftId(rightId)
             setRightId(t)
-          }}>⇄</button>
+          }}><Icon name="swap" /></button>
           <div className="picker-field">
             <label htmlFor="compat-right">右盘</label>
             <select id="compat-right" value={rightId} onChange={(e) => pickSide('right', e.target.value)}>
@@ -260,12 +268,8 @@ export function Compat() {
           </div>
         </div>
 
-        <div className="compat-grid">
-          {renderChart(left)}
-          {renderChart(right)}
-        </div>
-
-        {/* ===== 合盘总评：大分数 + 六维雷达图（数据真源来自 mocks/compat） ===== */}
+        {/* ===== 合盘总评（律四结论前置）：大分数 + 六维雷达图先于命盘原始数据出现，
+             用户先拿到结论，再向下翻看两盘的结构明细（数据真源来自 mocks/compat） ===== */}
         <section className="paper-card panel" aria-labelledby="rating-title">
           <h2 className="panel-title flex items-center gap-2" id="rating-title">
             <Icon name="star" size={20} className="shrink-0 text-gold-text" />合盘总评
@@ -303,12 +307,19 @@ export function Compat() {
               </div>
             </div>
           </div>
-          {/* 融合免责：本页唯一的结构倾向免责，避免与下方「结构对照」重复 */}
-          <p className="compat-note">
-            <strong>分析边界：</strong>
-            评分与雷达图是双方四柱、月令与五行结构做生克映射后的协调倾向，仅作结构性的参照，不用于判断「合不合」，不作预测，也不作为感情、关系或任何人生决策的依据。关系走向取决于现实里的沟通、选择与共同经营，同一组结构可以走成完全不同的两个人。
-          </p>
+          {/* 律一/律三：分析边界长文（约 120 字）收进 FoldNote 默认折叠——本页唯一结构倾向免责，
+              展开可达；避免大段灰字常驻正文流 */}
+          <FoldNote title="分析边界" className="mt-4">
+            <p>
+              评分与雷达图是双方四柱、月令与五行结构做生克映射后的协调倾向，仅作结构性的参照，不用于判断「合不合」，不作预测，也不作为感情、关系或任何人生决策的依据。关系走向取决于现实里的沟通、选择与共同经营，同一组结构可以走成完全不同的两个人。
+            </p>
+          </FoldNote>
         </section>
+
+        <div className="compat-grid">
+          {renderChart(left)}
+          {renderChart(right)}
+        </div>
 
         <section className="paper-card panel" aria-labelledby="compare-title">
           <h2 className="panel-title" id="compare-title">

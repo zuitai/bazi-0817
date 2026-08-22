@@ -13,7 +13,7 @@ import { LanguageSwitcher } from '../components/ui/LanguageSwitcher'
 import { ToastHost, toast } from '../components/ui/Toast'
 import { useOverlay } from '../components/ui/useOverlay'
 
-type RouteKey = 'home' | 'chart' | 'report' | 'daily' | 'learn' | 'create' | 'ai' | 'compat' | 'dashboard'
+type RouteKey = 'home' | 'chart' | 'report' | 'fortune' | 'daily' | 'learn' | 'create' | 'ai' | 'compat' | 'dashboard'
 
 type RouteItem = {
   key: RouteKey
@@ -26,6 +26,9 @@ type RouteItem = {
 const primaryItems: RouteItem[] = [
   { key: 'chart', label: '命盘', shortLabel: '命盘', to: '/chart/demo', icon: 'user' },
   { key: 'report', label: '报告', shortLabel: '报告', to: '/chart/demo/report', icon: 'document' },
+  // 大运流年：信息减负律五补入（原全站无入口的孤儿页 ChartFortune 的第 1 个入口；
+  // 第 2 入口由 G3 批在 ChartDetail 动作区补）。放在「报告」之后，与命盘域聚组。
+  { key: 'fortune', label: '大运流年', shortLabel: '大运', to: '/chart/demo/fortune', icon: 'chart' },
   { key: 'daily', label: '每日指引', shortLabel: '每日', to: '/daily', icon: 'leaf' },
   { key: 'learn', label: '学习中心', shortLabel: '学习', to: '/learn', icon: 'book' },
 ]
@@ -40,6 +43,8 @@ const drawerItems: RouteItem[] = [
 ]
 
 // 移动端保持旧版的四个一级入口，报告与其他入口放在抽屉中。
+// 大运流年不进底部 4-tab：UI 规范 §2 定死「移动端底部 4-tab」布局与节奏，
+// 加第 5 项会破坏既定规格；移动端经抽屉（drawerItems 已含）可达，满足律五「至少 2 入口」。
 const bottomItems: RouteItem[] = [
   { key: 'home', label: '首页', shortLabel: '首页', to: '/', icon: 'mountain' },
   { key: 'chart', label: '命盘', shortLabel: '命盘', to: '/chart/demo', icon: 'user' },
@@ -59,6 +64,8 @@ function isCurrentRoute(key: RouteKey, pathname: string) {
   if (key === 'home') return pathname === '/'
   if (key === 'chart') return pathname.startsWith('/chart/') && !pathname.includes('/report') && !pathname.includes('/chat') && !pathname.includes('/fortune') && pathname !== '/chart/new'
   if (key === 'report') return pathname.startsWith('/chart/') && pathname.includes('/report')
+  // 大运流年与「命盘」「报告」同级互斥：chart 分支已排除 /fortune，这里认领自己的路由
+  if (key === 'fortune') return pathname.startsWith('/chart/') && pathname.includes('/fortune')
   if (key === 'daily') return pathname === '/daily'
   if (key === 'learn') return pathname === '/learn' || pathname.startsWith('/learn/')
   if (key === 'create') return pathname === '/chart/new'

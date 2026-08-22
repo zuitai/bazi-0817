@@ -9,9 +9,17 @@
 //           禁止直通生成（老板拍板项，见 docs/决策/2026-08-21）；
 //           状态机四态：locked / generating / done / error，失败可重试；
 //           页头展示人物与日主口径，不暴露对用户无意义的盘面 ID
+// 信息减负（G3，2026-08-22）：① 补面包屑（律五·二级页一律有返回路径，
+//           与 ChartDetail/CelebrityDetail 等二级页同款模式）；
+//           ② 解锁入口 3 处同指一个弹窗收敛为 1 主（会员区「解锁完整解读」primary）
+//           + 1 辅（流年卡头文字链接），「了解会员」第 3 入口删除（律二）；
+//           ③ 完成态页尾免责行删除（全局页脚已有，律一）；
+//           ④ 大运序列已对齐 mocks/report.ts 的正确逆排（辛未/庚午/己巳/戊辰/丁卯…，
+//           3 岁起运，见 fortune.ts 头注释）。
 // ============================================================
 
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Card } from '../../components/ui/Card'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
@@ -76,6 +84,14 @@ export function ChartFortune() {
 
   return (
     <div className="container-page py-5">
+      {/* 律五·路径闭环：二级页面包屑（与其他二级页同款模式，上级「我的命盘」即可返回） */}
+      <nav className="flex items-center gap-2 mb-4 text-2xs text-ink-muted" aria-label="面包屑">
+        <Link className="hover:text-green" to="/">首页</Link>
+        <span aria-hidden="true">/</span>
+        <Link className="hover:text-green" to="/chart/demo">我的命盘</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">大运流年</span>
+      </nav>
       <h1 className="page-title text-ink mt-2 mb-1">大运流年</h1>
       {/* 人物与口径展示，替代对用户无意义的盘面 ID（页头小字不复述 h1，防重复） */}
       <p className="text-base text-ink-secondary mb-5">林遥 · 乙木日主 · 基于扶抑法喜忌评估</p>
@@ -91,7 +107,7 @@ export function ChartFortune() {
           <div className="absolute left-2 md:left-4 top-0 bottom-0 w-px bg-green-line opacity-40" />
           <div className="space-y-3">
             {fortuneSteps.map((s, i) => {
-              /* 当前步（第 3 步 23–32 岁，与命盘详情 luck-track 的「现在」同口径）：
+              /* 当前步（第 3 步 23–32 岁，与 report.ts 林遥统一盘叙事同口径）：
                  选中态纪律——绿描边 + 浅绿底 + 标签 700，其余步减淡为 muted（律四锚点强调） */
               const isNow = i === 2
               return (
@@ -123,7 +139,14 @@ export function ChartFortune() {
       <Card padding="lg" className="mt-4">
         <div className="section-heading">
           <h2 className="section-title">流年（近 12 年）</h2>
-          <Button variant="locked" size="sm" onClick={handleUnlockClick}>AI 深度解读（会员）</Button>
+          {/* 律二·辅入口：流年卡头降为文字链接（第 3 级操作形态），与会员区主按钮同指一个解锁弹窗 */}
+          <button
+            type="button"
+            className="inline-flex items-center gap-1 min-h-11 text-2xs text-green underline underline-offset-4 hover:text-green-2"
+            onClick={handleUnlockClick}
+          >
+            <LockIcon size={12} />AI 深度解读 · 会员
+          </button>
         </div>
         <div className="grid grid-cols-3 md:grid-cols-6 gap-2">
           {liunianList.map((ln) => (
@@ -186,9 +209,7 @@ export function ChartFortune() {
                 </li>
               ))}
             </ul>
-            <p className="text-2xs text-ink-muted border-t border-line-soft pt-3">
-              以上为原型示意占位；实际为 AI 深度解读，仅供娱乐参考，不构成医疗、投资、法律或婚恋决策建议。
-            </p>
+            {/* G3（律一）：页尾免责删除——标准免责句只保留全局页脚（UserLayout）一处 */}
           </div>
         )}
 
@@ -199,10 +220,10 @@ export function ChartFortune() {
               会员可解锁近 12 年流年与 8 步大运的逐段深度解读：结合喜用神、十神结构与现实节奏，给出方向性提示，不作为固定结论。
             </p>
             <div className="flex flex-wrap gap-2">
-              <Button variant="locked" size="sm" onClick={handleUnlockClick}>
+              {/* 律二·一屏一主：本页唯一 primary（同目标 3 入口收敛后）；仍先弹窗、确认后才生成 */}
+              <Button variant="primary" size="sm" onClick={handleUnlockClick}>
                 解锁完整解读
               </Button>
-              <Button variant="ghost" size="sm" onClick={handleUnlockClick}>了解会员</Button>
             </div>
           </div>
         )}

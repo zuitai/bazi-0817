@@ -7,7 +7,10 @@
 //           当前会员档位动态读 meUser.membership（兼容任意值）：命中的档卡标
 //           「当前方案」徽标、CTA 改「续费」；价格数字用 sr-only 文本 + aria-hidden
 //           视觉层的结构承载（裸 span aria-label 在部分读屏下不稳定）；
-//           禁裸 hex，颜色/字号全走设计令牌；免责不承诺、不绝对化。
+//           禁裸 hex，颜色/字号全走设计令牌；免责不承诺、不绝对化；
+//           信息减负批次G2（2026-08-22）：购买入口收敛——三档中仅推荐档（recommended 真源）
+//           保留 primary，另两档降描边；「演示不扣款」提示全页仅保留底部 CTA 旁一处；
+//           页内免责句删除（全局页脚已有同一句，律一）。
 // ============================================================
 
 import { Link } from 'react-router-dom'
@@ -115,7 +118,9 @@ export function Pricing() {
                 ))}
               </ul>
               <Button
-                variant={plan.key === 'free' ? 'secondary' : 'primary'}
+                /* 信息减负批次G2（律二）：三档中只有推荐档（视觉重心，真源 recommended）保留 primary，
+                   另两档降描边；底部大 CTA 在另一屏，与本区不并排抢焦 */
+                variant={plan.recommended ? 'primary' : 'secondary'}
                 fullWidth
                 size="lg"
                 onClick={() => handleUpgrade(isCurrentPlan ? `续费${plan.name}` : plan.name)}
@@ -138,8 +143,9 @@ export function Pricing() {
       {/* ============ 追问加量包 ============ */}
       <section className="mt-12" aria-labelledby="addons-title">
         <h2 className="text-2xl text-center mb-2" id="addons-title">追问加量包</h2>
+        {/* 信息减负批次G2（律一）：「演示不扣款」全页只保留底部 CTA 旁一处，此处只说加量包本身 */}
         <p className="text-center text-sm text-ink-muted mb-6">
-          当本月 {priceBenefitMeta.chatMonthly} 次 AI 追问用完，可小额叠加；演示环境不产生真实扣款，叠加后追问额度立即可用。
+          当本月 {priceBenefitMeta.chatMonthly} 次 AI 追问用完，可小额叠加；叠加后追问额度立即可用。
         </p>
         <div className="grid gap-4 sm:grid-cols-3">
           {priceAddons.map((addon) => (
@@ -183,9 +189,8 @@ export function Pricing() {
             升级会员
           </Button>
         </div>
-        <p className="mt-4 text-xs text-ink-muted">
-          所有命理内容仅供娱乐参考，不构成医疗、投资、法律或婚恋决策建议。
-        </p>
+        {/* 信息减负批次G2（律一）：页内免责句删除——全局页脚（UserLayout）已固定同一句；
+            「演示不扣款」提示全页仅保留本处一句 */}
       </section>
     </main>
   )

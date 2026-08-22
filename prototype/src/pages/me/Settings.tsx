@@ -5,7 +5,10 @@
 // 纪律：    shell 复用 Me.tsx 的 dashboard-shell/profile-sidebar/dashboard-main；
 //           所有可写表单状态用 useState 本地，不改任何全局；开关用 role=switch + aria-checked；
 //           本页局部样式在 styles/legacy/account.css §10（原组件内 <style> 已迁出，取值走 token）；
-//           开关切换 toast 必须带上开关名；危险操作走 ConfirmModal 二次确认
+//           开关切换 toast 必须带上开关名；危险操作走 ConfirmModal 二次确认；
+//           信息减负（2026-08-22 六律）：页尾 90 字隐私声明收进 FoldNote 默认折叠（律三）；
+//           改密 hint 保留内联短句 + title 悬浮展开（≤40 字合规）；
+//           侧栏补「一行状态+链接」plan-card（与 Me/Orders 三页统一形态）
 // ============================================================
 
 import { useState } from 'react'
@@ -15,9 +18,17 @@ import { meLoginDevices, meNotificationSettings, meDataExport, meAccountDanger }
 import { Button } from '../../components/ui/Button'
 import { Input } from '../../components/ui/Input'
 import { ConfirmModal } from '../../components/ui/ConfirmModal'
+import { FoldNote } from '../../components/ui/FoldNote'
 import { toast } from '../../components/ui/Toast'
 import { Icon } from '../../components/ui/Icon'
 import { LockIcon } from '../../components/ui/LockIcon'
+
+// 会员档文案：与 Me/Orders 两页同一推导口径（monthly=月度 / yearly=年度）
+const PLAN_NAME: Record<string, string> = {
+  free: '未订阅',
+  monthly: '月度会员',
+  yearly: '年度会员',
+}
 
 export function Settings() {
   // 账户信息「修改」按钮：真实编辑不在此批，仅 toast 反馈
@@ -95,6 +106,17 @@ export function Settings() {
           <Link to="/me/orders"><Icon name="briefcase" />订单与额度</Link>
           <Link className="active" aria-current="page" to="/me/settings"><Icon name="gear" />设置与隐私</Link>
         </nav>
+        {/* 三页侧栏统一（2026-08-22 信息减负）：补「一行状态+链接」plan-card，
+            形态与改后的 Me/Orders 一致（本页无其他会员展示处，带有效期） */}
+        <div className="plan-card">
+          <strong>{PLAN_NAME[meUser.membership] ?? '未订阅'}</strong>
+          {meUser.membership !== 'free' && (
+            <span>有效期至 <time dateTime={meUser.membershipExpireAt}>{meUser.membershipExpireAt}</time></span>
+          )}
+          <div className="plan-actions">
+            <Link className="btn btn-small" to="/pricing">查看权益</Link>
+          </div>
+        </div>
       </aside>
 
       <main className="dashboard-main">
@@ -165,7 +187,8 @@ export function Settings() {
               </div>
               <div className="settings-form-field">
                 <Button variant="secondary" onClick={changePwd}>更新密码</Button>
-                <p className="settings-form-hint">更新后，其它已登录设备需重新验证。</p>
+                {/* 律三：短句（14 字 ≤ 40）内联合规；悬浮 title 提供展开后的完整口径 */}
+                <p className="settings-form-hint" title="更新后，其它已登录设备需重新验证；敏感操作（改密、注销）会再次要求输入密码。">更新后，其它已登录设备需重新验证。</p>
               </div>
             </div>
 
@@ -210,9 +233,12 @@ export function Settings() {
                 </li>
               ))}
             </ul>
-            <p className="settings-footer-note">
-              排盘在你的浏览器本地完成，出生信息仅保存在你的浏览器中、不上传服务器；账户数据仅用于产品功能，不用于广告或第三方售卖。匿名调研授权默认关闭，需你主动开启。
-            </p>
+            {/* 律三：90 字隐私声明收进 FoldNote 默认折叠（展开可达，不再常驻正文流） */}
+            <FoldNote title="数据与隐私说明">
+              <p>
+                排盘在你的浏览器本地完成，出生信息仅保存在你的浏览器中、不上传服务器；账户数据仅用于产品功能，不用于广告或第三方售卖。匿名调研授权默认关闭，需你主动开启。
+              </p>
+            </FoldNote>
           </section>
 
           {/* 数据导出 */}

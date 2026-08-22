@@ -1,6 +1,8 @@
 /* ============================================================
    文件作用：复刻参考 —— 合盘对比页（compatibility.html）的 <style> 块
    真源：    D:\命理项目重构\compatibility.html
+   变更：    2026-08-22 信息减负 G5——总评卡前置（律四）、五行条/分析边界改走公共
+             FoldNote（compat-note 选择器删除、element-fold 折叠块间距新增）
    ============================================================ */
 
 .compat-shell{margin:0 auto;padding:var(--space-6) 0 var(--space-12);position:relative}
@@ -49,8 +51,10 @@
 .compare-card h3 .icon{width:18px;height:18px;color:var(--green)}
 .compare-card p{margin:0 0 var(--space-3);color:var(--ink-secondary);font-size:var(--text-xs);line-height:var(--leading-normal)}
 .compare-basis{margin:0;padding-top:var(--space-2);border-top:1px solid var(--line-soft);color:var(--ink-muted);font-size:var(--text-3xs);line-height:var(--leading-snug)}
-.compat-note{margin-top:var(--space-5);padding:var(--space-3) var(--space-4);border-left:3px solid var(--green);background:var(--green-soft);color:var(--ink-secondary);font-size:var(--text-2xs);line-height:var(--leading-normal)}
-.compat-note strong{color:var(--green)}
+/* 2026-08-22 信息减负 G5：五行条收进 FoldNote（律三），原平铺 compat-note 免责长文
+   一并改走公共 fold-note 组件（其样式在 components.css），compat-note 选择器已随之移除 */
+.element-fold{margin-top:var(--space-4)}
+.element-fold .element-bars{margin-top:var(--space-2)}
 
 @media(max-width:1023px){
   .compat-pickers{grid-template-columns:1fr;align-items:stretch}

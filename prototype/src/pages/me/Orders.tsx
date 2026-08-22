@@ -1,10 +1,14 @@
 // ============================================================
 // 文件作用：用户视角「订单与额度」页（/me/orders）—— 订阅卡 + 追问额度 + 订单历史 + 发票申请
-// 使用方：  路由 /me/orders（由批次 5b 接入路由）
+// 使用方：  路由 /me/orders
 // 对外暴露：<Orders>
 // 纪律：    shell 复用 Me.tsx 的 dashboard-shell/profile-sidebar/dashboard-main；
 //           侧栏当前项=订单与额度；数据来自 mocks/meorders.ts 与 mocks/me.ts；
-//           额度进度条带 aria-valuenow（无障碍）；AI 用量措辞不绝对化
+//           额度进度条带 aria-valuenow（无障碍）；AI 用量措辞不绝对化；
+//           信息减负（2026-08-22 六律）：会员有效期仅「当前套餐」卡一处主展示（律一），
+//           侧栏简化为一行状态+链接（无日期）、头部徽章删除；
+//           侧栏双按钮同指 /pricing 合并为 1 个（律二）；
+//           侧栏形态与 Me/Settings 统一（一行状态+单链接）
 // ============================================================
 
 import { useState } from 'react'
@@ -52,6 +56,8 @@ export function Orders() {
           <div className="profile-contact">
             <span>138****6027</span>
             <span data-account-email>{meUser.email}</span>
+            {/* 三页侧栏一致（Me/Settings 同款）：注册时间对齐 */}
+            <span>注册于 <time dateTime="2026-04-02">2026-04-02</time></span>
           </div>
         </div>
         <nav className="side-nav" aria-label="账户导航">
@@ -63,16 +69,13 @@ export function Orders() {
           <Link className="active" aria-current="page" to="/me/orders"><Icon name="briefcase" />订单与额度</Link>
           <Link to="/me/settings"><Icon name="gear" />设置与隐私</Link>
         </nav>
+        {/* 侧栏会员行去重（律一）：有效期主展示在页内「当前套餐」卡，这里只留一行状态+链接；
+            原「查看权益 / 管理订阅」双按钮同指 /pricing，合并为 1 个（律二），
+            「管理订阅」的完整入口在下方当前套餐卡内 */}
         <div className="plan-card">
           <strong>{activePlan}</strong>
-          {isFree ? (
-            <span>当前无生效订阅</span>
-          ) : (
-            <span>有效期至 <time dateTime={expireAt}>{expireAt}</time></span>
-          )}
           <div className="plan-actions">
             <Link className="btn btn-small" to="/pricing">查看权益</Link>
-            <Link className="btn btn-small" to="/pricing">管理订阅</Link>
           </div>
         </div>
       </aside>
@@ -96,10 +99,7 @@ export function Orders() {
               <h1>订单与额度</h1>
               <p>管理你的订阅套餐、AI 追问额度与历史订单。</p>
             </div>
-            <span className="meta-badge">
-              <Icon name="check" size={13} />{activePlan}
-              {!isFree && ` · 有效期至 ${expireAt}`}
-            </span>
+            {/* 头部会员徽章已删（律一）：套餐与有效期由「当前套餐」卡单处展示 */}
           </header>
 
           {/* 订阅 / 会员卡 */}

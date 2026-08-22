@@ -52,10 +52,10 @@
 .switch-input:checked+.switch-track{background:var(--green)}
 .switch-input:checked+.switch-track::after{transform:translateX(23px)}
 .switch-input:focus-visible+.switch-track{outline:3px solid rgba(31,101,75,.32);outline-offset:3px}
-.solar-note{margin:13px 0 22px;padding:14px 15px;display:grid;grid-template-columns:39px 1fr;gap:12px;align-items:center;border:1px solid var(--gold-line);border-radius:var(--radius-md);background:rgba(252,247,235,.6)}
-.solar-note .icon{font-size:var(--text-2xl);color:var(--gold-text)}
-.solar-note strong{display:block;font-size:var(--text-sm)}
-.solar-note span{color:var(--ink-muted);font-size:var(--text-2xs);line-height:1.55}
+/* 信息减负批次G2：原 .solar-note 常驻两行说明卡已改 FoldNote（公共件，样式在 components.css）；
+   此处新增表单尾第三级文字链接（名人命盘参考降级承载，律二） */
+.form-text-link{display:inline-flex;align-items:center;min-height:var(--tap-min);color:var(--green);font-family:var(--sans);font-size:var(--text-xs);font-weight:700}
+.form-text-link:hover{text-decoration:underline;text-underline-offset:4px}
 fieldset{min-width:0;margin:0 0 var(--space-6);padding:0;border:0}
 legend{margin-bottom:var(--space-2);font-family:var(--serif);font-size:var(--text-md);font-weight:700;letter-spacing:.04em}
 .accuracy-options{display:grid;grid-template-columns:repeat(3,1fr);overflow:hidden;border:1px solid var(--line);border-radius:var(--radius-md)}
@@ -132,5 +132,5 @@ fieldset[data-disabled="true"] .accuracy-options{opacity:.5}
 .preview-boundary{margin:var(--space-3) 0 0;color:var(--ink-muted);font-size:var(--text-2xs);line-height:var(--leading-snug)}
 .preview-warning{margin:var(--space-3) 0 0;padding:var(--space-2) var(--space-3);border:1px solid var(--gold-line);border-radius:var(--radius-sm);background:var(--gold-soft);color:var(--gold-text);font-size:var(--text-2xs);line-height:var(--leading-snug)}
 @media(max-width:1023px){.onboarding-content{max-width:760px}.onboarding-layout{grid-template-columns:1fr}.onboarding-guide{position:static}}
-@media(max-width:767px){.onboarding-page{padding-bottom:84px}.onboarding-main{padding:18px 0 28px}.flow-progress{display:none}.page-heading{text-align:center}.field-row,.topic-options{grid-template-columns:1fr}.desktop-form-actions{display:none}.form-footnote{text-align:center}.create-context{align-items:flex-start}.create-context .btn{width:auto}.onboarding-actions{position:fixed;left:0;right:0;bottom:0;z-index:25;display:grid;grid-template-columns:1fr 1.2fr;gap:12px;padding:13px 14px calc(13px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:rgba(250,246,237,.97);backdrop-filter:blur(14px)}.onboarding-actions .btn{min-width:0}}
+@media(max-width:767px){.onboarding-page{padding-bottom:84px}.onboarding-main{padding:18px 0 28px}.flow-progress{display:none}.page-heading{text-align:center}.field-row,.topic-options{grid-template-columns:1fr}.desktop-form-actions{display:none}.form-footnote{text-align:center}.create-context{align-items:flex-start}.create-context .btn{width:auto}.onboarding-actions{position:fixed;left:0;right:0;bottom:0;z-index:25;display:grid;grid-template-columns:1fr;gap:12px;padding:13px 14px calc(13px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:rgba(250,246,237,.97);backdrop-filter:blur(14px)}.onboarding-actions .btn{min-width:0}}
 @media(max-width:479px){.form-card{padding:20px 15px}.accuracy-options{grid-template-columns:1fr}.accuracy-option{border-right:0;border-bottom:1px solid var(--line)}.accuracy-option:last-child{border-bottom:0}.accuracy-content{min-height:58px;text-align:left;padding-inline:14px}.accuracy-option small{white-space:normal}}

@@ -2,13 +2,17 @@
    文件作用：复刻参考 —— 每日指引页（daily.html）的 <style> 块
    真源：    D:\命理项目重构\daily.html (174 行)
    用途：    由 prototype/src/index.css 导入，运行时复用旧版页面样式
+   变更：    2026-08-22 信息减负 G5——「今天的一步」并入「坚持记录」卡（action-card 卡级
+             规则删除、keep-lead 小节引导句新增）、91 格热力缩为近 30 天（.heatmap.is-month、
+             heat-months 月份刻度删除）、页头 streak-inline 徽章删除（数字归一）、
+             由来说明折叠块 .reason-fold 新增
    ============================================================ */
 
-.daily-main{padding:30px 0 50px;position:relative}.daily-content{max-width:1240px;margin:0 auto}.greeting{display:grid;grid-template-columns:1fr auto;align-items:end;gap:20px;margin:0 0 18px}.greeting h1{margin:0;font-family:var(--serif);font-size:var(--text-3xl);letter-spacing:.08em}.greeting p{margin:8px 0 0;color:var(--ink-muted);font-size:var(--text-xs);letter-spacing:.02em}/* 律五 11px 统一口径（评审收口）：streak-inline 连续记录徽章 --text-2xs 实为 13px 与决策口径不符，token 无 11px 档，直接落 11px（同公共层 .status-badge 先例） */
-.streak-inline{display:inline-flex;align-items:center;gap:var(--space-1);min-height:28px;margin-top:8px;padding:3px 10px;border:1px solid var(--green-line-soft);border-radius:var(--radius-full);background:var(--green-soft);color:var(--green);font-family:var(--sans);font-size:11px;font-weight:700}.streak-inline .icon{width:15px;height:15px}
+.daily-main{padding:30px 0 50px;position:relative}.daily-content{max-width:1240px;margin:0 auto}.greeting{display:grid;grid-template-columns:1fr auto;align-items:end;gap:20px;margin:0 0 18px}.greeting h1{margin:0;font-family:var(--serif);font-size:var(--text-3xl);letter-spacing:.08em}.greeting p{margin:8px 0 0;color:var(--ink-muted);font-size:var(--text-xs);letter-spacing:.02em}
+/* 2026-08-22 信息减负 G5：页头 .streak-inline 徽章已删——连续记录数字归一到右侧「坚持记录」卡（律一页内单处） */
 .daily-heading-meta{display:flex;align-items:center;gap:16px}.date-stepper{display:inline-flex;align-items:center;gap:var(--space-1)}.date-button{min-height:40px;padding:0 13px;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:var(--radius-sm);background:rgba(252,248,239,.68);color:var(--ink-secondary);font-family:var(--sans);font-size:var(--text-xs);white-space:nowrap}.date-button .icon{width:15px;height:15px}.daily-label{display:flex;align-items:center;gap:6px;color:var(--green);font-family:var(--serif);font-size:var(--text-lg);font-weight:700;white-space:nowrap}.daily-label .icon{font-size:22px}
 /* 分区节奏（质感五律律三，批次 F4）：今日主题/行动/提醒各卡间距统一 24px（原 22/16 混用） */
-.daily-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,.78fr);gap:24px;align-items:start}.daily-primary,.daily-side{min-width:0;display:grid;gap:24px}.daily-grid :is(.insight-card,.action-card,.reason-card,.feedback-card,.rhythm-card,.streak-card){margin-top:0}
+.daily-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,.78fr);gap:24px;align-items:start}.daily-primary,.daily-side{min-width:0;display:grid;gap:24px}.daily-grid :is(.insight-card,.reason-card,.feedback-card,.rhythm-card,.streak-card){margin-top:0}
 
 /* 日期条 */
 .datebar{margin:0 0 18px;padding:10px 12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--space-2);align-items:center}
@@ -77,7 +81,10 @@
 
 /* insight/action/reason/rhythm/feedback/streak */
 .daily-main .insight-card{padding:0 16px}.insight-row{display:grid;grid-template-columns:48px 1fr;gap:12px;align-items:center;padding:16px 0}.insight-row+.insight-row{border-top:1px solid var(--line-soft)}.round-icon{width:48px;height:48px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:rgba(249,244,232,.72);color:var(--green);font-size:26px}.blind .round-icon,.blind h3{color:var(--red)}.insight-row h3{margin:0 0 8px;color:var(--green);font-family:var(--serif);font-size:var(--text-lg);letter-spacing:.06em}.insight-row p{margin:0;color:var(--ink-secondary);font-size:var(--text-xs);line-height:var(--leading-snug)}
-.action-card{padding:16px;display:grid;grid-template-columns:48px 1fr;gap:12px;align-items:start;border-color:var(--green-line)}.action-card h3,.reason-card h3,.rhythm-card h3{margin:0 0 8px;font-family:var(--serif);font-size:var(--text-lg);letter-spacing:.06em}.action-card h3{color:var(--earth)}.action-card p,.rhythm-card p{margin:0;color:var(--ink-muted);font-size:var(--text-2xs);line-height:var(--leading-snug)}.reason-card p{margin:0;color:var(--ink-secondary);font-size:var(--text-xs);line-height:var(--leading-normal)}
+/* 2026-08-22 信息减负 G5：原 .action-card 独立卡并入「坚持记录」streak-card，
+   卡级网格规则删除；下方 action-check（打卡按钮本体）与状态行原样保留 */
+.reason-card h3,.rhythm-card h3{margin:0 0 8px;font-family:var(--serif);font-size:var(--text-lg);letter-spacing:.06em}
+.rhythm-card p{margin:0;color:var(--ink-muted);font-size:var(--text-2xs);line-height:var(--leading-snug)}.reason-card p{margin:0;color:var(--ink-secondary);font-size:var(--text-xs);line-height:var(--leading-normal)}
 .action-check{margin-top:12px;padding:11px 12px;min-height:52px;width:100%;display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--green-line);border-radius:var(--radius-sm);background:var(--paper-soft);color:var(--ink);font-size:var(--text-sm);line-height:var(--leading-snug);transition:border-color .18s ease,background-color .18s ease,box-shadow .18s ease}
 /* 打卡按钮 hover 层次（批次 F4）：绿描边 + 亮白底 + 抬起影，与全站卡片/按钮 hover 同一"浮起"语言 */
 .action-check:hover{border-color:var(--green);background:#fff;box-shadow:var(--shadow-raised)}
@@ -88,7 +95,8 @@
 .action-check[aria-checked="true"] .ac-text{color:var(--ink-muted);text-decoration:line-through}
 .action-status{margin:var(--space-2) 0 0;min-height:19px;color:var(--green);font-family:var(--sans);font-size:var(--text-2xs)}
 
-.reason-card{padding:16px;display:grid;grid-template-columns:48px 1fr;gap:12px;align-items:start}.reason-card h3{color:var(--green)}.evidence-tags{grid-column:2 / -1;display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}/* 律五 11px 统一口径（评审收口）：依据标签徽章 --text-3xs 实为 12px，token 无 11px 档直接落 11px */
+.reason-card{padding:16px;display:grid;grid-template-columns:48px 1fr;gap:12px;align-items:start}.reason-card h3{color:var(--green)}.evidence-tags{grid-column:2 / -1;display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}/* 由来说明折叠块（信息减负 G5）：占图标右侧整行，与依据标签同列起排 */
+.reason-fold{grid-column:2 / -1;margin-top:2px}/* 律五 11px 统一口径（评审收口）：依据标签徽章 --text-3xs 实为 12px，token 无 11px 档直接落 11px */
 .evidence-tags span{padding:5px 8px;border:1px solid var(--line);border-radius:var(--radius-sm);background:rgba(255,255,255,.2);color:var(--ink-muted);font-size:11px}
 .rhythm-card{padding:16px;display:grid;grid-template-columns:48px 1fr;gap:12px;align-items:start}.rhythm-card h3{color:var(--gold-text)}
 .rhythm-card .round-icon{color:var(--gold-text)}
@@ -102,17 +110,20 @@
 /* 打卡热力图 */
 .streak-card{padding:16px}
 .streak-card h3{margin:0 0 var(--space-3);font-family:var(--serif);font-size:var(--text-md)}
-.streak-figures{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2);margin-bottom:var(--space-3)}
+/* 「坚持记录」合卡内「今天的一步」小节引导句（信息减负 G5 新增）：muted 辅助层 */
+.keep-lead{margin:0 0 var(--space-1);color:var(--ink-muted);font-size:var(--text-2xs);line-height:var(--leading-snug)}
+.streak-figures{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2);margin:var(--space-3) 0}
 .streak-figures div{padding:9px 10px;border:1px solid var(--line-soft);border-radius:var(--radius-sm);background:rgba(255,255,255,.22)}
 .streak-figures strong{display:block;font-family:var(--serif);font-size:var(--text-2xl);line-height:1.1;color:var(--green)}
 .streak-figures span{color:var(--ink-muted);font-family:var(--sans);font-size:var(--text-3xs)}
 .heatmap{--heat-cell:16px;--heat-gap:var(--space-1);display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,var(--heat-cell));gap:var(--heat-gap);overflow-x:auto;padding:2px}
+/* 近 30 天小热力条（信息减负 G5 律三）：原 91 格 13 周示意缩为 30 格（10×3 行排布），
+   死信息占地大幅缩小、示意语义保留；月份刻度行（.heat-months）随 13 周视图一并移除 */
+.heatmap.is-month{grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(10,var(--heat-cell))}
 .heat-cell{width:var(--heat-cell);height:var(--heat-cell);padding:0;border:1px solid var(--line-soft);border-radius:2px}
 .heat-cell[aria-selected="true"]{box-shadow:0 0 0 2px var(--green-deep)}
 .heat-cell[aria-current="date"]{border-color:var(--gold-text);border-width:2px}
 .heat-cell:disabled{cursor:default}
-.heat-months{--heat-cell:16px;--heat-gap:var(--space-1);display:grid;grid-template-columns:repeat(13,var(--heat-cell));gap:var(--heat-gap);margin:0 2px 8px;color:var(--ink-muted);font-family:var(--sans);font-size:var(--text-3xs)}
-.heat-months span{overflow:hidden;white-space:nowrap}
 .heat-foot{margin-top:var(--space-2);display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);color:var(--ink-muted);font-family:var(--sans);font-size:var(--text-3xs)}
 .heat-scale{display:flex;align-items:center;gap:3px}
 .heat-scale i{width:11px;height:11px;border:1px solid var(--line-soft);border-radius:2px;display:inline-block}
@@ -167,4 +178,4 @@
  @media(min-width:1024px){.daily-hero{min-height:390px;padding:28px 32px 24px}.hero-sprout{width:230px;right:20px;top:28px}.daily-hero h2{font-size:var(--display-card);margin-top:32px}.hero-copy{max-width:62%}.season-line{margin-top:48px}.daily-main .insight-card{display:grid;grid-template-columns:1fr 1fr;padding:0 24px}.insight-row{padding:24px 8px}.insight-row+.insight-row{border-top:0;border-left:1px solid var(--line);padding-left:24px}.daily-side{position:sticky;top:98px}}
 @media(max-width:1023px){.daily-content{max-width:720px}.daily-grid{grid-template-columns:1fr}.daily-side{grid-template-columns:1fr 1fr}.daily-side .feedback-card,.daily-side .streak-card{min-height:100%}.streak-card{grid-column:1 / -1}.fact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:767px){.daily-main{padding:20px 0 96px}.greeting{align-items:start;gap:12px}.daily-heading-meta{align-items:flex-end;flex-direction:column;gap:7px}.date-button{min-height:38px;padding-inline:10px;font-size:var(--text-2xs)}.daily-grid{gap:16px}.daily-primary,.daily-side{gap:16px}.daily-side{grid-template-columns:1fr}.daily-hero{padding-inline:18px}.heatmap{--heat-cell:17px}.journal-panel{padding-inline:var(--space-3)}.journal-head{grid-template-columns:1fr}.journal-item{grid-template-columns:1fr;gap:var(--space-2)}.ji-date{display:flex;align-items:baseline;gap:var(--space-2)}.ji-date b{display:inline}.ji-date em{display:inline}.ji-edit{grid-column:1 / -1}.ji-tools{justify-content:flex-end}}
-@media(max-width:479px){.greeting p{font-size:var(--text-2xs)}.daily-label{font-size:var(--text-sm)}.daily-hero{padding-inline:15px}.hero-sprout{width:155px;right:-18px}.hero-copy{max-width:78%}.season-line{margin-inline:-5px}.insight-row{grid-template-columns:42px 1fr}.action-card,.reason-card,.rhythm-card{grid-template-columns:42px 1fr}.insight-row,.action-card,.reason-card,.rhythm-card{gap:10px}.round-icon{width:42px;height:42px}.fact-grid{grid-template-columns:1fr}.datebar{grid-template-columns:1fr;gap:var(--space-1)}.datebar-nav{display:none}.streak-figures{grid-template-columns:1fr}}
+@media(max-width:479px){.greeting p{font-size:var(--text-2xs)}.daily-label{font-size:var(--text-sm)}.daily-hero{padding-inline:15px}.hero-sprout{width:155px;right:-18px}.hero-copy{max-width:78%}.season-line{margin-inline:-5px}.insight-row{grid-template-columns:42px 1fr}.reason-card,.rhythm-card{grid-template-columns:42px 1fr}.insight-row,.reason-card,.rhythm-card{gap:10px}.round-icon{width:42px;height:42px}.fact-grid{grid-template-columns:1fr}.datebar{grid-template-columns:1fr;gap:var(--space-1)}.datebar-nav{display:none}.streak-figures{grid-template-columns:1fr}}

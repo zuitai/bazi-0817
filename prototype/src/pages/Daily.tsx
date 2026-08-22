@@ -2,11 +2,17 @@
 // 文件作用：每日指引页（1:1 复刻旧项目 daily.html 的结构、类名、装饰位）
 // 使用方：  路由 /daily
 // 对外暴露：<Daily>
-// 纪律：    daily-main / greeting / streak-inline / datebar / day-chip / cal-panel / heat-0/1/2/3 / daily-hero / hero-sprout / season-line / fact-card / insight-card / action-card / reason-card / rhythm-card / feedback-card / streak-card / heatmap / journal-panel / composer / journal-list 全部 1:1 复刻；
+// 纪律：    daily-main / greeting / datebar / day-chip / cal-panel / heat-0/1/2/3 / daily-hero / hero-sprout / season-line / fact-card / insight-card / reason-card / rhythm-card / feedback-card / streak-card / heatmap / journal-panel / composer / journal-list 全部 1:1 复刻；
 //           hero / 判断由来 / 事实卡三处干支统一由 buildDayContent 单源派生，
 //           日主统一林遥盘乙木口径；事实卡为示意推演，不标榜「实算」；
 //           打卡态按日期记录，切日不残留；日记输入接活（计数/启用保存），
-//           写入类功能一律 toast 占位并明示「原型演示，暂不保存」
+//           写入类功能一律 toast 占位并明示「原型演示，暂不保存」；
+//           信息减负（2026-08-22 六律）：右侧「今天的一步」与「打卡记录」
+//           合并为「坚持记录」一卡（打卡数字全页仅此一处，页头徽章已去重）；
+//           91 格热力图缩为近 30 天小热力条（示意保留、占地缩小）；
+//           「判断由来」说明收进 FoldNote；AI 增强版付费块移出「我的记录」
+//           面板成为独立卡（功能与解锁交互不变）；分析边界收进 FoldNote 默认折叠；
+//           页内标准免责句删除（律一：全局页脚唯一保留）
 // ============================================================
 
 import { useMemo, useState } from 'react'
@@ -18,6 +24,7 @@ import { GAN_ELEMENT, ZHI_ELEMENT } from '../mocks/compat'
 import { UnlockGuideModal } from '../components/ui/UnlockGuideModal'
 import { Icon } from '../components/ui/Icon'
 import { Button } from '../components/ui/Button'
+import { FoldNote } from '../components/ui/FoldNote'
 import { toast } from '../components/ui/Toast'
 
 export function Daily() {
@@ -108,7 +115,7 @@ export function Daily() {
           <div>
             <h1 data-greeting>你好，林遥</h1>
             <p>愿今日的选择，贴近你想成为的自己。</p>
-            <span className="streak-inline"><Icon name="leaf" />连续记录 <span className="num" data-streak-inline>31</span> 天</span>
+            {/* 连续记录数字已归一到右侧「坚持记录」卡（信息减负律一：页内数字单处展示） */}
           </div>
           <div className="daily-heading-meta">
             <div className="cal-wrap">
@@ -226,28 +233,52 @@ export function Daily() {
           </div>
 
           <aside className="daily-side" aria-label="今日行动与反馈">
-            <section className="paper-card action-card">
-              <span className="round-icon" style={{ color: 'var(--gold-text)' }}><Icon name="mountain" size={24} /></span>
-              <div>
-                <h3>今天的一步</h3>
-                <p>从一个具体的小行动开始，做完就算。</p>
-                <button className="action-check" type="button" role="checkbox" aria-checked={actionDone} data-action-check key={selected} onClick={() => setDoneMap((m) => ({ ...m, [selected]: !m[selected] }))}>
-                  <span className="checkbox"><Icon name="check" size={12} /></span>
-                  <span className="ac-text" data-action-text>{selectedDay.actionText}</span>
-                </button>
-                {/* 完成态按律五呈「浅底深字」徽章（公共类 status-badge，components.css）；
-                    未完成时不渲染徽章类，仅保留占位防止卡片高度跳动 */}
-                <p className={`action-status${actionDone ? ' status-badge' : ''}`} role="status" aria-live="polite" data-action-status>
-                  {actionDone ? '已打卡，今天这一步完成了' : ''}
-                </p>
+            {/* 坚持记录（信息减负归组）：原「今天的一步」打卡 + 原「打卡记录」两卡合一。
+                打卡交互零回退——仍按日期记录（doneMap）、完成态徽章与 aria 全保留 */}
+            <section className="paper-card streak-card" aria-labelledby="keep-title">
+              <h3 id="keep-title">坚持记录</h3>
+              <p className="keep-lead">今天的一步：从一个具体的小行动开始，做完就算。</p>
+              <button className="action-check" type="button" role="checkbox" aria-checked={actionDone} data-action-check key={selected} onClick={() => setDoneMap((m) => ({ ...m, [selected]: !m[selected] }))}>
+                <span className="checkbox"><Icon name="check" size={12} /></span>
+                <span className="ac-text" data-action-text>{selectedDay.actionText}</span>
+              </button>
+              {/* 完成态按律五呈「浅底深字」徽章（公共类 status-badge，components.css）；
+                  未完成时不渲染徽章类，仅保留占位防止卡片高度跳动 */}
+              <p className={`action-status${actionDone ? ' status-badge' : ''}`} role="status" aria-live="polite" data-action-status>
+                {actionDone ? '已打卡，今天这一步完成了' : ''}
+              </p>
+              <div className="streak-figures">
+                {/* 打卡统计为大数字（律二）：tabular-nums 等宽；术语统一「连续记录」（UI 规范 §5） */}
+                <div><strong className="num" data-streak-days>31</strong><span>连续记录天数</span></div>
+                <div><strong className="num" data-month-days>26</strong><span>本月记录天数</span></div>
+              </div>
+              {/* 热力图弱化（律三死信息）：原 91 格近 13 周缩为近 30 天小热力条，
+                  纯示意图片语义不变——容器一条汇总描述，内部格子不逐个播报 */}
+              <div className="heatmap is-month" role="img" aria-label="近 30 天打卡热力示意：整体中等偏活跃（原型演示数据）" data-heatmap>
+                {Array.from({ length: 30 }).map((_, i) => {
+                  const lvl = [0, 1, 2, 0, 3, 1, 2, 0, 1, 2, 3][i % 11]
+                  const cls = ['heat-0', 'heat-1', 'heat-2', 'heat-3'][lvl]
+                  return <button key={i} className={`heat-cell ${cls}`} tabIndex={-1} aria-hidden="true" disabled />
+                })}
+              </div>
+              <div className="heat-foot">
+                <span>近 30 天 · 示意</span>
+                <span className="heat-scale"><span>少</span><i className="heat-0" /><i className="heat-1" /><i className="heat-2" /><i className="heat-3" /><span>多</span></span>
               </div>
             </section>
 
             <section className="paper-card reason-card">
               <span className="round-icon"><Icon name="document" size={24} /></span>
-              <div><h3>这条判断的由来</h3><p data-reason-text>{selectedDay.reasonText}</p></div>
+              <div><h3>这条判断的由来</h3></div>
               <div className="evidence-tags" data-evidence>
                 {selectedDay.evidence.map((tag, i) => <span key={i}>{tag}</span>)}
+              </div>
+              {/* 律三：推导说明长文收进 FoldNote 默认折叠——依据标签常驻可扫，
+                  展开才读细节（信息可达，不常驻占屏） */}
+              <div className="reason-fold">
+                <FoldNote title="查看推导说明">
+                  <p data-reason-text>{selectedDay.reasonText}</p>
+                </FoldNote>
               </div>
             </section>
 
@@ -258,30 +289,6 @@ export function Daily() {
                 <button type="button" data-feedback="irrelevant" aria-pressed={feedback.marked === 'irrelevant'} onClick={() => sendFeedback('irrelevant')}><Icon name="minus-circle" size={15} />不相关</button>
               </div>
               <p className="feedback-status" role="status" aria-live="polite" data-feedback-status>{feedback.label}</p>
-            </section>
-
-            <section className="paper-card streak-card">
-              <h3>打卡记录</h3>
-              <div className="streak-figures">
-                {/* 打卡统计为大数字（律二）：tabular-nums 等宽 + 楷体大字号由 daily.css 提供 */}
-                <div><strong className="num" data-streak-days>31</strong><span>连续打卡天数</span></div>
-                <div><strong className="num" data-month-days>26</strong><span>本月打卡天数</span></div>
-              </div>
-              <div className="heat-months" data-heat-months aria-hidden="true">
-                {['6 月', '7 月', '8 月'].map((m) => <span key={m}>{m}</span>)}
-              </div>
-              {/* 热力图为纯示意图片语义：容器一条汇总描述，内部格子不再逐个播报 */}
-              <div className="heatmap" role="img" aria-label="近 13 周打卡热力示意：整体中等偏活跃（原型演示数据）" data-heatmap>
-                {Array.from({ length: 91 }).map((_, i) => {
-                  const lvl = [0, 1, 2, 0, 3, 1, 2, 0, 1, 2, 3][i % 11]
-                  const cls = ['heat-0', 'heat-1', 'heat-2', 'heat-3'][lvl]
-                  return <button key={i} className={`heat-cell ${cls}`} tabIndex={-1} aria-hidden="true" disabled />
-                })}
-              </div>
-              <div className="heat-foot">
-                <span>近 13 周</span>
-                <span className="heat-scale"><span>少</span><i className="heat-0" /><i className="heat-1" /><i className="heat-2" /><i className="heat-3" /><span>多</span></span>
-              </div>
             </section>
           </aside>
         </div>
@@ -320,7 +327,7 @@ export function Daily() {
           <ul className="journal-list" data-journal-list>
             <li className="journal-item is-today">
               <span className="ji-date"><b>07月26日</b><em>辛丑日</em></span>
-              <p className="ji-text">今天把上个月开起来的一个小项目收了尾，写完了总结，发出去之后心里踏实了。下午的会议没有发言，听别人讲。</p>
+              <p className="ji-text">今天把上个月开起来一个小项目收了尾，写完了总结，发出去之后心里踏实了。下午的会议没有发言，听别人讲。</p>
               <span className="ji-tools">
                 <button aria-label="编辑" onClick={() => stubAction('编辑')}><Icon name="edit" size={16} /></button>
                 <button aria-label="删除" onClick={() => stubAction('删除')}><Icon name="close" size={16} /></button>
@@ -343,27 +350,28 @@ export function Daily() {
             </li>
           </ul>
           <button className="journal-more" type="button" data-journal-more onClick={() => stubAction('展开更早的记录')}>展开更早的记录</button>
-
-          {dailyAI.locked && (
-            <div className="method-note mt-6">
-              <h3>AI 增强版 · 会员专享</h3>
-              <p>{dailyAI.preview}</p>
-              <p>{dailyAI.highlights.join(' · ')}</p>
-              <p style={{ color: 'var(--gold-text)', fontWeight: 700 }}>{dailyAI.action}</p>
-              <Button variant="locked" size="sm" className="mt-2" onClick={() => setUnlockOpen(true)}>
-                {dailyAI.cta}
-              </Button>
-            </div>
-          )}
-
-          <div className="method-note" style={{ marginTop: dailyAI.locked ? 'var(--space-3)' : 0 }}>
-            <h3>分析边界</h3>
-            <p>每日指引依据的是当日日干与你日主之间的十神关系，以及当月月令与节气位置。它描述的是「今天的外部气候适合什么样的用力方式」，不是对具体结果的预测。</p>
-            <p>同一个十神关系在不同人身上表现不同，还要结合你当前的大运、工作强度与身体状态。指引只提供一个起点，最终的判断权在你手里。</p>
-            {/* 标准免责句（dailyRule.disclaimer 此前定义未引用，现挂于页尾） */}
-            <p className="text-2xs text-ink-muted mt-3">{dailyRule.disclaimer}</p>
-          </div>
         </section>
+
+        {/* AI 增强版 · 会员专享（信息减负：功能归属归位）——原嵌在「我的记录」面板内部，
+            现移出为内容区与记录区之间的独立卡；解锁交互保持 UnlockGuideModal 模式不变 */}
+        {dailyAI.locked && (
+          <section className="method-note" aria-labelledby="ai-enhance-title">
+            <h3 id="ai-enhance-title">AI 增强版 · 会员专享</h3>
+            <p>{dailyAI.preview}</p>
+            <p>{dailyAI.highlights.join(' · ')}</p>
+            <p style={{ color: 'var(--gold-text)', fontWeight: 700 }}>{dailyAI.action}</p>
+            <Button variant="locked" size="sm" className="mt-2" onClick={() => setUnlockOpen(true)}>
+              {dailyAI.cta}
+            </Button>
+          </section>
+        )}
+
+        {/* 分析边界（律一/律三）：两段口径说明收进 FoldNote 默认折叠，展开可达；
+            页内标准免责句已删（律一：全局页脚 UserLayout 唯一保留处） */}
+        <FoldNote title="分析边界" className="mt-6">
+          <p>每日指引依据的是当日日干与你日主之间的十神关系，以及当月月令与节气位置。它描述的是「今天的外部气候适合什么样的用力方式」，不是对具体结果的预测。</p>
+          <p>同一个十神关系在不同人身上表现不同，还要结合你当前的大运、工作强度与身体状态。指引只提供一个起点，最终的判断权在你手里。</p>
+        </FoldNote>
       </div>
 
       {/* 解锁引导弹窗（useOverlay 桥接 Esc / 外部点击 / 焦点陷阱） */}

@@ -12,16 +12,29 @@
 //           窄屏收合两侧栏；用户/AI 气泡以墨绿底白字 vs 米白底细描边区分。
 //           仅作 JS 钩子的类名（session-search/fact-editor/session-rename-input）保留原名，
 //           供全局 Esc 中断的 closest() 选择器使用（legacy 中无同名样式，不构成冲突）。
+// 信息减负（2026-08-22 批次 G4，六律规格见 docs/决策/2026-08-22-信息减负设计规格六律.md）：
+//           ① 右栏 7 张异质卡归组为 2 卡（命盘摘要 = 四柱 + 结构要点；上下文与隐私 =
+//             现实情况 + 隐私 FoldNote）；来源报告卡（与左栏逐字重复，律一）、最近问题卡
+//             （消息流本体即真源）、额度卡（律一收敛到 head 徽章）删除，功能入口不减；
+//           ② 额度同屏 3 处收敛为 head 徽章 1 处（徽章 Link 化保留升级路径）；
+//           ③ 会话列表接 CollapseList（律三：默认 5 条 + 查看全部 N 个会话）；
+//           ④ 章节跳转删页内硬编码，引用 mocks/report.ts 10 章真源；锚点同步从断锚
+//             #chapter-XX 修正为 ChartReport 实际渲染的 #section.id；
+//           ⑤ 每消息尾免责删除，收敛为会话区底部一行（律一：页内一处）；
+//           ⑥ head 三枚同级徽章收敛为额度 1 枚 + 一行次级小字（律二主次律）。
+//           交互状态机 / 流式输出 / 会话增删改 / 附件 / 复制 / 反馈分片等 19 条行为零改动。
 // ============================================================
 
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent, KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { chatMeta } from '../../mocks/chat'
+import { reportSections, reportMeta } from '../../mocks/report'
 import { toast } from '../../components/ui/Toast'
 import { ConfirmModal } from '../../components/ui/ConfirmModal'
 import { Icon } from '../../components/ui/Icon'
-import { LockIcon } from '../../components/ui/LockIcon'
+import { CollapseList } from '../../components/ui/CollapseList'
+import { FoldNote } from '../../components/ui/FoldNote'
 
 // ============ 验收 / 演示开关（批次 3b） ============
 // 额度耗尽模拟：为验收「额度耗尽态」而设。默认 false（走正常剩余 18 次）
@@ -123,19 +136,25 @@ const suggestions = [
   '和父母沟通总是很累，是官印相生的问题吗？',
 ]
 
-// 报告章节跳转（图标为纯装饰，已随全站 emoji 清除一并移除，仅保留章节序号与标题）
-const chapters = [
-  { no: '01', t: '命盘结构总览' },
-  { no: '02', t: '当前状态与节奏' },
-  { no: '03', t: '优势与天赋分析' },
-  { no: '04', t: '挑战与盲点提示' },
-  { no: '05', t: '事业与价值实现' },
-  { no: '06', t: '关系与人际互动' },
-  { no: '07', t: '财富与资源管理', current: true },
-  { no: '08', t: '健康与精力管理' },
-  { no: '09', t: '未来趋势与机会' },
-  { no: '10', t: '个性化行动清单' },
-]
+// 报告章节跳转（律六：引用 mocks/report.ts 10 章真源渲染，删页内硬编码章名；
+// 图标为纯装饰，已随全站 emoji 清除一并移除，仅保留章节序号与标题）
+// 当前对话主要围绕的章节（第 07 章 · 财富与资源管理）：以真源章 id 标记，渲染时比对高亮
+const CURRENT_CHAPTER_ID = 'wealth'
+
+/** 章序号（01-10）按真源下标派生，避免两处维护序号口径 */
+function chapterNo(index: number): string {
+  return String(index + 1).padStart(2, '0')
+}
+
+/**
+ * 由章序号（如 '01'）求报告页锚点链接。
+ * 为什么不直接拼 #chapter-XX：ChartReport 的章节锚点是 section 元素 id（如 #wealth），
+ * 旧写法 #chapter-XX 是断锚；此处经真源反查 id，保证跳转真实落点。
+ */
+function chapterAnchor(no: string): string {
+  const sec = reportSections[Number(no) - 1]
+  return sec ? `/chart/demo/report#${sec.id}` : '/chart/demo/report'
+}
 
 // 生成中状态机
 type GenStatus = 'idle' | 'thinking' | 'growing' | 'error' | 'timeout'
@@ -423,9 +442,6 @@ export function ChartChat() {
     setFacts((prev) => prev.filter((_, j) => j !== index))
   }
 
-  // 右栏「最近一个问题」：取最新一条用户消息（原 find 永远命中第一条）
-  const latestUserQuestion = [...messages].reverse().find((m) => m.role === 'user')?.text ?? '先想清楚才敢动，是结构还是习惯？'
-
   // ============ 渲染 ============
   // 布局骨架（Tailwind 重建）：≥1024px 三栏 grid；窄屏单列，左右栏收合。
   // 左栏宽取令牌 --workspace-left(240px)、右栏 --workspace-right(280px)，中栏 max-w-reading(760px) 居中。
@@ -440,7 +456,8 @@ export function ChartChat() {
 
           <section className="paper-card p-4">
             <h2 className="font-display text-lg text-ink m-0">林遥 · 完整报告</h2>
-            <p className="text-2xs text-ink-muted mt-1 mb-3">10 章全部解锁 · 更新于 2026-07-24</p>
+            {/* 章数与更新时间从报告真源派生（律六口径唯一），不再页内写死 */}
+            <p className="text-2xs text-ink-muted mt-1 mb-3">{reportMeta.chapterCount} 章全部解锁 · 更新于 {reportMeta.generatedAt.slice(0, 10)}</p>
             <div className="flex flex-wrap gap-2" id="export-actions">
               <button className="btn btn-small" id="export-pdf" type="button" aria-describedby="export-status" onClick={() => toast.info('导出 PDF（原型演示，已进入生成队列）')}><Icon name="download" />导出 PDF</button>
             </div>
@@ -454,8 +471,12 @@ export function ChartChat() {
           <button className="w-full min-h-btn-sm inline-flex items-center justify-center gap-1 rounded-sm border border-dashed border-green-line bg-transparent text-xs text-green font-bold cursor-pointer hover:border-green hover:bg-green-soft" id="new-session" type="button" onClick={newSession}><Icon name="plus" size={14} />新建会话</button>
           <label className="sr-only" htmlFor="session-search">搜索会话标题</label>
           <input className="session-search w-full px-2 py-2 bg-paper-soft border border-control-border rounded-sm text-xs text-ink" id="session-search" type="search" placeholder="搜索会话标题" autoComplete="off" value={sessionSearch} onChange={(e) => setSessionSearch(e.target.value)} />
-          <div className="flex flex-col gap-1" id="session-list">
-            {visibleSessions.map((s) => (
+          {/* 会话列表（律三「五条见底」）：接公共收纳组件，默认只渲染前 5 条，
+              其余折叠为「查看全部 N 个会话」；搜索过滤结果同样受此收纳约束 */}
+          <CollapseList
+            items={visibleSessions}
+            expandLabel={(total) => `查看全部 ${total} 个会话`}
+            renderItem={(s) => (
               <div className={`group relative flex items-center gap-1 rounded-sm border transition-colors ${s.id === activeId ? 'border-green-line bg-green-soft' : 'border-transparent hover:bg-paper-sunk'}`} key={s.id}>
                 {renamingId === s.id ? (
                   // 内联重命名输入框：Enter 提交 / Esc 取消 / 失焦兜底提交
@@ -490,18 +511,22 @@ export function ChartChat() {
                   <button className="session-act w-6 h-6 grid place-items-center rounded-sm border-0 bg-transparent text-ink-muted cursor-pointer hover:text-red hover:bg-paper-soft" type="button" aria-label="删除" onClick={() => requestDeleteSession(s.id)}><Icon name="close" size={14} /></button>
                 </div>
               </div>
-            ))}
-          </div>
+            )}
+          />
           <p className="session-empty text-2xs text-ink-muted m-0" id="session-empty" hidden={visibleSessions.length > 0}>没有匹配的会话，换个关键词试试。</p>
 
           <details className="chapter-jump border-t border-line pt-3">
-            <summary className="cursor-pointer text-xs text-ink-secondary font-bold">报告章节快捷跳转 <span className="text-3xs text-ink-muted font-normal">{chapters.length} 章</span></summary>
+            <summary className="cursor-pointer text-xs text-ink-secondary font-bold">报告章节快捷跳转 <span className="text-3xs text-ink-muted font-normal">{reportSections.length} 章</span></summary>
             <nav className="report-chapters mt-2 flex flex-col gap-0.5" aria-label="报告章节">
-              {chapters.map((c) => (
-                <Link className={`flex items-center gap-2 rounded-sm px-2 py-1.5 text-2xs no-underline transition-colors ${c.current ? 'bg-green-soft text-green font-bold' : 'text-ink-secondary hover:bg-paper-sunk hover:text-ink'}`} key={c.no} to={`/chart/demo/report#chapter-${c.no}`}>
-                  <span className="tabular-nums opacity-70">{c.no}</span><span className="truncate">第 {c.no} 章　{c.t}</span>
-                </Link>
-              ))}
+              {reportSections.map((sec, i) => {
+                const no = chapterNo(i)
+                const current = sec.id === CURRENT_CHAPTER_ID
+                return (
+                  <Link className={`flex items-center gap-2 rounded-sm px-2 py-1.5 text-2xs no-underline transition-colors ${current ? 'bg-green-soft text-green font-bold' : 'text-ink-secondary hover:bg-paper-sunk hover:text-ink'}`} key={sec.id} to={chapterAnchor(no)}>
+                    <span className="tabular-nums opacity-70">{no}</span><span className="truncate">第 {no} 章　{sec.title}</span>
+                  </Link>
+                )
+              })}
             </nav>
           </details>
         </aside>
@@ -512,16 +537,29 @@ export function ChartChat() {
           {/* 窄屏面板唤起入口：样式层暂无抽屉显隐支撑，先以 toast 占位 */}
           <div className="mobile-ai-tools flex lg:hidden gap-2 mb-3 relative z-1" aria-label="AI 追问辅助工具">
             <button className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-sm border border-line bg-paper-soft text-xs text-ink-secondary cursor-pointer hover:border-green-line hover:text-green" type="button" onClick={() => toast.info('「会话与报告」面板：桌面端常驻左侧栏（原型演示）')}><Icon name="chat" size={15} />会话与报告</button>
-            <button className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-sm border border-line bg-paper-soft text-xs text-ink-secondary cursor-pointer hover:border-green-line hover:text-green" type="button" onClick={() => toast.info('「命盘与额度」面板：窄屏下随页面流展示于下方（原型演示）')}><Icon name="book" size={15} />命盘与额度</button>
+            <button className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-sm border border-line bg-paper-soft text-xs text-ink-secondary cursor-pointer hover:border-green-line hover:text-green" type="button" onClick={() => toast.info('「命盘与上下文」面板：窄屏下随页面流展示于下方（原型演示）')}><Icon name="book" size={15} />命盘与上下文</button>
           </div>
           <div className="max-w-reading w-full mx-auto flex flex-col gap-4">
             <header className="conversation-head text-center">
               <h1 className="font-display text-xl text-ink m-0">围绕报告继续追问</h1>
+              {/* 律二主次律：命盘口径与依据章数降为一行次级小字（信息性 meta，非徽章），
+                  章数从报告真源派生；唯一徽章留给额度（见下） */}
+              <p className="mt-1.5 mb-0 text-2xs text-ink-muted">
+                <span id="head-chart">林遥 · 乙木日主 · 月令申金</span>
+                <span aria-hidden="true"> · </span>依据完整报告 {reportMeta.chapterCount} 章
+              </p>
               <div className="head-meta mt-2 flex flex-wrap justify-center gap-2">
-                {/* 律五徽章规格（质感轮 item8）：11px / 字距 .02em / 浅底深字 / 圆角 full；同排三枚统一口径 */}
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-soft text-green text-[11px] tracking-[0.02em]"><Icon name="leaf" size={12} /><span id="head-chart">林遥 · 乙木日主 · 月令申金</span></span>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-soft text-green text-[11px] tracking-[0.02em] tabular-nums"><Icon name="chat" size={12} /><span data-quota-line>本月已用 {quotaUsed} / {quotaTotal} 次</span></span>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-soft text-green text-[11px] tracking-[0.02em]"><Icon name="document" size={12} />依据：完整报告 10 章</span>
+                {/* 律一：额度全页仅此一处（原 head 徽章 / composer 行 / 右栏卡三处收敛）。
+                    徽章 Link 化保留升级路径（原右栏额度卡的 /pricing 入口并入于此）；
+                    律五徽章规格（11px / 浅底深字 / 圆角 full）保持；title 悬浮收纳额度口径说明（律三） */}
+                <Link
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-soft text-green text-[11px] tracking-[0.02em] tabular-nums no-underline transition-colors hover:ring-1 hover:ring-green-line"
+                  to="/pricing"
+                  title={chatMeta.quotaNote}
+                  aria-label={`本月已用 ${quotaUsed} / ${quotaTotal} 次，${chatMeta.resetText}，查看会员权益与加量包`}
+                >
+                  <Icon name="chat" size={12} /><span data-quota-line>本月已用 {quotaUsed} / {quotaTotal} 次</span>
+                </Link>
               </div>
             </header>
 
@@ -563,8 +601,7 @@ export function ChartChat() {
                       <button className={`msg-action inline-flex items-center gap-1 px-2 py-1 rounded-sm border-0 bg-transparent text-2xs cursor-pointer ${feedbackByMsg[i] === 'helpful' ? 'bg-green-soft text-green font-bold' : 'text-ink-secondary hover:bg-paper-sunk hover:text-green'}`} type="button" aria-pressed={feedbackByMsg[i] === 'helpful'} onClick={() => toggleFeedback(i, 'helpful')}><Icon name="thumb-up" size={13} />有帮助</button>
                       <button className={`msg-action inline-flex items-center gap-1 px-2 py-1 rounded-sm border-0 bg-transparent text-2xs cursor-pointer ${feedbackByMsg[i] === 'improve' ? 'bg-gold-soft text-gold-text font-bold' : 'text-ink-secondary hover:bg-paper-sunk hover:text-green'}`} type="button" aria-pressed={feedbackByMsg[i] === 'improve'} onClick={() => toggleFeedback(i, 'improve')}><Icon name="hand" size={13} />需改进</button>
                     </div>
-                    {/* AI 输出段落尾部免责（§5） */}
-                    <p className="mt-3 pt-2 border-t border-line-soft text-2xs text-ink-muted mb-0">AI 生成 · 仅供娱乐参考，不构成医疗、投资、法律或婚恋决策建议</p>
+                    {/* 律一：免责不再逐条消息尾打印（原每条一行的重复噪音），收敛到会话区底部一行 */}
                   </article>
                 </div>
               ))}
@@ -611,6 +648,9 @@ export function ChartChat() {
                 </div>
               )}
             </section>
+            {/* 会话区底部一行免责（律一：页内一处；消息流为内部滚动区，长对话中全局页脚不可见，
+                故保留此就近提示，不再逐条消息尾打印） */}
+            <p className="m-0 text-center text-3xs text-ink-muted">AI 生成 · 仅供娱乐参考，不构成医疗、投资、法律或婚恋决策建议</p>
             <p className="sr-only" id="stream-status" role="status" aria-live="polite" />
 
             <details className="suggest-box rounded-lg border border-line bg-paper-soft">
@@ -630,8 +670,8 @@ export function ChartChat() {
                   原 ring-3 非默认档位实际不生效，顺手修正为 ring-2 才真正落规格 */}
               <textarea id="chat-message" ref={inputRef} name="message" placeholder="接着问，或补充现实情况以获得更具体的建议……" aria-describedby="composer-help chat-feedback" maxLength={1000} required value={inputText} disabled={status === 'thinking' || status === 'growing'} onChange={(e) => setInputText(e.target.value)} onKeyDown={(e: ReactKeyboardEvent<HTMLTextAreaElement>) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send() } }} className="w-full min-h-[92px] p-3 rounded-sm border border-control-border bg-paper-soft text-sm text-ink leading-normal resize-y disabled:opacity-60 focus:border-green focus:outline-none focus:ring-2 focus:ring-green-2/40" />
               <p className="sr-only" id="composer-help">按 Ctrl / Cmd + Enter 发送，生成过程中按 Esc 可中断。</p>
-              {/* 文案不暴露裸路由：指向右侧额度卡与定价页 */}
-              <p className="composer-feedback text-2xs text-red mt-2 mb-0" id="chat-feedback" role="status" aria-live="polite">{quotaExhausted ? '本月追问额度已用完，可在右侧额度卡升级，或前往定价页了解加量包。' : ''}</p>
+              {/* 文案不暴露裸路由：额度已收敛到 head 徽章（可点往定价页），此处指引与实际入口一致 */}
+              <p className="composer-feedback text-2xs text-red mt-2 mb-0" id="chat-feedback" role="status" aria-live="polite">{quotaExhausted ? '本月追问额度已用完，可前往定价页升级会员或了解加量包。' : ''}</p>
               {/* 附件回显：选中后展示文件名，可移除（原型不实际上传） */}
               <p className="attachment-status text-2xs text-ink-secondary mt-2 mb-0" id="attachment-status" role="status" aria-live="polite" hidden={!attachmentName}>
                 已选择附件：{attachmentName}（原型演示，不实际上传）
@@ -650,28 +690,21 @@ export function ChartChat() {
                 </div>
               </div>
             </form>
-            {/* 律二：额度数字 tabular-nums，刷新/变化时不跳动 */}
-            <p className="quota text-center text-3xs text-ink-muted m-0 tabular-nums" id="quota-line">本月已用 <strong>{quotaUsed}</strong> / {quotaTotal} 次 · {chatMeta.resetText}{quotaExhausted ? ' · 已用完' : ''}</p>
+            {/* 律一：原 composer 下方额度整行已删（额度收敛到 head 徽章一处，进页即见） */}
           </div>
         </main>
 
-        {/* 右栏：命盘、现实情况与额度（<1024px 收合，随页面流展示于消息区之后） */}
-        <aside className="flex flex-col gap-4 min-w-0" id="ai-context-panel" aria-label="命盘、现实情况与额度">
+        {/* 右栏：命盘摘要与上下文（<1024px 收合，随页面流展示于消息区之后）。
+            信息减负 G4：原 7 张异质卡归组为 2 张——
+            ① 「命盘摘要」= 原命盘摘要 + 结构要点两卡合并；
+            ② 「上下文与隐私」= 原现实情况 + 隐私死文字卡合并，隐私说明收进 FoldNote 默认折叠；
+            ③ 来源报告卡删除（与左栏报告卡逐字重复，律一一处真源，左栏保留）；
+            ④ 最近问题卡删除（其数据本就派生自消息流，消息流本体即真源，非功能删减）；
+            ⑤ 额度卡删除（律一：收敛到 head 徽章一处，升级路径并入徽章 Link）。
+            窄屏核对：收纳后右栏仅 2 卡且隐私默认折叠，移动端随页面流的堆叠高度受控，
+            不再需要额外折叠区即可保证功能可达（任务书第 7 条核对结论）。 */}
+        <aside className="flex flex-col gap-4 min-w-0" id="ai-context-panel" aria-label="命盘摘要与上下文">
           <h2 className="context-title flex items-center gap-1.5 font-display text-lg text-ink m-0"><Icon name="book" size={17} />本次回答参考的信息</h2>
-
-          <section className="context-section paper-card p-4">
-            <h3 className="text-3xs font-ui tracking-widest text-ink-muted uppercase m-0 mb-2">来源报告</h3>
-            <div className="source-card flex items-center gap-2 p-2 rounded-md border border-line-soft bg-paper-soft">
-              <Icon name="document" size={16} className="shrink-0 text-green" />
-              <div className="min-w-0 flex-1"><strong className="flow-root text-xs text-ink truncate">林遥 · 完整报告</strong><small className="flow-root text-3xs text-ink-muted">10 章 · 更新于 2026-07-24</small></div>
-              <Icon name="check" size={14} className="shrink-0 text-green" />
-            </div>
-          </section>
-
-          <section className="context-section paper-card p-4">
-            <h3 className="text-3xs font-ui tracking-widest text-ink-muted uppercase m-0 mb-2">最近一个问题</h3>
-            <div className="recent-question text-2xs text-ink-secondary leading-relaxed" id="latest-question">{latestUserQuestion}</div>
-          </section>
 
           <section className="context-section paper-card p-4">
             <h3 className="text-3xs font-ui tracking-widest text-ink-muted uppercase m-0 mb-2">命盘摘要</h3>
@@ -681,10 +714,8 @@ export function ChartChat() {
               <div className="mini-pillar active flex flex-col items-center gap-1 py-2 rounded-sm border border-green-line bg-green-soft"><span className="mini-label text-3xs text-green font-bold">日柱</span><span className="mini-pair font-display text-lg leading-none"><span className="text-wood">乙</span><span className="text-water">亥</span></span></div>
               <div className="mini-pillar flex flex-col items-center gap-1 py-2 rounded-sm border border-line-soft bg-paper-soft"><span className="mini-label text-3xs text-ink-muted">时柱</span><span className="mini-pair font-display text-lg leading-none"><span className="text-metal">庚</span><span className="text-earth">辰</span></span></div>
             </div>
-          </section>
-
-          <section className="context-section paper-card p-4">
-            <h3 className="text-3xs font-ui tracking-widest text-ink-muted uppercase m-0 mb-2">回答会用到的结构要点</h3>
+            {/* 原独立「结构要点」卡并入本卡下半（细分隔线分层，律一归组） */}
+            <h4 className="mt-3 pt-3 border-t border-line-soft text-3xs font-ui tracking-widest text-ink-muted uppercase m-0 mb-2">回答会用到的结构要点</h4>
             <div className="focus-list flex flex-col gap-2">
               <div className="focus-item flex items-start gap-2"><span className="focus-icon shrink-0 mt-0.5 w-1 self-stretch rounded-full bg-gold" aria-hidden="true" /><div className="min-w-0"><strong className="text-xs text-ink font-bold">官印相生</strong><small className="flow-root text-2xs text-ink-secondary leading-snug">时干庚、月令申两处正官，月干壬正印透出</small></div></div>
               <div className="focus-item flex items-start gap-2"><span className="focus-icon shrink-0 mt-0.5 w-1 self-stretch rounded-full bg-gold" aria-hidden="true" /><div className="min-w-0"><strong className="text-xs text-ink font-bold">正财分居年时</strong><small className="flow-root text-2xs text-ink-secondary leading-snug">资源边界会反复重划</small></div></div>
@@ -693,7 +724,7 @@ export function ChartChat() {
           </section>
 
           <section className="context-section paper-card p-4">
-            <h3 className="text-3xs font-ui tracking-widest text-ink-muted uppercase m-0 mb-2">你补充的现实情况</h3>
+            <h3 className="text-3xs font-ui tracking-widest text-ink-muted uppercase m-0 mb-2">上下文与隐私</h3>
             <div className="fact-list flex flex-col gap-1.5" id="fact-list">
               {facts.map((f, j) => (
                 <div className="fact-chip flex items-center gap-2 px-2 py-1.5 rounded-sm border border-line-soft bg-paper-soft text-2xs text-ink" key={j}><Icon name="document" size={13} className="shrink-0 text-ink-muted" /><span className="flex-1 min-w-0">{f}</span><button className="remove-fact shrink-0 w-5 h-5 grid place-items-center rounded-full border-0 bg-transparent text-ink-muted cursor-pointer hover:text-red hover:bg-red-soft" aria-label="删除" onClick={() => removeFact(j)}><Icon name="close" size={12} /></button></div>
@@ -710,23 +741,10 @@ export function ChartChat() {
                 </div>
               </div>
             )}
-          </section>
-
-          <section className="context-section paper-card p-4">
-            <div className="privacy-row">
-              <span className="privacy-label inline-flex items-center gap-1.5 text-2xs text-gold-text font-bold"><LockIcon size={13} />本轮不写入历史</span>
-            </div>
-            <p className="privacy-copy mt-1.5 mb-0 text-2xs text-ink-muted leading-relaxed" id="privacy-copy">开启后，这一轮追问只在当前屏幕上呈现，不写入左侧会话历史，也不并入长期档案。</p>
-          </section>
-
-          <section className="context-section paper-card p-4">
-            <h3 className="text-3xs font-ui tracking-widest text-ink-muted uppercase m-0 mb-2">追问额度</h3>
-            {/* 类名 chat-quota-card 避开 legacy dashboard.css 的 .quota-card 同名污染 */}
-            <div className="chat-quota-card rounded-md border border-gold-line bg-gold-soft p-3">
-              <p className="m-0 text-2xs text-ink-secondary leading-relaxed tabular-nums">本月已用 <strong data-quota-used>{quotaUsed}</strong> / {quotaTotal} 次，剩余 <strong data-quota-left>{quotaRemaining}</strong> 次{quotaExhausted ? '（已用完）' : ''}</p>
-              <p data-quota-note className="mt-1 mb-2 text-2xs text-ink-muted leading-relaxed">{chatMeta.quotaNote}</p>
-              {quotaExhausted ? <Link to="/pricing" className="text-2xs text-gold-text font-bold underline underline-offset-2">本月额度已用完 · 升级会员或加量包 <Icon name="arrow" size={13} /></Link> : <Link to="/pricing" className="text-2xs text-gold-text font-bold underline underline-offset-2">查看会员权益与加量包</Link>}
-            </div>
+            {/* 原独立隐私死文字卡并入本卡：收进 FoldNote 默认折叠（律三：无控件说明弱化收纳） */}
+            <FoldNote title="隐私 · 本轮不写入历史" className="mt-3">
+              <p>开启后，这一轮追问只在当前屏幕上呈现，不写入左侧会话历史，也不并入长期档案。</p>
+            </FoldNote>
           </section>
         </aside>
 
@@ -771,7 +789,7 @@ function renderSection(sec: Section, idx: number) {
         {/* 类名 chat-action-check 避开 legacy daily.css 的 .action-check 同名污染 */}
         <div className="chat-action-checks flex flex-col gap-1.5">{sec.checks?.map((c, j) => <div className="chat-action-check flex items-start gap-2 text-sm leading-snug text-ink" key={j}><span className="shrink-0 mt-1 w-1.5 h-1.5 rounded-full border border-green" aria-hidden="true" /><span>{c}</span></div>)}</div>
         {sec.cite && (
-          <a className="citation inline-flex items-center gap-1.5 mt-3 text-2xs text-green no-underline underline-offset-2 hover:underline" href={`/chart/demo/report#chapter-${sec.cite.no}`}>
+          <a className="citation inline-flex items-center gap-1.5 mt-3 text-2xs text-green no-underline underline-offset-2 hover:underline" href={chapterAnchor(sec.cite.no)}>
             <Icon name="book" size={13} />依据：{sec.cite.label}
           </a>
         )}

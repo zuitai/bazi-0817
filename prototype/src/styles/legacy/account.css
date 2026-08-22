@@ -17,6 +17,8 @@
      10 设置与隐私页局部样式
      11 质感轮覆盖段（批次F5：在账户页作用域内按质感五律覆盖 dashboard.css 本体）
      12 定价页（/pricing）质感段（批次F5：徽章律五类与价格数字律二类）
+     13 信息减负 G5 段（2026-08-22：stat-row.cols-3 三格概览、活动列表接 CollapseList
+        的容器修正；settings-footer-note 死类已删，隐私声明改走公共 FoldNote）
    ============================================================ */
 
 /* ---------- 1. 账户页外壳与侧栏 ---------- */
@@ -331,6 +333,12 @@
 }
 .activity-item:first-child::after{border-color:var(--green);background:var(--green)}
 .activity-time{color:var(--ink-muted);white-space:nowrap}
+/* 信息减负 G5（2026-08-22）：活动列表接入公共 CollapseList（律三 5 条见底）。
+   容器叠 collapse-list + activity-list 双类时以时间线布局为准——
+   ① gap 归零保竖轴连续（collapse-list 默认 8px gap 会把轴线截成虚线）；
+   ② 折叠按钮排在末条之后，:last-child 不再命中末条，用 last-of-type 修正「末条轴线止于节点」 */
+.collapse-list.activity-list{gap:0}
+.collapse-list.activity-list .activity-item:last-of-type::before{bottom:calc(100% - var(--space-4) - 1px)}
 /* 律五：活动类型标签按状态徽章规格收小（11px / .02em / 2px 8px / 浅底深字） */
 .activity-tag{
   justify-self:start;padding:2px 8px;border-radius:var(--radius-full);
@@ -346,6 +354,9 @@
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
   gap:var(--space-3);margin:0;padding:0;
 }
+/* 信息减负 G5（2026-08-22）：Me 页本月概览删除「AI 追问」额度格（律一：额度完整信息仅
+   quota-card 一处）后剩 3 格，配 3 列布局；窄屏 2 列回落见下方 1023 断点 */
+.stat-row.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .stat-cell{
   min-width:0;padding:var(--space-4);
   border:1px solid var(--line-soft);border-radius:var(--radius-md);
@@ -391,7 +402,7 @@
 .toggle-knob{ position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: var(--radius-full); background: var(--paper-soft); box-shadow: 0 1px 2px rgba(74,55,24,.25); transition: transform .18s; }
 .toggle-switch.is-on .toggle-knob{ transform: translateX(20px); }
 .settings-copy{ margin: 0 0 var(--space-3); max-width: var(--reading-max); color: var(--ink-secondary); font-family: var(--sans); font-size: var(--text-2xs); line-height: var(--leading-normal); }
-.settings-footer-note{ margin: var(--space-4) 0 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--line-soft); border-radius: var(--radius-md); background: var(--paper-soft); color: var(--ink-muted); font-family: var(--sans); font-size: var(--text-2xs); line-height: var(--leading-snug); }
+/* 信息减负 G5：settings-footer-note 已删——Settings 页尾隐私声明改走公共 FoldNote 组件 */
 .danger-zone{ border-color: var(--red-line); }
 .settings-danger-row{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); }
 .cell-value{ margin: 0; display: flex; align-items: baseline; gap: var(--space-2); font-family: var(--body); color: var(--ink); }
@@ -465,7 +476,7 @@
   .account-nav a{justify-content:center}
   .account-grid{grid-template-columns:1fr 1fr}
   .account-summary:last-child{grid-column:1/-1}
-  .stat-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat-row,.stat-row.cols-3{grid-template-columns:repeat(2,minmax(0,1fr))}
   .activity-item{grid-template-columns:118px minmax(0,1fr);row-gap:var(--space-1)}
   .activity-tag{grid-row:1;grid-column:2;justify-self:end}
   .activity-text{grid-column:1/-1}

@@ -99,6 +99,49 @@ svg.icon{
    与标签混排时数位对齐、滚动/递增时不横向抖动。仅定义工具类，页面按需引用。 */
 .num{font-variant-numeric:tabular-nums}
 
+/* ---------- 公共收纳组件（信息减负 · 律三落地件，2026-08-22） ----------
+   两个轻公共件，配套 components/ui/CollapseList.tsx 与 FoldNote.tsx：
+   .collapse-* 服务「列表默认 5 条 + 查看全部 N 条/收起」；
+   .fold-note-* 服务「40 字以上边界/口径/帮助文字默认折叠」。
+   规格真源：docs/决策/2026-08-22-信息减负设计规格六律.md 律一/律三。
+   均为纯新增类，页面按需引用；取值全部来自 tokens.css。 */
+
+/* 折叠列表：容器只做纵向间距节奏（8 的倍数），行内容由 renderItem 自带 */
+.collapse-list{display:flex;flex-direction:column;gap:var(--space-2)}
+/* 展开收起按钮：第三级文字操作——绿字、无底、hover 下划线；触控最小高度保 44px */
+.collapse-toggle{
+  display:inline-flex;align-items:center;gap:var(--space-1);
+  align-self:flex-start;min-height:var(--tap-min);padding:0 var(--space-1);
+  border:0;background:none;color:var(--green);
+  font-family:var(--sans);font-size:var(--text-xs);font-weight:600;
+  cursor:pointer;
+}
+.collapse-toggle:hover{text-decoration:underline;text-underline-offset:4px}
+
+/* 可折叠说明块：浅底细描边的轻量容器，弱化为辅助层（不与正文抢视觉权重） */
+.fold-note{
+  border:1px solid var(--line-soft);border-radius:var(--radius-md);
+  background:var(--paper-soft);
+}
+/* 标题行按钮：占满整行好点（整行可点是折叠块惯例），chevron 自动靠右 */
+.fold-note-toggle{
+  width:100%;display:flex;align-items:center;gap:var(--space-2);
+  min-height:var(--tap-min);padding:0 var(--space-3);
+  border:0;background:none;color:var(--ink-secondary);
+  font-family:var(--sans);font-size:var(--text-2xs);font-weight:700;
+  cursor:pointer;text-align:left;
+}
+.fold-note-toggle .icon{margin-left:auto;color:var(--ink-muted)}
+.fold-note-toggle:hover{color:var(--green)}
+/* 展开正文：辅助说明层——muted 色、13px、正常行高，与主正文拉开层级 */
+.fold-note-body{
+  padding:0 var(--space-3) var(--space-3);
+  color:var(--ink-muted);font-size:var(--text-2xs);line-height:var(--leading-normal);
+}
+.fold-note-body p{margin:0 0 var(--space-2)}
+.fold-note-body p:last-child{margin-bottom:0}
+.fold-note-body ul,.fold-note-body ol{margin:0;padding-left:var(--space-4)}
+
 /* ---------- 布局容器 ---------- */
 .shell,.desktop-shell{
   width:min(calc(100% - var(--shell-gutter)),var(--shell-max));

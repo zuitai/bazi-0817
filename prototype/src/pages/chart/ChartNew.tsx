@@ -7,14 +7,21 @@
 //           校验错误内联到对应字段旁并自动聚焦首个出错字段（不再集中底部 form-status）；
 //           选城市联动时区、真太阳时校正按城市/经度显示不同预设值（标注示意）；
 //           「不确定时辰」勾选后预览时柱置灰显示 —；性别「不填」时预览隐藏起运两行；
-//           侧栏为「示意预览」：四柱/五行是固定示意数据（README 明确原型不接 bazi-core），提交后才由引擎实算
+//           侧栏为「示意预览」：四柱/五行是固定示意数据（README 明确原型不接 bazi-core），提交后才由引擎实算；
+//           信息减负批次G2（2026-08-22）：>40 字帮助文字收纳（性别/时辰未知/手动经度内联只留短句，
+//           详细收 FoldNote 或 title 悬浮；真太阳时说明卡改 FoldNote 默认折叠）；双 CTA 收敛为
+//           表单尾唯一「生成命盘」primary + 「名人命盘参考」降文字链接（移动端固定底栏保留提交按钮）；
+//           侧栏 facts 删除与表单逐字镜像的四行（出生日期/时间/出生地/真太阳时），只留表单给不出的增量结论；
+//           页脚「已创建 N 份命盘」切 mocks/charts.ts 真源（chartCount，律六）
 // ============================================================
 
 import { Link, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { timezoneOptions, ziShiOptions, nianJieOptions, yueJieOptions } from '../../mocks/chartForm'
+import { chartCount } from '../../mocks/charts'
 import { Icon } from '../../components/ui/Icon'
 import { LockIcon } from '../../components/ui/LockIcon'
+import { FoldNote } from '../../components/ui/FoldNote'
 
 // 城市 → 时区映射：选中城市后自动跟随（海外城市各归各的时区）
 const CITY_TIMEZONE: Record<string, string> = {
@@ -93,6 +100,8 @@ export function ChartNew() {
         return Math.round((lng - central) * 4)
       })()
     : (CITY_SOLAR_MINUTES[birthCity] ?? -14)
+  // 分钟数展示文案（正数带 +、无效值显示 —）：真太阳时 FoldNote 的折叠标题与正文共用
+  const solarMinutesLabel = solarMinutes === null ? '—' : solarMinutes > 0 ? `+${solarMinutes}` : String(solarMinutes)
 
   // D5 所选规则的展示文案（满足"盘面标注所用规则"规范精神）
   const ziShiLabel = ziShiOptions.find((o) => o.value === ziShiRule)?.label ?? ziShiRule
@@ -240,7 +249,11 @@ export function ChartNew() {
                     <label className="accuracy-option"><input className="accuracy-radio" type="radio" name="gender" value="male" checked={gender === 'male'} onChange={() => setGender('male')} /><span className="accuracy-content"><strong>男</strong></span></label>
                     <label className="accuracy-option"><input className="accuracy-radio" type="radio" name="gender" value="none" checked={gender === 'none'} onChange={() => setGender('none')} /><span className="accuracy-content"><strong>不填</strong><small>不排大运</small></span></label>
                   </div>
-                  <p className="accuracy-help" id="gender-help">大运的顺排／逆排由「年干阴阳 + 性别」决定，这是排盘规则的一部分：阳年男、阴年女顺排，阴年男、阳年女逆排。选「不填」则跳过大运，四柱与五行不受影响。</p>
+                  {/* 信息减负批次G2（律三）：内联只留 ≤40 字短句（承载 fieldset 的 aria-describedby）；完整顺逆规则收进 FoldNote 默认折叠 */}
+                  <p className="accuracy-help" id="gender-help">大运顺排／逆排由年干阴阳与性别共同决定；选「不填」则跳过大运。</p>
+                  <FoldNote title="大运顺逆的完整规则">
+                    <p>阳年男、阴年女顺排；阴年男、阳年女逆排——这是排盘规则的一部分。选「不填」则跳过大运，四柱与五行不受影响。</p>
+                  </FoldNote>
                 </fieldset>
 
                 <div className="form-divider" />
@@ -259,8 +272,9 @@ export function ChartNew() {
                     <p className="field-help" id="birth-time-help">用出生证明或医院记录上的钟表时间最准。</p>
                     <p className="field-error" id="birth-time-error">{errors['birth-time']}</p>
                     <p className={`inline-check${timeUnknown ? ' is-on' : ''}`}><input id="time-unknown" name="timeUnknown" type="checkbox" aria-describedby="time-unknown-help" checked={timeUnknown} onChange={(e) => setTimeUnknown(e.target.checked)} /><label htmlFor="time-unknown">不确定具体时辰</label></p>
-                    <p className="field-degrade" data-time-degrade hidden={!timeUnknown}>{timeUnknown ? '已按未知时辰生成：年月日三柱与五行结构照常，时柱留空。' : ''}</p>
-                    <p className="field-help" id="time-unknown-help">勾选后跳过时柱，以及依赖时柱的推断（时柱十神、起运岁数的月数），年月日三柱与五行结构照常生成。之后想补时辰，可在命盘详情里编辑。</p>
+                    {/* 信息减负批次G2（律三）：勾选后的详细说明并入此条件反馈块（只在勾选时出现，不常驻正文流） */}
+                    <p className="field-degrade" data-time-degrade hidden={!timeUnknown}>{timeUnknown ? '已按未知时辰生成：年月日三柱与五行结构照常，时柱留空，时柱十神与起运月数一并跳过。之后想补时辰，可在命盘详情里编辑。' : ''}</p>
+                    <p className="field-help" id="time-unknown-help">勾选后跳过时柱及依赖它的推断，年月日三柱与五行照常生成。</p>
                   </div>
                 </div>
 
@@ -306,7 +320,8 @@ export function ChartNew() {
                   <div className="field-group" id="manual-longitude-group">
                     <label className="field-label" htmlFor="manual-longitude">出生地经度 <span className="required-mark" aria-hidden="true">*</span></label>
                     <div className="field-shell"><Icon name="pin" /><input className="field-input" id="manual-longitude" name="manualLongitude" type="number" inputMode="decimal" step="0.01" min="-180" max="180" placeholder="120.15" aria-describedby={`manual-longitude-help${errors['manual-longitude'] ? ' manual-longitude-error' : ''}`} aria-invalid={errors['manual-longitude'] ? true : undefined} value={manualLongitude} onChange={(e) => { setManualLongitude(e.target.value); setFieldError('manual-longitude', '') }} /><span /></div>
-                    <p className="field-help" id="manual-longitude-help">东经填正数、西经填负数，保留两位小数即可（例：杭州 120.15，洛杉矶 -118.24）。地图应用里长按出生地即可读到经度。留空则按所选时区的中央经线计算。</p>
+                    {/* 信息减负批次G2（律三）：内联只留 ≤40 字短句；低频补充（读经度方法 / 留空口径 / 海外示例）收进 title 悬浮 */}
+                    <p className="field-help" id="manual-longitude-help" title="地图应用里长按出生地即可读到经度；留空则按所选时区的中央经线计算（海外示例：洛杉矶 -118.24）。">东经填正数、西经填负数，保留两位小数（例：杭州 120.15）。</p>
                     <p className="field-error" id="manual-longitude-error">{errors['manual-longitude']}</p>
                   </div>
                 )}
@@ -323,18 +338,18 @@ export function ChartNew() {
                 <div className="switch-row">
                   <label className="switch-label" htmlFor="solar-correction">使用真太阳时校正</label>
                   <label className="switch-control">
-                    <input className="switch-input" id="solar-correction" name="solarCorrection" type="checkbox" role="switch" aria-describedby="solar-note" checked={solarCorrection} onChange={(e) => setSolarCorrection(e.target.checked)} />
+                    <input className="switch-input" id="solar-correction" name="solarCorrection" type="checkbox" role="switch" checked={solarCorrection} onChange={(e) => setSolarCorrection(e.target.checked)} />
                     <span className="switch-track" aria-hidden="true" />
                   </label>
                 </div>
-                <div className="solar-note" id="solar-note">
-                  <Icon name="sun" size={20} />
-                  <div>
-                    {/* 校正分钟数随城市/经度变化（示意预设），不再是全城写死 -14 */}
-                    <strong data-solar-title>{solarCorrection ? `当前已开启，按经度与均时差修正约 ${solarMinutes === null ? '—' : (solarMinutes > 0 ? `+${solarMinutes}` : solarMinutes)} 分钟（示意值）` : '当前未开启，直接使用所选时区的钟表时间'}</strong>
-                    <span>按经度与均时差把钟表时间换成当地真太阳时，时柱以校正后的时刻为准。</span>
-                  </div>
-                </div>
+                {/* 信息减负批次G2（律三）：原两行常驻说明卡改为默认折叠的 FoldNote；
+                    折叠标题携带开关状态回执（校正分钟数随城市/经度变化，示意预设，不再全城写死 -14） */}
+                <FoldNote title={solarCorrection ? `真太阳时校正 · 已开启，修正约 ${solarMinutesLabel} 分钟（示意）` : '真太阳时校正 · 未开启'}>
+                  <p>{solarCorrection
+                    ? `当前已开启，按经度与均时差修正约 ${solarMinutesLabel} 分钟（示意值），时柱以校正后的时刻为准。`
+                    : '当前未开启，直接使用所选时区的钟表时间排时柱；开启后按经度与均时差换算当地真太阳时。'}</p>
+                  <p>真太阳时把钟表时间换算为当地日照时刻，出生时刻靠近时辰交界时可能直接改变时柱。</p>
+                </FoldNote>
 
                 <details className="advanced-rules" aria-describedby="advanced-rules-note">
                   <summary>高级选项（排盘规则）</summary>
@@ -387,11 +402,14 @@ export function ChartNew() {
                   <div className="privacy-icon"><LockIcon size={18} /></div>
                   <div><strong>排盘在你的设备上完成</strong><p>出生日期、时间与经度只在浏览器本地参与计算，不上传服务器。生成的命盘会保存到你的账户，可在「我的命盘」查看、编辑或删除。</p></div>
                 </div>
+                {/* 信息减负批次G2（律二）：表单尾只保留唯一「生成命盘」primary；
+                    「名人命盘参考」降为第三级文字链接（入口不减，形态降级；全页仅此一处） */}
                 <div className="desktop-form-actions">
-                  <Link className="btn btn-gold" to="/celebrity">查看名人命盘参考</Link>
+                  <Link className="form-text-link" to="/celebrity">名人命盘参考</Link>
                   <button className="btn btn-primary" type="submit">生成命盘<Icon name="arrow" size={15} /></button>
                 </div>
-                <p className="form-footnote">已为你创建 <strong>4</strong> 份命盘 · 年度会员不限份数</p>
+                {/* 律六：已创建份数从 mocks/charts.ts 真源派生（chartCount=4），不再页面写死 */}
+                <p className="form-footnote">已为你创建 <strong>{chartCount}</strong> 份命盘 · 年度会员不限份数</p>
               </form>
             </section>
 
@@ -400,7 +418,8 @@ export function ChartNew() {
                   不再承诺"实时重算"（那与写死的展示值自相矛盾）；提交后才由引擎实算 */}
               <section className="paper-card guide-card live-preview" aria-live="polite">
                 <h2>示意预览</h2>
-                <p>右侧输入项会同步显示在这里；四柱与五行为固定示意数据，点击「生成命盘」后由排盘引擎实算。</p>
+                {/* 信息减负批次G2（律一）：不再逐字镜像表单输入，改为说明示意性质；facts 只保留表单给不出的增量结论 */}
+                <p>四柱、五行与下方关键结论均为固定示意数据，点击「生成命盘」后由排盘引擎按你填写的信息实算。</p>
                 <p className="preview-subhead"><span>四柱（示意）</span><span>提交后实算</span></p>
                 <div className="preview-pillars" data-preview-pillars>
                   <div className="preview-pillar is-day"><span className="preview-pillar-label">日柱</span><span className="preview-pillar-pair"><span className="wood">乙</span><span className="water">亥</span></span><span className="preview-pillar-tag">日主</span></div>
@@ -413,10 +432,8 @@ export function ChartNew() {
                   </div>
                 </div>
                 <dl className="preview-facts" data-preview-facts>
-                  <div><dt>出生日期</dt><dd>{birthDate}</dd></div>
-                  <div><dt>出生时间</dt><dd>{timeUnknown ? '未知时辰' : birthTime}</dd></div>
-                  <div><dt>出生地</dt><dd>{birthCity === '__manual__' ? (manualLongitude ? `经度 ${manualLongitude}` : '手动经度') : birthCity}</dd></div>
-                  <div><dt>真太阳时</dt><dd>{solarCorrection ? `${solarMinutes === null ? '—' : (solarMinutes > 0 ? `+${solarMinutes}` : solarMinutes)} 分（已启用·示意）` : '未启用'}</dd></div>
+                  {/* 信息减负批次G2（律一）：出生日期/时间/出生地/真太阳时四行与表单一一镜像，已删除；
+                      保留的均为表单本身给不出的增量结论（日主/月令/时辰/起运/首步大运） */}
                   <div className="is-key"><dt>日主</dt><dd>乙木（示意）</dd></div>
                   <div className="is-key"><dt>月令</dt><dd>申金（示意）</dd></div>
                   <div><dt>时辰</dt><dd>{timeUnknown ? '—' : '辰时 07:00–09:00'}</dd></div>
@@ -468,8 +485,9 @@ export function ChartNew() {
         </div>
       </main>
 
+      {/* 信息减负批次G2（律二）：移动端固定底栏（桌面隐藏）收敛为通栏唯一提交 primary；
+          名人参考入口由表单尾文字链接承载，不再在底栏重复 */}
       <footer className="onboarding-actions">
-        <Link className="btn btn-gold" to="/celebrity">名人命盘</Link>
         <button className="btn btn-primary" type="submit" form="chart-form">生成命盘<Icon name="arrow" size={15} /></button>
       </footer>
     </div>

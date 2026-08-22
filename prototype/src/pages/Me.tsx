@@ -2,16 +2,25 @@
 // 文件作用：我的空间页（1:1 复刻旧项目 dashboard.html 的结构、类名、装饰位）
 // 使用方：  路由 /me
 // 对外暴露：<Me>
-// 纪律：    dashboard-shell / profile-sidebar / profile-avatar / profile-summary / side-nav / plan-card / dashboard-main / welcome / summary-grid / summary-card / daily-card / chart-card / quota-card / continue-card / dashboard-section / chart-grid / chart-item / bottom-grid / recent-card / privacy-card 全部 1:1 复刻
+// 纪律：    dashboard-shell / profile-sidebar / profile-avatar / profile-summary / side-nav / plan-card / dashboard-main / welcome / summary-grid / summary-card / daily-card / chart-card / quota-card / continue-card / dashboard-section / chart-grid / chart-item / bottom-grid / recent-card / privacy-card 全部 1:1 复刻；
+//           信息减负（2026-08-22 六律）：额度完整信息仅 quota-card 一处（律一），
+//           会员状态仅侧栏 plan-card 一处；welcome 问候句只留 1 个数字，统计由摘要卡承载；
+//           「继续阅读」为本页唯一 primary，「查看今日建议」降描边（律二一屏一主）；
+//           最近活动接 CollapseList 默认 5 条（律三）；命盘清单与学习统计切
+//           mocks/charts.ts 与 mocks/learn.ts 真源（律六）；页内免责句删除（律一：全局页脚唯一）
 // ============================================================
 
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { meChartHistory, meUser } from '../mocks/me'
+import { meUser } from '../mocks/me'
 import { meQuotaMeta } from '../mocks/meorders'
 import { Icon } from '../components/ui/Icon'
-// 学习进度口径与 LearnList 对齐：已读篇数直接取共享真源集合，不再写死「9 篇」
-import { learnReadSet } from './learn/LearnList'
+import { CollapseList } from '../components/ui/CollapseList'
+// 命盘清单真源（律六拍板③）：4 盘清单统一从 mocks/charts.ts 取，页面不再复制字面量
+import { chartList } from '../mocks/charts'
+// 学习进度真源（律六拍板②）：直连 mocks/learn.ts 共享集合（与 LearnList 同一 Set 实例，
+// 学习页点「已读」后此处数值联动；原经 LearnList 兼容 re-export 取同一实例，切换后数值不变）
+import { learnReadSet } from '../mocks/learn'
 
 // 会员档文案：按 meUser.membership 推导，与 Orders 页保持一致（monthly=月度 / yearly=年度）
 const PLAN_NAME: Record<string, string> = {
@@ -19,13 +28,6 @@ const PLAN_NAME: Record<string, string> = {
   monthly: '月度会员',
   yearly: '年度会员',
 }
-
-const chartList = [
-  { id: 'lin-yao', name: '林遥', relation: '我的命盘', dm: '乙木', mc: '申金', theme: '事业与节奏', birth: '1994-08-17 08:00', updated: '2026-07-24', read: '6/10', progress: 60, color: 'green' },
-  { id: 'mother', name: '陈慧兰', relation: '母亲', dm: '辛金', mc: '卯木', theme: '健康与关系', birth: '1968-03-12 14:20', updated: '2026-07-18', read: '10/10', progress: 100, color: 'gold' },
-  { id: 'partner', name: '周砚', relation: '伴侣', dm: '壬水', mc: '巳火', theme: '沟通与共识', birth: '1992-05-06 21:40', updated: '2026-07-11', read: '4/10', progress: 40, color: 'blue' },
-  { id: 'client-chen', name: '陈叙', relation: '客户', dm: '辛金', mc: '戌土', theme: '职业选择', birth: '1990-11-02 08:15', updated: '2026-07-08', read: '2/10', progress: 20, color: 'red' },
-]
 
 const activity = [
   { time: '2026-07-25 22:08', tag: '报告', text: '开始阅读第 07 章', em: '「财富与资源管理」' },
@@ -75,6 +77,9 @@ export function Me() {
           <Link to="/me/orders"><Icon name="briefcase" />订单与额度</Link>
           <Link to="/me/settings"><Icon name="gear" />设置与隐私</Link>
         </nav>
+        {/* 会员状态唯一主展示（律一）：本页仅侧栏 plan-card 一处（welcome 徽章已删）。
+            形态统一为「一行状态 + 一个链接」（三页侧栏一致，Orders/Settings 同款）；
+            「管理订阅」并入侧栏「订单与额度」导航与页内入口，此处不再并列第二按钮（律二） */}
         <div className="plan-card">
           <strong>{planName}</strong>
           {/* 有效期与 meUser 同源，不再写死 */}
@@ -83,7 +88,6 @@ export function Me() {
           )}
           <div className="plan-actions">
             <Link className="btn btn-small" to="/pricing">查看权益</Link>
-            <Link className="btn btn-small" to="/me/orders">管理订阅</Link>
           </div>
         </div>
       </aside>
@@ -106,13 +110,11 @@ export function Me() {
             <div>
               {/* 问候称呼与侧栏昵称同一身份：统一取 meUser.nickname */}
               <h1><span data-greeting>下午好</span>，<span data-greet-name>{meUser.nickname}</span></h1>
-              {/* 追问次数用额度真源 quotaUsed（=2），不再写死 12 */}
-              <p>你已保存 4 份命盘，本月读完 6 章报告、追问 {quotaUsed} 次；每日指引已连续 31 天。</p>
+              {/* 律一/律四：问候句只留 1 个最相关数字（连续记录，术语按 UI 规范 §5），
+                  盘数/章数/额度等统计由下方摘要卡与概览区承载；
+                  会员状态徽章已删（侧栏 plan-card 是本页唯一展示处） */}
+              <p>每日指引已连续记录 31 天。</p>
             </div>
-            <span className="meta-badge">
-              <Icon name="check" size={13} />{planName}
-              {meUser.membership !== 'free' && ` · 有效期至 ${meUser.membershipExpireAt}`}
-            </span>
           </header>
 
           <section className="summary-grid" aria-label="今日概览">
@@ -122,7 +124,8 @@ export function Me() {
               <div className="daily-copy">
                 <h2>先收束，再推进</h2>
                 <p>申月金气仍旺，把手上摊开的事收成两三件再往前走，比同时推进更省力。</p>
-                <Link className="btn btn-primary btn-small" to="/daily">查看今日建议 <Icon name="arrow" size={13} /></Link>
+                {/* 律二一屏一主：primary 留给「继续阅读」（更贴回访场景），本按钮降为描边形态 */}
+                <Link className="btn btn-small" to="/daily">查看今日建议 <Icon name="arrow" size={13} /></Link>
               </div>
             </article>
 
@@ -170,9 +173,10 @@ export function Me() {
               <h2 className="section-title" id="month-title"><Icon name="chart" />本月概览</h2>
               <Link className="view-all" to="/me/orders#quota">额度明细<Icon name="arrow" size={13} /></Link>
             </div>
-            <dl className="stat-row">
+            {/* 律一：额度完整信息（已用/剩余/重置）仅 quota-card 一处——本概览不再重复
+                「AI 追问 N/20」格，改 3 列（cols-3 类在 account.css） */}
+            <dl className="stat-row cols-3">
               <div className="stat-cell"><dt>读完章节</dt><dd>6 <small>章</small></dd></div>
-              <div className="stat-cell"><dt>AI 追问</dt><dd>{quotaUsed} <small>次 / {meQuotaMeta.total}</small></dd></div>
               <div className="stat-cell"><dt>每日指引</dt><dd>31 <small>天连续</small></dd></div>
               <div className="stat-cell"><dt>学习文章</dt><dd>{learnReadSet.size} <small>篇已读</small></dd></div>
             </dl>
@@ -210,9 +214,14 @@ export function Me() {
               <h2 className="section-title" id="activity-title"><Icon name="clock" />最近活动</h2>
               <Link className="view-all" to="/me/orders">订单与额度<Icon name="arrow" size={13} /></Link>
             </div>
-            <ol className="activity-list">
-              {activity.map((a, i) => (
-                <li className="activity-item" key={i}>
+            {/* 律三五条见底：10 条活动默认只展示 5 条，其余折叠为「查看全部」（DOM 同步减负） */}
+            <CollapseList
+              className="activity-list"
+              items={activity}
+              visibleCount={5}
+              expandLabel={(total) => `查看全部 ${total} 条活动`}
+              renderItem={(a, i) => (
+                <div className="activity-item" key={i}>
                   <span className="activity-time"><time dateTime={a.time}>{a.time}</time></span>
                   <span className={`activity-tag${a.isOrder ? ' is-order' : ''}${a.isChart ? ' is-chart' : ''}`}>{a.tag}</span>
                   <span className="activity-text">
@@ -221,15 +230,16 @@ export function Me() {
                     {a.href ? <Link to={a.href}>{a.em}</Link> : <em>{a.em}</em>}
                     {a.sub}
                   </span>
-                </li>
-              ))}
-            </ol>
+                </div>
+              )}
+            />
           </section>
 
           <section className="bottom-grid">
             <article className="paper-card recent-card" aria-labelledby="questions-title">
               <h2 id="questions-title"><Icon name="chat" />最近的 AI 追问</h2>
-              <p style={{ margin: '0 0 12px', color: 'var(--ink-muted)', fontSize: 'var(--text-2xs)', lineHeight: 'var(--leading-snug)' }}>本月已用 {quotaUsed} / {meQuotaMeta.total} 次，剩余 {meQuotaMeta.remaining} 次。追问记录已同步到你的账户。</p>
+              {/* 律一：额度数字（已用/剩余）仅在 quota-card 一处，本导语不再重复 */}
+              <p style={{ margin: '0 0 12px', color: 'var(--ink-muted)', fontSize: 'var(--text-2xs)', lineHeight: 'var(--leading-snug)' }}>追问记录已同步到你的账户。</p>
               <table className="question-table">
                 <thead>
                   <tr><th scope="col">问题</th><th scope="col">时间</th><th scope="col">状态</th></tr>
@@ -266,8 +276,7 @@ export function Me() {
             </article>
           </section>
 
-          {/* 页脚标准免责一行（UI 规范 §5 全站统一口径） */}
-          <p className="text-center mt-5 text-3xs text-ink-muted">所有命理内容仅供娱乐参考，不构成医疗、投资、法律或婚恋决策建议。</p>
+          {/* 页内免责句已删除（信息减负律一）：全站标准句只在全局页脚（UserLayout）一处 */}
         </div>
       </main>
     </div>

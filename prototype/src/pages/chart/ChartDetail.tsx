@@ -9,15 +9,35 @@
 //           十神由 tenGodOf 按日主推算、纳音由 nayinOf 按 60 甲子查表，不再写死；
 //           洞察卡用 <Link> 保持 SPA 导航（不用原生 <a> 造成整页刷新）；
 //           「编辑命盘」跳创建页（与 ChartNew「可在命盘详情里编辑」的承诺闭环）
+// 信息减负（G3，2026-08-22）：① 页头动作分层——「查看完整报告」唯一 primary，
+//           「就这张盘追问」「大运流年」描边按钮，导出/编辑/新建降为 34×34 图标按钮；
+//           ② 出生信息与规则口径只在「排盘参数」一处完整呈现，页头 meta 收敛为一行摘要；
+//           ③ 边界话术收敛——侧栏「分析边界」FoldNote（默认折叠）承载完整版，
+//           流年区保留一句直接相关的 FoldNote，页尾 disclaimer 删除（全局页脚已有）；
+//           ④ 命盘切换切 mocks/charts.ts 4 盘真源（律六），章节清单切 mocks/report.ts 10 章真源
+//           并以 CollapseList 默认 5 条收纳（律三）；
+//           ⑤ 动作区补「大运流年」入口（律五第 2 入口，与顶导航、公告条共同构成可达）。
 // ============================================================
 
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { toast } from '../../components/ui/Toast'
 import { Icon } from '../../components/ui/Icon'
-import { mockChart, mockChartSecond, nayinOf, stemWuxing, tenGodOf, type ChartInsightItem } from '../../mocks/chartDetail'
+import { CollapseList } from '../../components/ui/CollapseList'
+import { FoldNote } from '../../components/ui/FoldNote'
+import { mockChart, mockChartSecond, nayinOf, stemWuxing, tenGodOf, type ChartDetailMock, type ChartInsightItem } from '../../mocks/chartDetail'
+import { chartList, chartCount } from '../../mocks/charts'
+import { reportSections } from '../../mocks/report'
 
-// 两份示意盘面：示例用户 / 示例伙伴（原型演示，非 bazi-core 实算）
-const charts = [mockChart, mockChartSecond]
+// 4 盘清单 → 2 份完整示意盘面的就近映射（律六：清单以 mocks/charts.ts 为唯一真源）。
+// 原型只有两份完整盘面数据（chartDetail.ts 的甲木男盘 / 乙木女盘，不属本批文件集），
+// 按日主与性别就近挂接：林遥（乙木·统一盘口径）/陈慧兰（女）→ 乙木女示意盘；
+// 周砚/陈叙（男）→ 甲木男示意盘。真实产品由 bazi-core 按各盘出生信息实算。
+const panelByChart: Record<string, ChartDetailMock> = {
+  'lin-yao': mockChartSecond,
+  mother: mockChartSecond,
+  partner: mockChart,
+  'client-chen': mockChart,
+}
 
 /** 天干 → 五行色类名（wood/fire/earth/metal/water） */
 function wuxingClass(ganzhi: string): string {
@@ -27,18 +47,44 @@ function wuxingClass(ganzhi: string): string {
   return wx[stemWx[ganzhi] ?? branchWx[ganzhi] ?? ''] ?? ''
 }
 
+// 章节阅读进度（示意状态：已读/在读时间），按序挂在 10 章真源上——
+// 章名/章序/锁定全部来自 mocks/report.ts（律六），此处只补「读到哪了」的进度示意
+const CHAPTER_PROGRESS = [
+  { read: true, time: '2026-07-22' },
+  { read: true, time: '2026-07-22' },
+  { read: true, time: '2026-07-23' },
+  { read: true, time: '2026-07-24' },
+  { read: true, time: '2026-07-25' },
+  { read: true, time: '2026-07-25' },
+  { read: false, time: '' },
+  { read: false, time: '' },
+  { read: false, time: '' },
+  { read: false, time: '' },
+]
+
+// 侧栏章节清单行：10 章真源 + 进度示意合成；「在读」= 第一个未读章（与 Me 页「停在第 07 章」口径一致）
+const chapterRows = reportSections.map((sec, ix) => ({
+  no: String(ix + 1).padStart(2, '0'),
+  name: sec.title,
+  read: CHAPTER_PROGRESS[ix]?.read ?? false,
+  time: CHAPTER_PROGRESS[ix]?.time ?? '',
+}))
+const firstUnreadIdx = chapterRows.findIndex((r) => !r.read)
+const chapterReadCount = chapterRows.filter((r) => r.read).length
+
 export function ChartDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
-  // url 是唯一真源：id 匹配哪份盘就展示哪份；未知 id 回落第一份（自己的盘列表，无静默顶替他人问题）
-  const activeIndex = Math.max(0, charts.findIndex((c) => c.id === id))
-  const chart = charts[activeIndex]
+  // url 是唯一真源：id 匹配清单里哪份盘就展示哪份；未知 id（如历史链接的 /chart/demo）回落第一份
+  const activeIndex = Math.max(0, chartList.findIndex((c) => c.id === id))
+  const entry = chartList[activeIndex]
+  const chart = panelByChart[entry.id] ?? mockChartSecond
 
   // 切换命盘：只更新路由（activeIndex 由 url 派生），并给出轻提示
   const switchChart = (index: number) => {
     if (index === activeIndex) return
-    navigate(`/chart/${charts[index].id}`)
-    toast.info(`已切换：${charts[index].ownerName}的示意盘面`)
+    navigate(`/chart/${chartList[index].id}`)
+    toast.info(`已切换：${chartList[index].name}的示意盘面`)
   }
 
   // 「编辑命盘」：与 ChartNew 页「之后想补时辰，可在命盘详情里编辑」的承诺对齐——直接去创建页
@@ -99,50 +145,56 @@ export function ChartDetail() {
                 <h1 className="report-title" data-chart-title>我的命盘</h1>
                 <span className="seal" aria-hidden="true">命<br />盘</span>
               </div>
-              <p className="chart-lede" data-chart-lede>
-                这是一份示意盘面（{chart.birthDate} · {chart.birthTime} · {chart.gender === 'male' ? '男' : '女'}），
-                实际产品中由 bazi-core 在浏览器本地实算，规则快照随盘面保存。
-              </p>
+              {/* 律一：出生信息只在「排盘参数」一处完整呈现，页头收敛为一行摘要
+                  （姓名 + 日期时间 + 性别 + 日主；规则口径不再重复） */}
               <div className="report-meta" data-chart-meta>
-                <span>公历 {chart.birthDate}</span>
-                <span className="divider" />
-                <span>{chart.birthTime}</span>
-                <span className="divider" />
-                <span>{chart.gender === 'male' ? '男' : '女'} · 日主 {chart.dayMaster}</span>
-                <span className="divider" />
-                <span>规则：年界立春 · 月界节气 · 夜子时 · 真太阳时</span>
+                <span>{entry.name} · {entry.relation} · 公历 {chart.birthDate} · {chart.birthTime} · {chart.gender === 'male' ? '男' : '女'} · 示意盘面</span>
                 <span className="access-state is-member" aria-label="年度会员">年度会员</span>
               </div>
 
-              {/* 按钮主次：主 CTA（查看完整报告）保持实心墨绿独占首位；
-                  导出 PDF 由金色降为中性描边，避免与主 CTA 抢视觉；
-                  创建新命盘 / 就这张盘追问为低频动作，移到次行——
-                  换行符 span 仅在桌面 flex 布局生效（basis-full 强制换行），
-                  ≤767px 的网格布局下隐藏（hidden），不占网格格位 */}
+              {/* 律二·一屏一主：页头动作分层——「查看完整报告」唯一实心 primary；
+                  「就这张盘追问」「大运流年」（律五第 2 入口）为次级描边按钮；
+                  导出 PDF / 编辑命盘 / 创建新命盘为低频动作，降为 34×34 图标按钮一组靠右
+                  （title + aria-label 保证可达，功能一个不减） */}
               <div className="chart-actions">
                 <Link className="btn btn-primary" data-action-report to="/chart/demo/report">
                   <Icon name="document" />查看完整报告
                 </Link>
-                <button className="btn" type="button" data-action-export onClick={() => toast.success('导出 PDF 已生成（原型演示）')}>
-                  <Icon name="download" /><span data-export-label>导出 PDF</span>
-                </button>
-                <button className="btn" type="button" data-action-edit onClick={goEdit}>
-                  <Icon name="edit" />编辑命盘
-                </button>
-                <span className="hidden md:block basis-full" aria-hidden="true" />
-                <Link className="btn" to="/chart/new">
-                  <Icon name="plus" size={15} />创建新命盘
-                </Link>
                 <Link className="btn" to="/chart/demo/chat">
                   <Icon name="chat" />就这张盘追问
                 </Link>
+                <Link className="btn" to="/chart/demo/fortune">
+                  <Icon name="chart" />大运流年
+                </Link>
+                <span className="chart-actions-icons" role="group" aria-label="更多命盘操作">
+                  <button className="icon-btn" type="button" data-action-export title="导出 PDF" aria-label="导出 PDF" onClick={() => toast.success('导出 PDF 已生成（原型演示）')}>
+                    <Icon name="download" size={16} />
+                  </button>
+                  <button className="icon-btn" type="button" data-action-edit title="编辑命盘" aria-label="编辑命盘" onClick={goEdit}>
+                    <Icon name="edit" size={16} />
+                  </button>
+                  <Link className="icon-btn" to="/chart/new" title="创建新命盘" aria-label="创建新命盘">
+                    <Icon name="plus" size={16} />
+                  </Link>
+                </span>
               </div>
 
+              {/* 律六：切换器切 mocks/charts.ts 4 盘真源（小字只列关系与主题，
+                  生日不进切换器——盘面生日在摘要行与排盘参数区呈现，避免两处口径同屏打架） */}
               <nav className="chart-people" data-chart-people aria-label="切换命盘">
                 <span className="chart-people-label">切换：</span>
-                <button type="button" className={`chart-person${activeIndex === 0 ? ' is-active' : ''}`} onClick={() => switchChart(0)} aria-pressed={activeIndex === 0}><b>示例用户</b><small>我的命盘 · 1990-06-15</small></button>
-                {/* 切换按钮的日期从 mock 读取，不写死——避免与 birthDate 修正后同屏矛盾 */}
-                <button type="button" className={`chart-person${activeIndex === 1 ? ' is-active' : ''}`} onClick={() => switchChart(1)} aria-pressed={activeIndex === 1}><b>示例伙伴</b><small>{charts[1].birthDate}</small></button>
+                {chartList.map((c, index) => (
+                  <button
+                    type="button"
+                    key={c.id}
+                    className={`chart-person${activeIndex === index ? ' is-active' : ''}`}
+                    onClick={() => switchChart(index)}
+                    aria-pressed={activeIndex === index}
+                  >
+                    <b>{c.name}</b>
+                    <small>{c.relation} · {c.theme}</small>
+                  </button>
+                ))}
                 <button type="button" className="chart-person is-add" onClick={() => navigate('/chart/new')}><b className="self-center"><Icon name="plus" size={13} /></b><small>新建一份</small></button>
               </nav>
             </header>
@@ -202,8 +254,8 @@ export function ChartDetail() {
                 </table>
               </div>
               <div className="chart-note" data-chart-note>
-                <p className="note-line">判断依据：天干地支按真太阳时校正后实算；日柱以当地 23:00 换日（夜子时），月柱以节气换月，年柱以立春换年。</p>
-                {/* 喜用神小结随盘读取（乙木盘显示乙木的分析文字） */}
+                {/* 律一：规则口径（真太阳时/换日/换月/换年）只在「排盘参数」区完整呈现，
+                    此处不再重复依据行；喜用神小结随盘读取（乙木盘显示乙木的分析文字） */}
                 <p className="note-line">{chart.summaryNote}</p>
               </div>
             </section>
@@ -244,7 +296,8 @@ export function ChartDetail() {
                     <summary>加权规则说明</summary>
                     <p>天干各计一分，地支按藏干加权（月令加倍）；条形长度即得分比，不做吉凶推断。</p>
                   </details>
-                  <p className="note-boundary">日主强弱只是结构判断，不等于固定性格；五行条形呈现结构层次，不能据此推导吉凶或具体事件。</p>
+                  {/* 律一：边界话术收敛——「日主强弱/五行条形」的边界说明并入侧栏「分析边界」
+                      FoldNote 统一承载，此处不再单列 note-boundary */}
                 </div>
               </section>
 
@@ -289,7 +342,7 @@ export function ChartDetail() {
                   </li>
                 ))}
               </ol>
-              <p className="luck-note">大运只列干支与时间区间；每一步是否有利要结合整张盘与现实条件判断，本页不评价。</p>
+              {/* 律一：大运区的边界说明并入侧栏「分析边界」FoldNote（同款表述在侧栏完整承载） */}
             </section>
 
             <section className="paper-card panel" data-year-section aria-label="流年与当前大运">
@@ -315,7 +368,11 @@ export function ChartDetail() {
                   </li>
                 ))}
               </ul>
-              <p className="year-caveat">流年描述基于日主与流年天干地支的十神关系与冲合结果，不构成对具体事件的预测；趋势判断需结合大运与现实条件。</p>
+              {/* 律一/律三：流年区的边界说明是与本区直接相关的一句，收进默认折叠的 FoldNote
+                  （不再常驻正文流），完整边界口径见侧栏「分析边界」 */}
+              <FoldNote title="流年解读的适用边界">
+                <p>流年描述基于日主与流年天干地支的十神关系与冲合结果，不构成对具体事件的预测；趋势判断需结合大运与现实条件。</p>
+              </FoldNote>
             </section>
 
             {/* 结构洞察卡：文案与依据随盘读取；<Link> 保持 SPA 导航 */}
@@ -327,7 +384,8 @@ export function ChartDetail() {
                   <span className="insight-symbol"><Icon name="plus" /></span>
                   <div className="insight-copy">
                     <h2>为家人或客户创建命盘</h2>
-                    <p>填出生日期、时间与地点即可排盘，年度会员不限份数。已创建 4 份，都保存在你的账户里。</p>
+                    {/* 律六：已创建份数从 mocks/charts.ts 派生（chartCount），不写死 */}
+                    <p>填出生日期、时间与地点即可排盘，年度会员不限份数。已创建 {chartCount} 份，都保存在你的账户里。</p>
                     <span className="basis">前往创建命盘</span>
                   </div>
                 </Link>
@@ -360,63 +418,59 @@ export function ChartDetail() {
               <h2 className="aside-heading" id="h-boundary">
                 <Icon name="scale" />分析边界
               </h2>
-              <p className="aside-sub">这一页能给出什么、不能给出什么，我们写在明面上。</p>
-              <ul className="boundary-list" data-boundary-list>
-                <li><strong>日主强弱</strong>只是结构判断，不等于固定性格；不能据此推导吉凶或具体事件。</li>
-                <li><strong>五行条形</strong>呈现结构层次，不是旺衰百分比；条形最短的未必是最弱，要结合藏干加权看。</li>
-                <li><strong>大运 / 流年</strong>只列干支与时间区间，每一步是否有利要结合整张盘与现实条件判断，本页不评价。</li>
-                <li>本页不给出医疗、投资、法律、婚恋建议；命理分析仅供娱乐参考。</li>
-              </ul>
+              {/* 律一/律三：全页边界话术的唯一完整版收进默认折叠的 FoldNote——
+                  页面各区块（五行/大运/流年）的行内小注已去重，需要时在此一处展开核对 */}
+              <FoldNote title="这一页能给出什么、不能给出什么">
+                <ul className="boundary-list" data-boundary-list>
+                  <li><strong>日主强弱</strong>只是结构判断，不等于固定性格；不能据此推导吉凶或具体事件。</li>
+                  <li><strong>五行条形</strong>呈现结构层次，不是旺衰百分比；条形最短的未必是最弱，要结合藏干加权看。</li>
+                  <li><strong>大运 / 流年</strong>只列干支与时间区间，每一步是否有利要结合整张盘与现实条件判断，本页不评价。</li>
+                  <li>本页不给出医疗、投资、法律、婚恋建议；命理分析仅供娱乐参考。</li>
+                </ul>
+              </FoldNote>
             </section>
 
             <section className="paper-card aside-card chapter-panel" aria-labelledby="h-chapters">
               <h2 className="aside-heading" id="h-chapters">
-                <Icon name="document" />完整报告 10 章
+                <Icon name="document" />完整报告 {reportSections.length} 章
               </h2>
-              <p className="aside-sub" data-chapter-progress>已读 6 / 10 章 · 停在第 07 章「财富与资源管理」</p>
-              <div className="chapter-list" data-chapter-list>
-                {[
-                  { no: '01', name: '命盘结构总览', time: '2026-07-22', read: true },
-                  { no: '02', name: '当前状态与节奏', time: '2026-07-22', read: true },
-                  { no: '03', name: '优势与天赋分析', time: '2026-07-23', read: true },
-                  { no: '04', name: '挑战与盲点提示', time: '2026-07-24', read: true },
-                  { no: '05', name: '事业与价值实现', time: '2026-07-25', read: true },
-                  { no: '06', name: '关系与人际互动', time: '2026-07-25', read: true },
-                  { no: '07', name: '财富与资源管理', time: '2026-07-25', read: false, current: true },
-                  { no: '08', name: '健康与精力管理', time: '', read: false },
-                  { no: '09', name: '未来趋势与机会', time: '', read: false },
-                  { no: '10', name: '个性化行动清单', time: '', read: false },
-                ].map((ch) => (
+              <p className="aside-sub" data-chapter-progress>已读 {chapterReadCount} / {reportSections.length} 章 · 停在第 {chapterRows[firstUnreadIdx]?.no} 章「{chapterRows[firstUnreadIdx]?.name}」</p>
+              {/* 律三·五条见底：10 行全量清单默认只展示 5 条，其余折叠为「查看全部」；
+                  章名/章序从 mocks/report.ts 真源派生（律六），进度为示意状态 */}
+              <CollapseList
+                className="chapter-collapse"
+                items={chapterRows}
+                visibleCount={5}
+                expandLabel={(total) => `查看全部 ${total} 章`}
+                renderItem={(ch, ix) => (
                   <Link
-                    className={`chapter-row${ch.current ? ' is-current' : ''}${ch.read ? ' is-read' : ''}`}
+                    className={`chapter-row${ix === firstUnreadIdx ? ' is-current' : ''}${ch.read ? ' is-read' : ''}`}
                     key={ch.no}
                     to={`/chart/demo/report?chapter=${ch.no}`}
                   >
                     <span aria-hidden="true">
-                      {ch.read ? <Icon name="check" /> : ch.current ? <Icon name="clock" /> : <Icon name="circle" />}
+                      {ch.read ? <Icon name="check" /> : ix === firstUnreadIdx ? <Icon name="clock" /> : <Icon name="circle" />}
                     </span>
                     <span>
                       <strong>{ch.no} · {ch.name}</strong>
                       <div style={{ fontSize: 'var(--text-3xs)', color: 'var(--ink-muted)' }}>{ch.time || '未读'}</div>
                     </span>
-                    <em>{ch.read ? '已读' : ch.current ? '在读' : '未读'}</em>
+                    <em>{ch.read ? '已读' : ix === firstUnreadIdx ? '在读' : '未读'}</em>
                   </Link>
-                ))}
-              </div>
+                )}
+              />
               <div className="chapter-foot">
-                <Link className="btn btn-primary" to="/chart/demo/report">
+                {/* 律二：与页头「查看完整报告」同指 /chart/demo/report——页头保留唯一 primary，
+                    此处降为描边辅入口（同目标 1 主 1 辅） */}
+                <Link className="btn" to="/chart/demo/report">
                   <Icon name="book" />继续阅读
                 </Link>
-                <small>「命盘」是实算出来的结构，「报告」是按章节展开的解读。年度会员已解锁全部 10 章与每月 20 次追问。</small>
+                <small>「命盘」是实算出来的结构，「报告」是按章节展开的解读。年度会员已解锁全部 {reportSections.length} 章与每月 20 次追问。</small>
               </div>
             </section>
           </aside>
         </div>
-
-        <p className="disclaimer">
-          <Icon name="shield" />
-          <span>所有命理内容仅供娱乐参考，不构成医疗、投资、法律或婚恋决策建议。</span>
-        </p>
+        {/* 律一：标准免责句只保留全局页脚（UserLayout）一处，页内 disclaimer 块删除 */}
       </div>
     </main>
   )

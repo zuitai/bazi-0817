@@ -28,6 +28,9 @@
 /* 操作区 */
 .chart-actions{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-4)}
 .chart-actions .btn{min-height:44px}
+/* 信息减负 G3（律一/律二）：导出/编辑/新建降为 34×34 图标按钮一组靠右；
+   容器用公共 .icon-btn（components.css），此处只管成组排列 */
+.chart-actions-icons{margin-left:auto;display:inline-flex;align-items:center;gap:var(--space-2)}
 .export-panel{margin-top:var(--space-3);padding:var(--space-3) var(--space-4);border:1px solid var(--gold-line);border-radius:var(--radius-md);background:var(--paper-soft)}
 .export-line{margin:0;color:var(--ink);font-family:var(--sans);font-size:var(--text-2xs);line-height:var(--leading-snug)}
 .export-bar{margin-top:var(--space-2);height:6px;border-radius:var(--radius-full);background:var(--paper-sunk);overflow:hidden}
@@ -224,6 +227,11 @@
 .chapter-panel .aside-heading{margin:0;padding:var(--space-4) var(--space-4) var(--space-2)}
 .chapter-panel .aside-sub{padding:0 var(--space-4)}
 .chapter-list{border-top:1px solid var(--line)}
+/* 信息减负 G3（律三）：章节清单改用公共 CollapseList（默认 5 条 + 查看全部）——
+   覆盖公共 .collapse-list 的 flex/gap 节奏为紧凑分隔行列表，行样式沿用 .chapter-row；
+   顶部分隔线与原 .chapter-list 同款 */
+.chapter-collapse{display:block;border-top:1px solid var(--line)}
+.chapter-collapse .collapse-toggle{padding-left:var(--space-4)}
 .chapter-row{min-height:46px;padding:var(--space-2) var(--space-4);display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:var(--space-2);align-items:center;border-bottom:1px solid var(--line-soft);font-size:var(--text-2xs)}
 .chapter-row svg{width:16px;color:var(--ink-muted)}
 .chapter-row em{font-family:var(--sans);font-size:var(--text-3xs);font-style:normal;color:var(--ink-muted)}
@@ -261,6 +269,8 @@
   .chart-actions{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2)}
   .chart-actions [data-action-report]{grid-column:1/-1}
   .chart-actions .btn{width:100%;padding-inline:var(--space-3)}
+  /* G3：两列网格里图标组独占一行靠左起排（与按钮同起点），不被网格拉伸 */
+  .chart-actions .chart-actions-icons{grid-column:1/-1;margin-left:0;justify-content:flex-start}
   .chart-panel .panel-title{padding:var(--space-4) var(--space-4) 0}
   .pillar-detail caption{padding-inline:var(--space-4)}
   .pillar-detail th:first-child,.pillar-detail td:first-child{padding-left:var(--space-4)}

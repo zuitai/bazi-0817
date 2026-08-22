@@ -6,13 +6,18 @@
 //           月/周视图日期格可点击并共享「选中日」，今日高亮；
 //           月视图首尾的非当月补格只显日期数字（45% 弱化、不可点）；
 //           底部「AI 深度解读（会员）」绑定解锁引导弹窗（UnlockGuideModal）；
-//           年视图为纯示意，格不可点（非 button）
+//           年视图为纯示意，格不可点（非 button）；
+//           信息减负（2026-08-22 六律）：月格只留 日期+趋势点+干支，
+//           短句说明统一归入选中日详情行（信息不丢、位置归一）；
+//           月份导航支持跨月（数据仅覆盖 2026-08，其余月份走「整理中」空态）；
+//           页内免责句删除（律一：全局页脚 UserLayout 已有全站标准句）
 // ============================================================
 
 import { useMemo, useState } from 'react'
 import { Card } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { Badge } from '../components/ui/Badge'
+import { Icon } from '../components/ui/Icon'
 import { UnlockGuideModal } from '../components/ui/UnlockGuideModal'
 import { calendarMonth, calendarMeta, calendarPaddingBefore, calendarPaddingAfter } from '../mocks/calendar'
 
@@ -44,17 +49,34 @@ function dayKey(day: number) {
   return `${day} 日`
 }
 
+/** 基准月拆解（calendarMeta.month = '2026-08'）：跨月导航的目标月份由它加偏移推算 */
+const [BASE_YEAR, BASE_MONTH] = calendarMeta.month.split('-').map(Number)
+
+/**
+ * 目标月份标签：基准月 + 偏移月数，返回 'YYYY-MM'。
+ * 跨年正确性靠 Date 的月份进位（如 2026-12 + 1 → 2027-01）。
+ */
+function monthLabelOf(offset: number) {
+  const d = new Date(BASE_YEAR, BASE_MONTH - 1 + offset, 1)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+}
+
 export function Calendar() {
   const [view, setView] = useState<ViewMode>('month')
   // 选中日（月/周视图共享；默认选中今天）
   const [selectedDay, setSelectedDay] = useState<number>(TODAY_DAY)
   // 解锁引导弹窗开关（点锁定「AI 深度解读」才打开）
   const [unlockOpen, setUnlockOpen] = useState(false)
+  // 跨月导航偏移（0 = 基准月 2026-08）。mock 数据只覆盖基准月，
+  // 其余月份渲染「整理中」空态——按钮保持可用（真交互），空态诚实说明数据边界
+  const [monthOffset, setMonthOffset] = useState(0)
+  const hasMonthData = monthOffset === 0
+  const monthLabel = monthLabelOf(monthOffset)
 
   // 当前选中日的完整数据
   const selected = useMemo(() => calendarMonth.find((d) => d.day === selectedDay), [selectedDay])
 
-  // 当日趋势提示（复用该日 mock 的 hint）
+  // 当日趋势提示（单一来源正确拼接：月份 · 日 · 趋势，展示行不再重复拼「日」）
   const dayTip = selected ? `${calendarMeta.month} · ${selected.day} 日 · ${selected.trend}` : null
 
   return (
@@ -80,12 +102,14 @@ export function Calendar() {
       </div>
 
       {/* 今日 / 选中日趋势提示（无障碍 status，点选/切换后即时更新）：
-          直接展示该日的趋势与一句话说明，不再硬拼「{branch}水润局」 */}
-      {selected && (
+          直接展示该日的趋势与一句话说明，不再硬拼「{branch}水润局」；
+          短句说明归一到这一行（月格内不再重复渲染）；
+          跨月浏览（该月无数据）时隐藏，避免上方显示基准月的选中日造成错位 */}
+      {monthOffset === 0 && selected && (
         <div role="status" aria-live="polite" className="mt-4 flex items-center gap-2 text-sm text-ink-secondary">
           <span className={`w-2.5 h-2.5 rounded-full ${trendClass[selected.trend]}`} aria-hidden="true" />
           <span>
-            {dayTip}日 · <span className="text-ink">{selected.hint}</span>
+            {dayTip} · <span className="text-ink">{selected.hint}</span>
           </span>
         </div>
       )}
@@ -93,12 +117,26 @@ export function Calendar() {
       <Card bordered padding="lg" className="mt-4">
         {view === 'month' && (
           <>
-            <div className="flex items-center gap-4 mb-4 text-2xs">
-              <div className="flex items-center gap-1.5"><span className={`w-3 h-3 rounded-full ${trendClass.吉}`} aria-hidden="true" /><span className="text-ink">吉</span></div>
-              <div className="flex items-center gap-1.5"><span className={`w-3 h-3 rounded-full ${trendClass.平}`} aria-hidden="true" /><span className="text-ink">平</span></div>
-              <div className="flex items-center gap-1.5"><span className={`w-3 h-3 rounded-full ${trendClass.忌}`} aria-hidden="true" /><span className="text-ink">忌</span></div>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4 text-2xs">
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-1.5"><span className={`w-3 h-3 rounded-full ${trendClass.吉}`} aria-hidden="true" /><span className="text-ink">吉</span></div>
+                <div className="flex items-center gap-1.5"><span className={`w-3 h-3 rounded-full ${trendClass.平}`} aria-hidden="true" /><span className="text-ink">平</span></div>
+                <div className="flex items-center gap-1.5"><span className={`w-3 h-3 rounded-full ${trendClass.忌}`} aria-hidden="true" /><span className="text-ink">忌</span></div>
+              </div>
+              {/* 跨月导航（2026-08-22 信息减负轮）：纯图标按钮走公共 .icon-btn 容器（34×34，质感律一）。
+                  数据仅覆盖基准月，其余月份渲染空态——按钮不做 disabled，保持「真交互 + 诚实空态」 */}
+              <div className="flex items-center gap-2" role="group" aria-label="切换月份">
+                <button className="icon-btn" type="button" aria-label="上一月" onClick={() => setMonthOffset((v) => v - 1)}>
+                  <Icon name="back" size={16} />
+                </button>
+                <span className="num text-xs font-bold text-ink" aria-live="polite">{monthLabel}</span>
+                <button className="icon-btn" type="button" aria-label="下一月" onClick={() => setMonthOffset((v) => v + 1)}>
+                  <Icon name="arrow" size={16} />
+                </button>
+              </div>
             </div>
-            <div className="grid grid-cols-7 gap-2">
+            {hasMonthData ? (
+              <div className="grid grid-cols-7 gap-2">
               {['一', '二', '三', '四', '五', '六', '日'].map((w) => (
                 // 周标题是辅助刻度（质感五律律四）：11px + 字距 .04em 弱化为次级墨，
                 // 与 15px 日期数字拉开层级；数值为质感轮批次 F4 规格（单字短标签例外档）
@@ -134,9 +172,10 @@ export function Calendar() {
                       <span className={`num flex items-center justify-center text-sm w-7 h-7 rounded-full ${isSelected ? 'bg-green text-paper-on-dark font-bold' : isToday ? 'border-2 border-green text-green font-bold' : 'text-ink'}`}>{d.day}</span>
                       <span className={`w-2.5 h-2.5 rounded-full ${trendClass[d.trend]}`} aria-hidden="true" />
                     </div>
-                    {/* 格内文字标签限 2 个（干支 + 趋势短句）：干支居主，短句截断并弱化为辅助墨（律四溢出弱化） */}
+                    {/* 律三/律四：格内只留 日期+趋势点+干支 三类信息；
+                        短句说明上移到选中日详情行统一展示（信息不丢、位置归一），
+                        无障碍 label 仍带完整短句保证读屏等价 */}
                     <div className="serif-title text-sm text-ink mt-1">{d.stem}{d.branch}</div>
-                    <div className="text-3xs text-ink-muted mt-1 truncate">{d.hint}</div>
                   </button>
                 )
               })}
@@ -146,7 +185,18 @@ export function Calendar() {
                   <span className="num flex items-center justify-center text-sm w-7 h-7 rounded-full text-ink">{p.day}</span>
                 </div>
               ))}
-            </div>
+              </div>
+            ) : (
+              /* 跨月空态：该月无示意数据——诚实告知 + 一键回基准月（路径闭环），
+                 文案风格对齐全站「整理中」空态先例（名人库/学习详情） */
+              <div className="paper-card p-6 text-center" role="status">
+                <p className="text-sm text-ink-secondary">{monthLabel} 的每日趋势整理中</p>
+                <p className="mt-1 text-3xs text-ink-muted">原型示意数据目前覆盖 {calendarMeta.month}，其余月份上线后由排盘引擎逐日生成</p>
+                <Button variant="secondary" size="sm" className="mt-3" onClick={() => setMonthOffset(0)}>
+                  回到 {calendarMeta.month}
+                </Button>
+              </div>
+            )}
           </>
         )}
         {view === 'week' && (
@@ -199,8 +249,7 @@ export function Calendar() {
         <Button variant="locked" onClick={() => setUnlockOpen(true)}>{calendarMeta.aiUnlock}</Button>
       </div>
 
-      {/* 免责句：统一为 UI 规范 §5 全站标准句 */}
-      <p className="text-center mt-3 text-3xs text-ink-muted">所有命理内容仅供娱乐参考，不构成医疗、投资、法律或婚恋决策建议。</p>
+      {/* 页内免责句已删除（信息减负律一）：全站标准句只在全局页脚（UserLayout）一处 */}
 
       {/* 解锁引导弹窗（UnlockGuideModal 内部已用 useOverlay 桥接 Esc / 外部点击 / 焦点陷阱） */}
       <UnlockGuideModal

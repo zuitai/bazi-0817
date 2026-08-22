@@ -2,8 +2,12 @@
 // 文件作用：首页（1:1 复刻旧项目 index.html 的结构、类名、装饰位）
 // 使用方：  路由 /
 // 对外暴露：<Home>
-// 纪律：    resume-strip / resume-card / home-hero / hero-grid / chart-card / chart-elements / chart-basis / journey / topic-section / home-topic / learning-entry / trust-section / review-card / home-bottom / sample-report / method-flow 全部 1:1 复刻
+// 纪律：    resume-strip / home-hero / hero-grid / chart-card / chart-elements / chart-basis / journey / topic-section / home-topic / learning-entry / trust-section / review-card / home-bottom / sample-report / method-flow 沿用既有复刻类名；
+//           回归条带自信息减负批次G2 起改用紧凑条类（resume-bar 系列，原 resume-card/resume-link 三卡类已移除）
 // 说明：    顶部会员回归条带为「已登录示例」呈现，原型阶段统一会员态，不做访客分支；
+//           信息减负批次G2（2026-08-22）：回归条带由三卡大条带紧凑化为一行「继续上次」条，
+//           只承载回访主线（继续读第 07 章 / 打开我的命盘）；今日指引与我的空间入口
+//           由全局导航（桌面顶导航 / 移动底部 tab）承载，功能不减只收敛呈现；
 //           回归条带的日期与日干支由 new Date() 动态生成（不再写死示意值）；
 //           名人盘面轮播的数据单一真源为 mocks/celebrity.ts（celebrityProfiles）：
 //           已收录人物（ready=true）的四柱/十神/五行占比直接取真源详情，
@@ -18,6 +22,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { celebrityProfiles } from '../mocks/celebrity'
 import { tenGodOf } from '../mocks/chartDetail'
+import { learnStats } from '../mocks/learn'
 import { Icon } from '../components/ui/Icon'
 import { LockIcon } from '../components/ui/LockIcon'
 
@@ -257,45 +262,27 @@ export function Home() {
 
   return (
     <div>
-      {/* ============ 会员回归条带（会员态示例，原型统一会员演示） ============ */}
+      {/* ============ 回访「继续上次」条（律四：回访者走紧凑条，新访客叙事交给下方 hero） ============
+          信息减负批次G2：原三卡大条带（今日指引/继续读报告/连续记录）紧凑化为一行条；
+          阅读进度只保留 sample-report 内一处（律一），条带不再重复进度条；
+          今日指引与我的空间入口由全局导航（顶导航 / 移动底部 tab）承载，功能不减 */}
       <section className="shell resume-strip" aria-labelledby="resume-title">
-        <div className="paper-card resume-card">
-          <div className="resume-identity">
+        <div className="paper-card resume-bar">
+          <div className="resume-bar-hello">
             <span className="resume-avatar" aria-hidden="true">林</span>
-            <div className="resume-identity-copy">
-              <strong id="resume-title">欢迎回来，林遥</strong>
-              <p>
-                <span data-today-date>{todayLabel}</span>
-                <span className="resume-ganzhi" data-today-ganzhi>{todayGanzhi}日</span>
-              </p>
-            </div>
-            <span className="resume-plan">年度会员 · 有效期至 2027-07-24</span>
+            <strong id="resume-title">欢迎回来，林遥</strong>
+            <span className="resume-bar-meta">
+              <span data-today-date>{todayLabel}</span>
+              <span className="resume-ganzhi" data-today-ganzhi>{todayGanzhi}日</span>
+            </span>
+            <span className="resume-plan">年度会员</span>
           </div>
-          <div className="resume-links">
-            <Link className="resume-link" to="/daily">
-              <span className="resume-link-icon"><Icon name="leaf" size={18} /></span>
-              <span className="resume-link-copy">
-                <strong>今日指引</strong>
-                <small>今天的节奏提示已更新，两分钟读完</small>
-              </span>
-              <span className="resume-link-arrow"><Icon name="arrow" size={14} /></span>
+          <div className="resume-bar-actions">
+            <Link className="btn btn-small" to="/chart/demo/report">
+              继续读第 07 章 · 财富与资源管理
             </Link>
-            <Link className="resume-link" to="/chart/demo/report">
-              <span className="resume-link-icon"><Icon name="document" size={18} /></span>
-              <span className="resume-link-copy">
-                <strong>继续读报告</strong>
-                <small>停在第 07 章 · 财富与资源管理</small>
-                <span className="resume-progress" role="img" aria-label="已读 6 章，共 10 章"><i style={{ width: '60%' }} /></span>
-              </span>
-              <span className="resume-link-arrow"><Icon name="arrow" size={14} /></span>
-            </Link>
-            <Link className="resume-link" to="/me">
-              <span className="resume-link-icon"><Icon name="check" size={16} /></span>
-              <span className="resume-link-copy">
-                <strong>连续记录 <span className="streak-num">31</span> 天</strong>
-                <small>本月已记录 26 天，在我的空间查看</small>
-              </span>
-              <span className="resume-link-arrow"><Icon name="arrow" size={14} /></span>
+            <Link className="resume-bar-text" to="/chart/demo">
+              打开我的命盘 <Icon name="arrow" size={13} />
             </Link>
           </div>
         </div>
@@ -320,12 +307,13 @@ export function Home() {
               <Link className="btn btn-primary" to="/chart/new">
                 <Icon name="check" size={15} />创建新命盘
               </Link>
-              <Link className="btn btn-gold is-member-only" to="/chart/demo">
+              {/* 律二：本屏唯一 primary 是「创建新命盘」，回访者的「打开我的命盘」降为描边按钮（is-member-only 显隐机制保留） */}
+              <Link className="btn is-member-only" to="/chart/demo">
                 <Icon name="document" />打开我的命盘
               </Link>
             </div>
-            {/* 辅助数据点：填充左侧留白、平衡右卡重量；三个口径均来自本页既有文案
-                （10 章 / 每月 20 次追问见 journey 第 4 步，「本地实算」见下方信任注），不新造数字；
+            {/* 辅助数据点：两个口径均来自本页既有文案（10 章 / 每月 20 次追问见 journey 第 4 步），不新造数字；
+                「本地实算 · 出生信息不上服务器」与下方 trust-note 同义，按律一只保留 trust-note 一处；
                 间距按律三：与按钮组 24、与信任注 24（mb-0 交给 hero-trust 的 mt-24） */}
             <ul className="mt-6 mb-0 flex flex-wrap items-center justify-center md:justify-start gap-x-5 gap-y-2 m-0 p-0 list-none">
               <li className="flex items-baseline gap-1.5">
@@ -336,11 +324,6 @@ export function Home() {
               <li className="flex items-baseline gap-1.5">
                 <strong className="serif-title text-lg text-green">20 次 / 月</strong>
                 <span className="text-2xs text-ink-secondary">AI 追问额度</span>
-              </li>
-              <li aria-hidden="true" className="hidden md:block w-px h-4 bg-line" />
-              <li className="flex items-baseline gap-1.5">
-                <strong className="serif-title text-lg text-green">本地实算</strong>
-                <span className="text-2xs text-ink-secondary">出生信息不上服务器</span>
               </li>
             </ul>
             <div className="trust-note hero-trust">
@@ -452,7 +435,8 @@ export function Home() {
           <div><h2 className="section-title">完整报告覆盖的主题</h2><p>以下主题同属一份完整报告。「命盘」看结构，「报告」看解读。</p></div>
           <div className="topic-actions">
             <Link className="btn btn-small" to="/chart/demo/report"><Icon name="document" />打开我的报告</Link>
-            <Link className="btn btn-primary btn-small" to="/pricing"><LockIcon size={14} />查看价格与权益</Link>
+            {/* 律二：hero 已有本页唯一 primary，价格入口降为描边按钮（入口不减，形态降级） */}
+            <Link className="btn btn-small" to="/pricing"><LockIcon size={14} />查看价格与权益</Link>
           </div>
         </div>
         <div className="topic-grid">
@@ -465,7 +449,8 @@ export function Home() {
           <span className="learning-entry-icon"><Icon name="book" size={28} /></span>
           <span>
             <strong>从基础概念开始理解命盘</strong>
-            <p>进入学习中心，了解日主、月令、五行关系，以及我们如何避免把命理简化成性格标签。已读 9 / 24 篇。</p>
+            {/* 律六：学习进度从 mocks/learn.ts 真源派生（4/10），不再写死旧口径 9/24 */}
+            <p>进入学习中心，了解日主、月令、五行关系，以及我们如何避免把命理简化成性格标签。已读 {learnStats.readCount} / {learnStats.total} 篇。</p>
           </span>
           <span className="learning-entry-action">进入学习中心 <Icon name="arrow" size={13} /></span>
         </Link>
@@ -544,13 +529,8 @@ export function Home() {
       </section>
 
       {/* ============ 免责声明 ============ */}
-      {/* 顶部间距由 home-bottom 的 48 底距提供（律三：模块间隔统一 48），此处只保留页尾留白 */}
-      <section className="shell" style={{ marginBottom: 'var(--section-gap)' }}>
-        <div className="product-note">
-          <Icon name="shield" />
-          <span>所有命理内容仅供娱乐参考，不构成医疗、投资、法律或婚恋决策建议。</span>
-        </div>
-      </section>
+      {/* 信息减负批次G2（律一）：页内免责块删除——全局页脚（UserLayout）已固定一句，
+          同一信息每页最多完整出现一次；页面尾部留白由 home-bottom 的 48 底距提供 */}
     </div>
   )
 }

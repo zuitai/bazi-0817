@@ -4,19 +4,32 @@
 // 对外暴露：<CelebrityDetail>
 // 纪律：    四柱/藏干/纳音/五行/大运/结构观察全部数据化渲染；
 //           上一位/下一位按真源序列生成真实 prev/next 链接，位置指示动态计算；
-//           未收录 slug 一律给「整理中」空态并返回列表，禁止静默兜底显示他人；
-//           页脚固定一行标准免责（UI 规范 §5）
+//           未收录 slug 一律给「整理中」空态并返回列表，禁止静默兜底显示他人
+// 减负纪律（2026-08-22 信息减负六律）：侧栏 5 张同级卡归拢为
+//           「CTA（前置第一位） + 关于此盘 + 史料与边界」三件（律二/律四）；
+//           分析边界全页收敛进「史料与边界」FoldNote 唯一一处（律一）；
+//           页首定位语压成一句、页尾免责删除（全局页脚已有）
 // ============================================================
 
 import { Link, useParams } from 'react-router-dom'
 import { celebrityProfiles } from '../../mocks/celebrity'
 import { Icon } from '../../components/ui/Icon'
+import { FoldNote } from '../../components/ui/FoldNote'
 
 // 五行汉字 → 类名（四柱大字与图例着色共用）
 const WUXING_CLASS: Record<string, string> = { 木: 'wood', 火: 'fire', 土: 'earth', 金: 'metal', 水: 'water' }
 // 大运干支字符 → 五行类名（天干取本性，地支取本气）
 const STEM_WUXING: Record<string, string> = { 甲: 'wood', 乙: 'wood', 丙: 'fire', 丁: 'fire', 戊: 'earth', 己: 'earth', 庚: 'metal', 辛: 'metal', 壬: 'water', 癸: 'water' }
 const BRANCH_WUXING: Record<string, string> = { 寅: 'wood', 卯: 'wood', 子: 'water', 亥: 'water', 巳: 'fire', 午: 'fire', 辰: 'earth', 戌: 'earth', 丑: 'earth', 未: 'earth', 申: 'metal', 酉: 'metal' }
+
+// 分析边界五条：详情页唯一完整版（收进「史料与边界」FoldNote；列表页只留一句话摘要）
+const BOUNDARY_ITEMS = [
+  '条形长度与百分比呈现的是结构层次，不是旺衰百分比，也不是吉凶评分。',
+  '「日主辛金」这类表述不等于固定性格，只表示分析从这个日干开始。',
+  '不能仅凭某一五行偏重推导职业、健康或吉凶结论。',
+  '大运只列干支与时间区间；每一步是否有利要结合整张盘与现实条件判断，本页不评价。',
+  '本库对人物只做结构描述与公开年表对照，不作性格论断、健康推断或家庭关系推断。',
+]
 
 export function CelebrityDetail() {
   const { slug } = useParams()
@@ -85,8 +98,7 @@ export function CelebrityDetail() {
               )}
             </nav>
           )}
-
-          <p className="product-note celebs-footer-note">所有命理内容仅供娱乐参考，不构成医疗、投资、法律或婚恋决策建议。</p>
+          {/* 页内免责句已删除：全局页脚（UserLayout）已有同句（律一） */}
         </div>
       </main>
     )
@@ -130,7 +142,8 @@ export function CelebrityDetail() {
             <span className="celeb-meta-divider" />
             <span className="celeb-computed" data-celeb-computed>实算</span>
           </div>
-          <p className="product-note" data-celeb-note>{profile.name}的命盘数据由排盘引擎按推定的出生信息实算，下面是结构描述与公开年表的对照，不评价吉凶。</p>
+          {/* 页首定位语压成一句（律一）：完整口径说明收在侧栏「史料与边界」FoldNote */}
+          <p className="product-note" data-celeb-note>命盘数据由排盘引擎按史料推定的出生信息实算，仅作结构对照、不评价吉凶。</p>
         </header>
 
         <div className="celeb-layout">
@@ -255,58 +268,7 @@ export function CelebrityDetail() {
           </div>
 
           <aside className="celeb-aside" aria-label="判断依据与史料">
-            <section className="celeb-card">
-              <h2 className="celeb-card-title">
-                <Icon name="info" size={16} />为什么选这个人
-              </h2>
-              <p className="celeb-why" data-celeb-why>{d.why}</p>
-            </section>
-
-            <section className="celeb-card" aria-labelledby="celeb-basis-title">
-              <h2 className="celeb-card-title" id="celeb-basis-title">
-                <Icon name="scale" size={16} />判断依据
-              </h2>
-              <div className="celeb-basis-list" data-celeb-basis>
-                {d.basis.map((b, i) => (
-                  <div className="celeb-basis-item" key={i}>
-                    <span className="celeb-basis-glyph">{b.g}</span>
-                    <div>
-                      <strong>{b.t.split('→')[0].trim()}</strong>
-                      <p>{b.t}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            <section className="celeb-card" aria-labelledby="celeb-boundary-title">
-              <h2 className="celeb-card-title" id="celeb-boundary-title">
-                <Icon name="shield" size={16} />分析边界
-              </h2>
-              <ul className="celeb-boundary">
-                <li>条形长度与百分比呈现的是结构层次，不是旺衰百分比，也不是吉凶评分。</li>
-                <li>「日主辛金」这类表述不等于固定性格，只表示分析从这个日干开始。</li>
-                <li>不能仅凭某一五行偏重推导职业、健康或吉凶结论。</li>
-                <li>大运只列干支与时间区间；每一步是否有利要结合整张盘与现实条件判断，本页不评价。</li>
-                <li>本库对人物只做结构描述与公开年表对照，不作性格论断、健康推断或家庭关系推断。</li>
-              </ul>
-              <p className="celeb-boundary-person" data-celeb-boundary-person>{profile.name}的出生时刻据史料推定，已在「史料说明」区逐条标注可靠度；遇到不确定的人物，库中会改用区间（如「上午」）而非具体时刻。</p>
-            </section>
-
-            <section className="celeb-card" aria-labelledby="celeb-sources-title">
-              <h2 className="celeb-card-title" id="celeb-sources-title">
-                <Icon name="pin" size={16} />史料说明
-              </h2>
-              <dl className="celeb-sources" data-celeb-sources>
-                {d.sources.map((s) => (
-                  <div key={s.k}>
-                    <dt>{s.k}</dt>
-                    <dd>{s.v}</dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-
+            {/* CTA 前置到侧栏第一位（律四）：转化入口不再被五张信息卡垫底 */}
             <section className="celeb-card">
               <h2 className="celeb-card-title">
                 <Icon name="user" size={17} />用同一套方法看你自己
@@ -317,6 +279,31 @@ export function CelebrityDetail() {
                 <p>上面这一整套——四柱、藏干十神、五行占比、大运时间轴——用的是同一个排盘引擎。排盘在你的浏览器本地完成，出生信息不上传服务器。</p>
               </div>
             </section>
+
+            {/* 侧栏归拢①（律二）：原「为什么选这个人 + 判断依据」两张同级卡合为一件折叠组 */}
+            <FoldNote title="关于此盘">
+              <p data-celeb-why>{d.why}</p>
+              <ul data-celeb-basis>
+                {d.basis.map((b, i) => <li key={i}>{b.t}</li>)}
+              </ul>
+            </FoldNote>
+
+            {/* 侧栏归拢②（律一/律二）：史料 + 分析边界五条合为一件折叠组；
+                边界话术全页唯一完整版在此，页首只留一句定位语、页尾不再重复 */}
+            <FoldNote title="史料与边界">
+              <dl data-celeb-sources>
+                {d.sources.map((s) => (
+                  <div key={s.k}>
+                    <dt>{s.k}</dt>
+                    <dd>{s.v}</dd>
+                  </div>
+                ))}
+              </dl>
+              <ul className="celeb-boundary">
+                {BOUNDARY_ITEMS.map((t) => <li key={t}>{t}</li>)}
+              </ul>
+              <p className="celeb-boundary-person" data-celeb-boundary-person>{profile.name}的出生时刻据史料推定，已在上方「史料说明」逐条标注可靠度；遇到不确定的人物，库中会改用区间（如「上午」）而非具体时刻。</p>
+            </FoldNote>
           </aside>
         </div>
 
@@ -349,9 +336,7 @@ export function CelebrityDetail() {
             </Link>
           )}
         </nav>
-
-        {/* 页脚标准免责一行（UI 规范 §5 全站统一口径） */}
-        <p className="product-note celebs-footer-note">所有命理内容仅供娱乐参考，不构成医疗、投资、法律或婚恋决策建议。</p>
+        {/* 页内免责句已删除：全局页脚（UserLayout）已有同句（律一） */}
       </div>
     </main>
   )

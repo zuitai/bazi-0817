@@ -4,7 +4,7 @@
 // 对外暴露：<ChartReport>
 // 纪律：    reader-shell / chapter-sidebar / chapter-nav / chapter-link / report-head / page-head /
 //           chapter-paper / evidence-chips / luck-section / luck-step / evidence-sidebar / save-note 保留；
-//           首屏生成状态机（GeneratingSkeleton → 完成；失败重试 + 取消兜底）；reportSections 5 章 locked 折叠为会员解锁（UnlockGuideModal）；
+//           首屏生成状态机（GeneratingSkeleton → 完成；失败重试 + 取消兜底）；reportSections locked 章折叠为会员解锁（UnlockGuideModal）；
 //           章节目录当前章高亮 + 快捷跳转锚点；导出 PDF / 收藏接 toast；命盘标签真实切换
 // 批次 A：  超时守卫移入 startGenerating（重试后新链同样受守卫）；person-select 接 useOverlay
 //           （Esc / 外点关闭，无遮罩浮层走 closeOnOutsidePointer）；目录「会员章」锁标 由 section.locked 驱动；
@@ -13,6 +13,11 @@
 //           「约 1–2 分钟」「查看缓存版」改为诚实表述；收藏点击后置实心并禁用；
 //           首屏生成链的启动与定时器清理合入同一 effect（StrictMode 双挂载安全，
 //           打回修复：原 startedRef 防重入会在 dev 双执行序列下永久卡死生成中）
+// 信息减负（G3，2026-08-22）：① 目录免费/会员标记降噪——免费章标「免费试读」文字徽章，
+//           会员章只留小锁标识，不再逐章印「会员章」；② 依据双份差异化——章节卡内 chips 为首句摘要，
+//           右栏「本章判断依据」为完整版 + 补充说明文字；③ 已生成过的报告不再重复假等待
+//           （模块级 flag 记忆，首次仍走完整状态机）；④ 页头模型/生成时间/语言收敛为一行次级小字；
+//           ⑤ 页尾 save-note 免责删除（全局页脚已有）；⑥ 命盘切换切 mocks/charts.ts 4 盘真源（律六）。
 // ============================================================
 
 import { useEffect, useRef, useState } from 'react'
@@ -24,6 +29,7 @@ import { UnlockGuideModal } from '../../components/ui/UnlockGuideModal'
 import { useOverlay } from '../../components/ui/useOverlay'
 import { toast } from '../../components/ui/Toast'
 import { reportSections, reportMeta, type ReportSection } from '../../mocks/report'
+import { chartList } from '../../mocks/charts'
 
 // ---------- 生成状态机 ----------
 type Phase = 'generating' | 'failed' | 'done'
@@ -32,15 +38,23 @@ const GEN_MS = 1600
 /** 生成超时守卫时长（§6：页面内任何"生成中"超过 30 秒 → 提示可能超时并可取消） */
 const GEN_TIMEOUT_MS = 30000
 
+// 假等待记忆（律二·减少无效操作）：同一会话内已成功生成过一次报告，再次进页直接展示，
+// 不再重复 1.6s 骨架等待；首次进入仍走完整状态机（骨架/取消/失败重试不回退）。
+// 真实工程对应「服务端已生成过的报告走缓存」。
+let reportGeneratedOnce = false
+
 // ---------- 目录章节 ----------
 interface NavChapter { id: string; no: string; name: string; locked: boolean }
 
-// ---------- 命盘切换（mock 仅一份 reportSections；此处分标签示意真实切换，正文共用同一份原型数据） ----------
-const personTabs = [
-  { key: 'linyao', name: '林遥', relation: '我的命盘', birthDate: '1994-08-17', tag: '在读' },
-  { key: 'chenhuilan', name: '陈慧兰', relation: '母亲', birthDate: '1968-03-12', tag: '已读' },
-  { key: 'zhouyan', name: '周砚', relation: '伴侣', birthDate: '1992-05-06', tag: '未读' },
-]
+// ---------- 命盘切换（律六：4 盘清单切 mocks/charts.ts 真源；mock 仅一份 reportSections，
+// 此处分标签示意真实切换，正文共用同一份原型数据；阅读状态标签由 progress 派生） ----------
+const personTabs = chartList.map((c) => ({
+  key: c.id,
+  name: c.name,
+  relation: c.relation,
+  birthDate: c.birth,
+  tag: c.progress >= 100 ? '已读' : c.progress > 0 ? '在读' : '未读',
+}))
 
 /** 由 reportSections 派生侧栏目录（章节横向序即当前章跳转目标；locked 随真源透传驱动锁标展示） */
 function buildChapters(sections: ReportSection[]): NavChapter[] {
@@ -50,6 +64,12 @@ function buildChapters(sections: ReportSection[]): NavChapter[] {
 /** 用户偏好减弱动效时改用瞬时跳转（§8：prefers-reduced-motion 下禁用滚动动画） */
 function prefersReducedMotion(): boolean {
   return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+/** 依据条目的摘要版（章节卡内 chips 用）：取首句——完整版在右栏「本章判断依据」，两处定位差异化不逐字重复 */
+function evidenceBrief(ev: string): string {
+  const cut = ev.indexOf('。')
+  return cut > 0 ? ev.slice(0, cut + 1) : ev
 }
 
 /** 单个章节正文：免费摘要 + 依据；locked 时正文折叠为会员引导 */
@@ -71,11 +91,11 @@ function ChapterCard({ section, onUnlock, current, no }: { section: ReportSectio
       {/* 免费能见：小结。长文阅读行高 1.75 + 行宽受限 --reading-max（质感轮 item6） */}
       <p className="mt-2 text-sm text-ink-secondary leading-[1.75] max-w-[var(--reading-max)]">{section.summary}</p>
 
-      {/* 免费可见：依据 */}
+      {/* 免费可见：依据摘要（首句）——完整依据与「怎么读」在右栏本章详情区，避免同屏逐字双份 */}
       <section className="block mt-4" aria-labelledby={`${section.id}-basis`}>
-        <h3 className="block-title" id={`${section.id}-basis`}>判断依据 <span className="block-kicker">逐条对照盘面事实</span></h3>
+        <h3 className="block-title" id={`${section.id}-basis`}>判断依据 <span className="block-kicker">逐条对照盘面事实（摘要）</span></h3>
         <ol className="evidence-chips">
-          {section.evidence.map((ev, i) => <li key={i}>{ev}</li>)}
+          {section.evidence.map((ev, i) => <li key={i}>{evidenceBrief(ev)}</li>)}
         </ol>
       </section>
 
@@ -97,7 +117,8 @@ function ChapterCard({ section, onUnlock, current, no }: { section: ReportSectio
 }
 
 export function ChartReport() {
-  const [phase, setPhase] = useState<Phase>('generating')
+  // 假等待记忆：本会话已生成过则直接进完成态（首次仍走 generating 完整状态机）
+  const [phase, setPhase] = useState<Phase>(reportGeneratedOnce ? 'done' : 'generating')
   const [unlockFor, setUnlockFor] = useState<ReportSection | null>(null)
   const [activeTab, setActiveTab] = useState(0)
   const [currentChapter, setCurrentChapter] = useState<string>(reportSections[0]?.id ?? '')
@@ -169,7 +190,11 @@ export function ChartReport() {
     setPhase('generating')
     if (timer.current) clearTimeout(timer.current)
     if (guardRef.current) clearTimeout(guardRef.current)
-    timer.current = setTimeout(() => { doneRef.current = true; setPhase('done') }, GEN_MS)
+    timer.current = setTimeout(() => {
+      doneRef.current = true
+      reportGeneratedOnce = true // 成功生成后记忆：本会话再次进页不再假等待
+      setPhase('done')
+    }, GEN_MS)
     guardRef.current = setTimeout(() => { if (!doneRef.current) doFail() }, GEN_TIMEOUT_MS)
   }
 
@@ -242,10 +267,11 @@ export function ChartReport() {
                 <span className="chapter-no">{ch.no}</span>
                 <span className="chapter-link-main">
                   <span className="chapter-name">{ch.name}</span>
-                  {/* 会员/免费标记由数据真源 section.locked 驱动，不再硬编码 */}
-                  <span className="chapter-time">{ch.locked ? '会员章' : '免费章'}</span>
+                  {/* G3 降噪：10 章里 8 章是会员章，不再逐章印「会员章」——
+                      免费章标「免费试读」文字徽章，会员章只保留右侧小锁标识（下端 chapter-state） */}
+                  {!ch.locked && <span className="chapter-time">免费试读</span>}
                 </span>
-                {ch.locked && <em className="chapter-state"><LockIcon size={12} /></em>}
+                {ch.locked && <em className="chapter-state" title="会员章"><LockIcon size={12} /></em>}
               </button>
             )
           })}
@@ -298,13 +324,8 @@ export function ChartReport() {
             <div className="page-head-main">
               <p className="person-mode" data-report-mode><Icon name="book" size={15} />分章报告 · {chapters.length} 章 · AI 生成</p>
               <h1 data-report-title>{activePerson.name} · AI 分章报告</h1>
-              <div className="report-meta" data-report-meta>
-                <div className="meta-chart">
-                  <span><span className="meta-key">模型</span><b>{reportMeta.model}</b></span>
-                  <span><span className="meta-key">生成</span><b>{reportMeta.generatedAt}</b></span>
-                  <span><span className="meta-key">语言</span><b>{reportMeta.language}</b></span>
-                </div>
-              </div>
+              {/* G3（律一降权）：模型/生成时间/语言三段大字元信息收敛为一行次级小字，信息保留、视觉退层 */}
+              <p className="mt-2 text-2xs text-ink-muted">{reportMeta.model} · 生成于 {reportMeta.generatedAt} · {reportMeta.language}</p>
             </div>
             <div className="head-actions">
               <button className="btn btn-small" type="button" onClick={exportPdf}><Icon name="download" />导出 PDF</button>
@@ -361,12 +382,12 @@ export function ChartReport() {
                 onUnlock={openUnlock}
               />
             ))}
-            <p className="save-note"><Icon name="shield" />{reportMeta.disclaimer}</p>
+            {/* G3（律一）：页尾免责删除——标准免责句只保留全局页脚（UserLayout）一处 */}
           </div>
         )}
       </main>
 
-      {/* ==== 右栏：判断依据 ==== */}
+      {/* ==== 右栏：本章判断依据（完整版——章节卡内 chips 仅首句摘要，两处定位差异化） ==== */}
       <aside className="evidence-sidebar" aria-label="本章判断依据">
         <h2 className="sidebar-title"><Icon name="book" />本章判断依据</h2>
         {(() => {
@@ -378,6 +399,8 @@ export function ChartReport() {
               <ul className="notes-list">
                 {sec.evidence.map((ev, i) => <li className="note-item" key={i}><p className="note-text">{ev}</p></li>)}
               </ul>
+              {/* 完整说明文字（chips 摘要里没有的读法指引） */}
+              <p className="text-2xs text-ink-muted leading-relaxed">章节卡内为首句摘要，此处为完整表述；每条依据都可回到盘面逐项核对，滚动正文时随当前章联动。</p>
             </div>
           )
         })()}

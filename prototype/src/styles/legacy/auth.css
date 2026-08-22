@@ -33,8 +33,9 @@
 .auth-panel-head h2{margin:0;font-family:var(--serif);font-size:var(--text-2xl);letter-spacing:.1em}
 .auth-panel-head p{margin:var(--space-2) 0 0;color:var(--ink-muted);font-size:var(--text-2xs);line-height:var(--leading-snug)}
 
-/* ---------- 2. 第三方登录 ---------- */
-.oauth-row{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3);margin-top:var(--space-6)}
+/* ---------- 2. 第三方登录（信息减负批次G2：降为表单下方「其他登录方式」分组，描边按钮） ---------- */
+/* 顶部 margin 归零：分组与主表单的间距由上方 .auth-divider 的上下 margin 承担，避免双倍叠加 */
+.oauth-row{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3);margin-top:0}
 /* 图标与文字间距 8px（--space-2）、垂直居中对齐；hover 只做层次反馈（边框加深 + 背景微白），
    不直接跳绿——绿是"选中/品牌动作"的信号，悬停只是可点暗示 */
 .oauth-button{min-height:var(--tap-min);display:flex;align-items:center;justify-content:center;gap:var(--space-2);padding:0 var(--space-3);border:1px solid var(--line);border-radius:var(--radius-sm);background:rgba(255,255,255,.32);color:var(--ink-secondary);font-family:var(--sans);font-size:var(--text-xs);transition:border-color .16s ease,background .16s ease,color .16s ease}
@@ -128,7 +129,8 @@
 
 .auth-switch{margin:var(--space-6) 0 0;text-align:center;color:var(--ink-muted);font-size:var(--text-2xs)}
 .auth-switch a{color:var(--green);font-weight:700}
-.auth-legal{margin:var(--space-4) 0 0;padding-top:var(--space-4);border-top:1px solid var(--line-soft);color:var(--ink-muted);font-size:var(--text-2xs);line-height:var(--leading-normal);text-align:center}
+/* 信息减负批次G2：条款句视觉降级——去掉顶部细分隔线（不再自成一块），保持小号次级色（13px 为辅助说明下限，合规必须保留） */
+.auth-legal{margin:var(--space-4) 0 0;color:var(--ink-muted);font-size:var(--text-2xs);line-height:var(--leading-normal);text-align:center}
 .auth-legal a{color:var(--green);text-decoration:underline;text-underline-offset:2px}
 
 @media(max-width:1023px){

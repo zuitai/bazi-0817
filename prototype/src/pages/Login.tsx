@@ -6,17 +6,21 @@
 // 扩展：    密码/验证码/重置表单已加内联校验与 SPA 跳转（不再无校验直连 /me）；密码可显示/隐藏；重置成功显示回执；
 //           「创建一个新账户」为诚实占位（注册尚未上线，点击 toast 说明，不再挂无人读取的 ?register=1 死链）；
 //           Apple 登录继续前必须勾选《服务条款》；「获取验证码」先校验手机号格式再进入倒计时；
-//           登录方式 Tab 带 role=tabpanel 关联与 ←/→ 方向键切换；微信二维码配 mm:ss 真实倒计时
+//           登录方式 Tab 带 role=tabpanel 关联与 ←/→ 方向键切换；微信二维码配 mm:ss 真实倒计时；
+//           信息减负批次G2（2026-08-22）：账号密码/验证码主表单上移为主，微信/Apple 第三方登录
+//           降为表单下方「其他登录方式」分组（描边按钮，入口不减只降层级）；登录成功回跳来意页
+//           （location.state.redirectTo 优先，缺省 /me，律五路径闭环）
 // ============================================================
 
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { toast } from '../components/ui/Toast'
 import { Icon } from '../components/ui/Icon'
 import { LockIcon } from '../components/ui/LockIcon'
 
 export function Login() {
   const navigate = useNavigate()
+  const location = useLocation()
   const [view, setView] = useState<'main' | 'wechat' | 'apple' | 'reset'>('main')
   const [tab, setTab] = useState<'password' | 'code'>('password')
   const [agreed, setAgreed] = useState(false)
@@ -85,6 +89,13 @@ export function Login() {
   // 邮箱格式：简单正则校验
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
+  // 登录成功回跳（律五路径闭环）：优先回跳来意页（跳转登录方通过 location.state.redirectTo 携带），
+  // 缺省回「我的空间」；本批只支持读取，各页传 state 属后续批次
+  const navigateAfterLogin = () => {
+    const redirectTo = (location.state as { redirectTo?: string } | null)?.redirectTo
+    navigate(redirectTo ?? '/me')
+  }
+
   // 密码登录提交：校验邮箱 + 密码，通过后跳转
   const handlePasswordSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -99,7 +110,7 @@ export function Login() {
     setErrors(next)
     if (Object.keys(next).length > 0) return
     clearErrors()
-    navigate('/me')
+    navigateAfterLogin()
   }
 
   // 验证码登录提交：校验手机号 + 6 位数字验证码
@@ -114,7 +125,7 @@ export function Login() {
     setErrors(next)
     if (Object.keys(next).length > 0) return
     clearErrors()
-    navigate('/me')
+    navigateAfterLogin()
   }
 
   // 重置密码提交：校验邮箱 → 显示回执
@@ -152,18 +163,8 @@ export function Login() {
 
           {view === 'main' && (
             <div data-auth-view="main">
-              <div className="oauth-row">
-                <button className="oauth-button" type="button" onClick={() => setView('wechat')}>
-                  <span className="oauth-mark" aria-hidden="true">微</span>微信登录
-                </button>
-                <button className="oauth-button" type="button" onClick={() => setView('apple')}>
-                  <span className="oauth-mark oauth-mark-apple" aria-hidden="true">
-                    <svg className="oauth-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 1.4c0 1.1-.4 2.2-1.1 3-.8.9-2 1.6-3 1.5-.1-1 .4-2.2 1.1-2.9.7-.8 2-1.5 3-1.6zM20.9 8.3c-.1.1-2.2 1.2-2.1 3.7 0 2.9 2.5 3.8 2.6 3.9 0 .1-.4 1.3-1.3 2.7-.8 1.1-1.6 2.3-2.9 2.3-1.3 0-1.7-.8-3.2-.8s-1.9.7-3.1.8c-1.3 0-2.2-1.2-3-2.4-1.8-2.5-3.1-7.1-1.3-10.2.9-1.5 2.5-2.5 4.2-2.5 1.2 0 2.4.8 3.1.8.8 0 2.2-1 3.7-.9.6 0 2.4.2 3.5 1.9z" /></svg>
-                  </span>Apple 登录
-                </button>
-              </div>
-              <div className="auth-divider">或使用账号登录</div>
-
+              {/* 信息减负批次G2（律二）：账号密码/验证码是主登录方式，Tab+表单上移为面板主体；
+                  微信/Apple 第三方登录降为下方「其他登录方式」分组（描边按钮，入口不减只降层级） */}
               <div className="auth-tabs" role="tablist" aria-label="登录方式" onKeyDown={handleTablistKeyDown}>
                 <button
                   className="auth-tab" type="button" role="tab"
@@ -218,6 +219,18 @@ export function Login() {
 
               {/* 注册尚未上线：诚实占位（toast 说明），替换原先无人读取的 ?register=1 死链 */}
               <p className="auth-switch">还没有账户？ <button className="text-button" type="button" onClick={() => toast.info('注册即将上线，敬请期待')}>创建一个新账户</button></p>
+              <div className="auth-divider">其他登录方式</div>
+              <div className="oauth-row">
+                <button className="oauth-button" type="button" onClick={() => setView('wechat')}>
+                  <span className="oauth-mark" aria-hidden="true">微</span>微信登录
+                </button>
+                <button className="oauth-button" type="button" onClick={() => setView('apple')}>
+                  <span className="oauth-mark oauth-mark-apple" aria-hidden="true">
+                    <svg className="oauth-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 1.4c0 1.1-.4 2.2-1.1 3-.8.9-2 1.6-3 1.5-.1-1 .4-2.2 1.1-2.9.7-.8 2-1.5 3-1.6zM20.9 8.3c-.1.1-2.2 1.2-2.1 3.7 0 2.9 2.5 3.8 2.6 3.9 0 .1-.4 1.3-1.3 2.7-.8 1.1-1.6 2.3-2.9 2.3-1.3 0-1.7-.8-3.2-.8s-1.9.7-3.1.8c-1.3 0-2.2-1.2-3-2.4-1.8-2.5-3.1-7.1-1.3-10.2.9-1.5 2.5-2.5 4.2-2.5 1.2 0 2.4.8 3.1.8.8 0 2.2-1 3.7-.9.6 0 2.4.2 3.5 1.9z" /></svg>
+                  </span>Apple 登录
+                </button>
+              </div>
+              {/* 合规必须保留的条款句：视觉降级为小号次级色（auth.css 去 border-top），位置放最底覆盖全部登录方式 */}
               <p className="auth-legal">登录即表示你同意<button className="text-button" type="button" onClick={() => toast.info('服务条款文档即将上线')}>《服务条款》</button>与<button className="text-button" type="button" onClick={() => toast.info('隐私政策文档即将上线')}>《隐私政策》</button>。你可以随时导出或删除全部数据。</p>
             </div>
           )}
@@ -298,7 +311,7 @@ export function Login() {
                   onClick={() => {
                     // 继续 = 模拟 Apple 授权成功；未勾选条款时拦截并给出可见反馈（不静默）
                     if (!agreed) { toast.error('请先阅读并同意《服务条款》与《隐私政策》'); return }
-                    navigate('/me')
+                    navigateAfterLogin()
                   }}
                 >继续</button>
               </div>

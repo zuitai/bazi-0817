@@ -4,28 +4,22 @@
    用途：    仅作 1:1 复刻参考
    ============================================================ */
 
-/* —— 质感轮批次F2（2026-08-22）：间距按律三归位（4/8 基底），进度条/数字按律五、律二 —— */
+/* —— 信息减负批次G2（2026-08-22）：回归条带紧凑化为一行「继续上次」条（律四） ——
+   原三卡大条带（今日指引/继续读报告/连续记录）的类（resume-card/resume-links/resume-link* 等）已随条带收敛移除；
+   今日指引与我的空间入口由全局导航承载；.resume-progress 保留（sample-report 进度行复用，律五规格不变） */
 .resume-strip{position:relative;z-index:1;padding:var(--space-6) 0 0}
-.resume-card{padding:var(--space-4) var(--space-6);display:grid;gap:var(--space-4)}
-.resume-identity{display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap}
+.resume-bar{padding:var(--space-3) var(--space-5);display:flex;align-items:center;justify-content:space-between;gap:var(--space-3) var(--space-5);flex-wrap:wrap}
+.resume-bar-hello{display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap;min-width:0}
 .resume-avatar{width:var(--avatar-md);height:var(--avatar-md);flex:0 0 auto;display:grid;place-items:center;border-radius:var(--radius-full);background:linear-gradient(140deg,var(--green-2),var(--green-deep));color:var(--paper-on-dark);font-family:var(--serif);font-size:var(--text-xl);font-weight:800;line-height:1}
-.resume-identity-copy{min-width:0;flex:1 1 260px}
-.resume-identity-copy strong{display:block;font-family:var(--serif);font-size:var(--text-xl);letter-spacing:.06em}
-.resume-identity-copy p{margin:var(--space-1) 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-1) var(--space-4);color:var(--ink-secondary);font-size:var(--text-2xs)}
+.resume-bar-hello strong{font-family:var(--serif);font-size:var(--text-lg);letter-spacing:.06em}
+/* 律二：日期/干支数字等宽对齐，避免每日动态生成时跳动 */
+.resume-bar-meta{display:flex;align-items:center;gap:var(--space-2);color:var(--ink-secondary);font-size:var(--text-2xs);font-variant-numeric:tabular-nums}
 .resume-ganzhi{display:inline-flex;align-items:center;gap:var(--space-2)}
-.resume-ganzhi b{font-family:var(--serif);font-size:var(--text-sm);font-weight:700;letter-spacing:.06em;color:var(--ink)}
 .resume-plan{flex:0 0 auto;padding:var(--space-1) var(--space-3);border:1px solid var(--gold-line);border-radius:var(--radius-full);background:var(--gold-soft);color:var(--gold-text);font-family:var(--sans);font-size:var(--text-2xs)}
-.resume-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3)}
-.resume-link{min-height:76px;padding:var(--space-3) var(--space-4);display:grid;grid-template-columns:36px minmax(0,1fr) 16px;gap:var(--space-3);align-items:center;border:1px solid var(--line);border-radius:var(--radius-md);background:rgba(255,255,255,.34)}
-.resume-link:hover{border-color:var(--green-line);background:var(--green-soft)}
-.resume-link-icon{width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--green-line-soft);border-radius:var(--radius-full);background:rgba(255,255,255,.4);color:var(--green)}
-.resume-link-copy{min-width:0}
-/* 律二：卡标题里的日期/天数数字等宽对齐，避免刷新时跳动 */
-.resume-link-copy strong{display:block;font-family:var(--serif);font-size:var(--text-lg);letter-spacing:.04em;font-variant-numeric:tabular-nums}
-.resume-link-copy small{display:block;margin-top:var(--space-1);color:var(--ink-muted);font-size:var(--text-2xs);line-height:var(--leading-snug)}
-/* 律二：连续记录天数是数据数字——比卡标题大一级、700、tabular-nums，成为该卡的视觉焦点 */
-.streak-num{font-family:var(--sans);font-size:var(--text-xl);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
-.resume-link-arrow{color:var(--green)}
+.resume-bar-actions{display:flex;align-items:center;gap:var(--space-3) var(--space-4);flex-wrap:wrap}
+/* 律二第三级操作：文字链接——绿字、无底、hover 下划线、44px 触控（与公共 .collapse-toggle 同规格） */
+.resume-bar-text{display:inline-flex;align-items:center;gap:var(--space-1);min-height:var(--tap-min);color:var(--green);font-family:var(--sans);font-size:var(--text-xs);font-weight:700}
+.resume-bar-text:hover{text-decoration:underline;text-underline-offset:4px}
 /* 律五：进度条高 6px、圆角 full、轨道墨 8%、与上方文字行距 8px（规格真源：docs/决策/2026-08-22-质感轮设计规格五律.md） */
 .resume-progress{display:block;margin-top:var(--space-2);height:6px;border-radius:var(--radius-full);background:rgba(41,50,47,.08);overflow:hidden}
 .resume-progress i{display:block;height:100%;width:var(--progress,0%);border-radius:inherit;background:var(--green)}
@@ -132,9 +126,9 @@ body.is-guest .sample-report{display:none}
 
 @media(max-width:1279px){.hero-grid{grid-template-columns:1fr;gap:var(--space-8)}.hero-copy{max-width:820px}.journey-grid,.topic-grid{grid-template-columns:1fr 1fr}.home-bottom{grid-template-columns:1fr}}
 @media(min-width:1024px) and (max-width:1279px){.chart-body{grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:var(--space-6);align-items:start}.chart-elements{padding-top:0;border-top:0}}
-@media(max-width:1023px){.resume-links{grid-template-columns:1fr 1fr}}
+@media(max-width:1023px){.resume-bar{flex-direction:column;align-items:flex-start}}
 @media(max-width:767px){
-  .resume-strip{padding-top:var(--space-4)}.resume-card{padding:16px}.resume-links{grid-template-columns:1fr}.resume-identity-copy strong{font-size:var(--text-lg)}
+  .resume-strip{padding-top:var(--space-4)}.resume-bar{padding:var(--space-3) var(--space-4)}
   .home-hero{padding:var(--space-6) 0 var(--space-8)}.home-hero>.decor-bamboo{left:-150px;top:-25px;width:320px}.hero-copy{text-align:center}.hero-copy .display-title{font-size:var(--text-4xl);line-height:1.42;letter-spacing:.045em;margin-bottom:var(--space-4)}.hero-lead{font-size:var(--text-md);line-height:var(--leading-loose);margin-bottom:var(--space-6)}.hero-actions{display:grid;gap:var(--space-3)}.hero-actions .btn{min-width:0}.hero-trust{justify-content:center;line-height:var(--leading-normal);text-align:left}
   .chart-card{padding:var(--space-4) var(--space-3)}.chart-card .section-heading{align-items:center;margin-bottom:var(--space-3)}.chart-title{font-size:var(--text-md);letter-spacing:0}.celebrity-heading-copy small{display:none}.celebrity-carousel-tools{gap:6px}.chart-status{padding-inline:7px;font-size:0}.chart-status::after{content:attr(data-short-status);font-size:11px}/* 律五 11px 统一口径（评审收口）：同 .chart-status 本体 */.chart-footer{align-items:center;flex-wrap:wrap;gap:var(--space-2)}.chart-footer .btn{margin-left:auto}.carousel-dots{max-width:100%}
   .element-strip{gap:var(--space-4)}.chart-card .element-ring{width:104px;height:104px}.chart-card .element-ring::after{inset:21px;font-size:var(--text-md)}
