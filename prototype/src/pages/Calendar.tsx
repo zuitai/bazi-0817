@@ -4,6 +4,7 @@
 // 对外暴露：<Calendar>
 // 纪律：    趋势色点用设计令牌（bg-green/bg-ink-muted/bg-red），禁页内裸 hex；
 //           月/周视图日期格可点击并共享「选中日」，今日高亮；
+//           月视图首尾的非当月补格只显日期数字（45% 弱化、不可点）；
 //           底部「AI 深度解读（会员）」绑定解锁引导弹窗（UnlockGuideModal）；
 //           年视图为纯示意，格不可点（非 button）
 // ============================================================
@@ -13,7 +14,7 @@ import { Card } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { Badge } from '../components/ui/Badge'
 import { UnlockGuideModal } from '../components/ui/UnlockGuideModal'
-import { calendarMonth, calendarMeta } from '../mocks/calendar'
+import { calendarMonth, calendarMeta, calendarPaddingBefore, calendarPaddingAfter } from '../mocks/calendar'
 
 type ViewMode = 'week' | 'month' | 'year'
 
@@ -99,8 +100,16 @@ export function Calendar() {
             </div>
             <div className="grid grid-cols-7 gap-2">
               {['一', '二', '三', '四', '五', '六', '日'].map((w) => (
-                // 表头字号走 token 类（text-xs = 14px），不再内联 fontSize
-                <div key={w} className="text-xs text-ink-secondary text-center py-1 serif-title">{w}</div>
+                // 周标题是辅助刻度（质感五律律四）：11px + 字距 .04em 弱化为次级墨，
+                // 与 15px 日期数字拉开层级；数值为质感轮批次 F4 规格（单字短标签例外档）
+                <div key={w} className="text-[11px] tracking-[.04em] text-ink-secondary text-center py-1 serif-title">{w}</div>
+              ))}
+              {/* 非当月补格（律四分层）：上月尾部/下月头部只显日期数字，整体透明度 45% 弱化；
+                  仅作月历参考、不承载趋势，故为纯展示 div 而非可点 button（同年视图先例） */}
+              {calendarPaddingBefore.map((p) => (
+                <div key={`before-${p.label}`} aria-label={`${p.label}，非本月`} className="paper-card p-2 min-h-[72px] opacity-[.45]">
+                  <span className="num flex items-center justify-center text-sm w-7 h-7 rounded-full text-ink">{p.day}</span>
+                </div>
               ))}
               {calendarMonth.map((d) => {
                 const isToday = d.day === TODAY_DAY
@@ -113,17 +122,30 @@ export function Calendar() {
                     aria-label={`${dayKey(d.day)} ${d.stem}${d.branch}，${d.trend}：${d.hint}`}
                     aria-pressed={isSelected}
                     onClick={() => setSelectedDay(d.day)}
-                    className={`paper-card p-2 min-h-[68px] text-left transition-shadow cursor-pointer hover:paper-card-hover ${isToday ? 'ring-2 ring-green border-green-line-soft' : ''} ${isSelected ? 'bg-green-soft' : ''}`}
+                    /* 格子本身不再承载今日/选中态（原 ring+浅绿底撤掉），
+                       状态全部集中到日期数字上，月格保持纸面干净（质感五律律四分层）；
+                       格高 72 / 内边距 8 / 格距 8 均为 8 倍数（律三） */
+                    className="paper-card p-2 min-h-[72px] text-left transition-shadow cursor-pointer hover:paper-card-hover"
                   >
                     <div className="flex items-center justify-between">
-                      <span className={`text-2xs ${isToday ? 'font-bold text-green' : 'text-ink-secondary'}`}>{d.day}</span>
+                      {/* 日期数字三态（质感五律批次 F4 规格）：
+                          普通 = 15px 墨色主信息；今日 = 2px 绿描边圆圈不填充；
+                          选中 = 实底 --green 纸白字；数字一律 tabular-nums（律二 .num） */}
+                      <span className={`num flex items-center justify-center text-sm w-7 h-7 rounded-full ${isSelected ? 'bg-green text-paper-on-dark font-bold' : isToday ? 'border-2 border-green text-green font-bold' : 'text-ink'}`}>{d.day}</span>
                       <span className={`w-2.5 h-2.5 rounded-full ${trendClass[d.trend]}`} aria-hidden="true" />
                     </div>
+                    {/* 格内文字标签限 2 个（干支 + 趋势短句）：干支居主，短句截断并弱化为辅助墨（律四溢出弱化） */}
                     <div className="serif-title text-sm text-ink mt-1">{d.stem}{d.branch}</div>
                     <div className="text-3xs text-ink-muted mt-1 truncate">{d.hint}</div>
                   </button>
                 )
               })}
+              {/* 非当月补格（下月头部），规格同上：日期数字 + 45% 弱化，不可点 */}
+              {calendarPaddingAfter.map((p) => (
+                <div key={`after-${p.label}`} aria-label={`${p.label}，非本月`} className="paper-card p-2 min-h-[72px] opacity-[.45]">
+                  <span className="num flex items-center justify-center text-sm w-7 h-7 rounded-full text-ink">{p.day}</span>
+                </div>
+              ))}
             </div>
           </>
         )}
@@ -144,7 +166,8 @@ export function Calendar() {
                   className={`flex items-center justify-between w-full paper-card p-3 text-left transition-shadow cursor-pointer hover:paper-card-hover ${isToday ? 'ring-2 ring-green border-green-line-soft' : ''} ${isSelected ? 'bg-green-soft' : ''}`}
                 >
                   <div className="flex items-center gap-3">
-                    <span className={`serif-title text-xl w-8 text-center ${isToday ? 'text-green' : 'text-ink'}`}>{d.day}</span>
+                    {/* 周视图数字与大格同律：tabular-nums 等宽对齐（律二 .num） */}
+                    <span className={`num serif-title text-xl w-8 text-center ${isToday ? 'text-green' : 'text-ink'}`}>{d.day}</span>
                     <span className="text-base text-ink serif-title">{d.stem}{d.branch}</span>
                   </div>
                   <Badge tone={trendTone[d.trend]}>{d.trend} · {d.hint}</Badge>

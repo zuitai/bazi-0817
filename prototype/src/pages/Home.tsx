@@ -292,7 +292,7 @@ export function Home() {
             <Link className="resume-link" to="/me">
               <span className="resume-link-icon"><Icon name="check" size={16} /></span>
               <span className="resume-link-copy">
-                <strong>连续记录 31 天</strong>
+                <strong>连续记录 <span className="streak-num">31</span> 天</strong>
                 <small>本月已记录 26 天，在我的空间查看</small>
               </span>
               <span className="resume-link-arrow"><Icon name="arrow" size={14} /></span>
@@ -325,8 +325,9 @@ export function Home() {
               </Link>
             </div>
             {/* 辅助数据点：填充左侧留白、平衡右卡重量；三个口径均来自本页既有文案
-                （10 章 / 每月 20 次追问见 journey 第 4 步，「本地实算」见下方信任注），不新造数字 */}
-            <ul className="mt-8 mb-2 flex flex-wrap items-center justify-center md:justify-start gap-x-5 gap-y-2 m-0 p-0 list-none">
+                （10 章 / 每月 20 次追问见 journey 第 4 步，「本地实算」见下方信任注），不新造数字；
+                间距按律三：与按钮组 24、与信任注 24（mb-0 交给 hero-trust 的 mt-24） */}
+            <ul className="mt-6 mb-0 flex flex-wrap items-center justify-center md:justify-start gap-x-5 gap-y-2 m-0 p-0 list-none">
               <li className="flex items-baseline gap-1.5">
                 <strong className="serif-title text-lg text-green">10 章</strong>
                 <span className="text-2xs text-ink-secondary">完整报告逐章解读</span>
@@ -543,7 +544,8 @@ export function Home() {
       </section>
 
       {/* ============ 免责声明 ============ */}
-      <section className="shell" style={{ marginTop: 'var(--section-gap)', marginBottom: 'var(--section-gap)' }}>
+      {/* 顶部间距由 home-bottom 的 48 底距提供（律三：模块间隔统一 48），此处只保留页尾留白 */}
+      <section className="shell" style={{ marginBottom: 'var(--section-gap)' }}>
         <div className="product-note">
           <Icon name="shield" />
           <span>所有命理内容仅供娱乐参考，不构成医疗、投资、法律或婚恋决策建议。</span>

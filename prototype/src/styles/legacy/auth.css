@@ -35,8 +35,11 @@
 
 /* ---------- 2. 第三方登录 ---------- */
 .oauth-row{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3);margin-top:var(--space-6)}
-.oauth-button{min-height:var(--tap-min);display:flex;align-items:center;justify-content:center;gap:var(--space-2);padding:0 var(--space-3);border:1px solid var(--line);border-radius:var(--radius-sm);background:rgba(255,255,255,.32);color:var(--ink-secondary);font-family:var(--sans);font-size:var(--text-xs)}
-.oauth-button:hover,.oauth-button:focus-visible{border-color:var(--green-line);background:var(--green-soft);color:var(--green)}
+/* 图标与文字间距 8px（--space-2）、垂直居中对齐；hover 只做层次反馈（边框加深 + 背景微白），
+   不直接跳绿——绿是"选中/品牌动作"的信号，悬停只是可点暗示 */
+.oauth-button{min-height:var(--tap-min);display:flex;align-items:center;justify-content:center;gap:var(--space-2);padding:0 var(--space-3);border:1px solid var(--line);border-radius:var(--radius-sm);background:rgba(255,255,255,.32);color:var(--ink-secondary);font-family:var(--sans);font-size:var(--text-xs);transition:border-color .16s ease,background .16s ease,color .16s ease}
+.oauth-button:hover{border-color:var(--line-strong);background:rgba(255,255,255,.5)}
+.oauth-button:focus-visible{border-color:var(--green-line);background:var(--green-soft);color:var(--green)}
 .oauth-mark{width:24px;height:24px;display:grid;place-items:center;flex:0 0 auto;border-radius:50%;background:var(--green-soft);color:var(--green);font-family:var(--sans);font-size:var(--text-2xs);font-weight:700;line-height:1}
 .oauth-glyph{width:15px;height:15px;fill:currentColor;stroke:none}
 .oauth-mark-apple{background:var(--paper-deep);color:var(--ink)}
@@ -52,20 +55,21 @@
 .auth-tab[aria-selected="true"]{border-bottom-color:var(--green);color:var(--green);font-weight:700}
 
 /* ---------- 4. 表单 ---------- */
+/* 表单节奏（2026-08-22 质感轮批次F2）：字段间距 16、label→输入框 8、错误提示→输入框 6 */
 .auth-form{display:grid;gap:var(--space-4)}
 .auth-field label,.terms-label{font-family:var(--sans)}
-.auth-field>label{display:block;margin-bottom:6px;font-size:var(--text-2xs);font-weight:700}
-.auth-input-shell{min-height:50px;display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:9px;align-items:center;padding:0 var(--space-3);border:1px solid var(--control-track);border-radius:var(--radius-sm);background:rgba(255,255,255,.28)}
+.auth-field>label{display:block;margin-bottom:var(--space-2);font-size:var(--text-2xs);font-weight:700}
+.auth-input-shell{min-height:50px;display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:var(--space-2);align-items:center;padding:0 var(--space-3);border:1px solid var(--control-track);border-radius:var(--radius-sm);background:rgba(255,255,255,.28)}
 .auth-input-shell:focus-within{border-color:var(--green);box-shadow:0 0 0 3px rgba(31,101,75,.13)}
 .auth-input-shell .icon{color:var(--ink-muted)}
 .auth-input-shell input{width:100%;height:48px;min-width:0;border:0;outline:0;background:transparent;font-family:var(--sans);font-size:var(--text-xs);line-height:var(--leading-snug)}
 .auth-input-shell input[data-code-input]{letter-spacing:.5em;font-size:var(--text-md)}
-.password-toggle{min-width:45px;min-height:36px;padding:0 6px;border:0;border-radius:5px;background:transparent;color:var(--green);font-size:var(--text-2xs)}
+.password-toggle{min-width:45px;min-height:36px;padding:0 var(--space-1);border:0;border-radius:var(--radius-sm);background:transparent;color:var(--green);font-size:var(--text-2xs)}
 .password-toggle:hover{background:var(--green-soft)}
-.code-button{min-width:96px;min-height:36px;padding:0 var(--space-2);border:1px solid var(--green-line);border-radius:5px;background:var(--green-soft);color:var(--green);font-size:var(--text-2xs)}
+.code-button{min-width:96px;min-height:36px;padding:0 var(--space-2);border:1px solid var(--green-line);border-radius:var(--radius-sm);background:var(--green-soft);color:var(--green);font-size:var(--text-2xs)}
 .code-button:hover:not(:disabled){border-color:var(--green);background:var(--paper-soft)}
 .code-button:disabled{border-color:var(--line);background:var(--paper-deep);color:var(--ink-muted)}
-.field-error{min-height:18px;margin:4px 1px 0;color:var(--danger);font-size:var(--text-2xs);line-height:var(--leading-snug)}
+.field-error{min-height:18px;margin:6px 0 0;color:var(--danger);font-size:var(--text-2xs);line-height:var(--leading-snug)}
 /* 勾选行下面的错误位不预留高度，否则勾选行与提交按钮之间会空出一大截。 */
 .terms-label+.field-error{min-height:0;margin-top:0}
 .terms-label+.field-error:empty{display:none}
@@ -106,7 +110,7 @@
 .auth-view-head{display:grid;gap:4px;margin-bottom:var(--space-4)}
 .auth-view-head h3{margin:0;font-family:var(--serif);font-size:var(--text-xl);letter-spacing:.06em}
 .auth-view-head p{margin:0;color:var(--ink-muted);font-size:var(--text-2xs);line-height:var(--leading-snug)}
-.auth-back{min-height:40px;display:inline-flex;align-items:center;gap:6px;margin-bottom:var(--space-3);padding:0 var(--space-2) 0 0;border:0;background:transparent;color:var(--green);font-family:var(--sans);font-size:var(--text-2xs)}
+.auth-back{min-height:40px;display:inline-flex;align-items:center;gap:var(--space-2);margin-bottom:var(--space-3);padding:0 var(--space-2) 0 0;border:0;background:transparent;color:var(--green);font-family:var(--sans);font-size:var(--text-2xs)}
 .auth-back:hover{text-decoration:underline;text-underline-offset:2px}
 .auth-receipt{display:grid;gap:var(--space-2);padding:var(--space-4);border:1px solid var(--green-line);border-radius:var(--radius-md);background:var(--green-soft)}
 .auth-receipt strong{display:flex;align-items:flex-start;gap:var(--space-2);color:var(--green);font-family:var(--sans);font-size:var(--text-xs)}
@@ -116,7 +120,7 @@
 .auth-receipt-actions .btn{flex:0 0 auto}
 
 .qr-frame{display:grid;justify-items:center;gap:var(--space-3);padding:var(--space-4);border:1px solid var(--line);border-radius:var(--radius-md);background:var(--paper-soft)}
-.qr-shot{width:190px;height:190px;display:grid;place-items:center;padding:9px;border:1px solid var(--line-soft);border-radius:var(--radius-sm);background:rgba(255,255,255,.86)}
+.qr-shot{width:190px;height:190px;display:grid;place-items:center;padding:var(--space-2);border:1px solid var(--line-soft);border-radius:var(--radius-sm);background:rgba(255,255,255,.86)}
 .qr-shot svg{width:100%;height:100%;display:block}
 .qr-frame[data-expired="true"] .qr-shot{opacity:.35}
 .qr-meta{margin:0;color:var(--ink-secondary);font-family:var(--sans);font-size:var(--text-2xs);text-align:center;line-height:var(--leading-snug)}

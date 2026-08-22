@@ -48,11 +48,13 @@ export function LanguageSwitcher() {
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className="inline-flex items-center gap-1 px-3 py-1 text-2xs text-ink-secondary border border-line-soft rounded-full hover:border-green-line hover:text-green bg-transparent transition-colors"
+        className="inline-flex items-center gap-1.5 px-3 py-1 text-2xs text-ink-secondary border border-line-soft rounded-full hover:border-green-line hover:text-green bg-transparent transition-colors"
       >
         <Icon name="globe" size={14} className="text-ink-secondary" />
         <span>{label}</span>
-        <span className="text-ink-muted" aria-hidden>▾</span>
+        {/* 下拉指示：原裸字符 ▾ 视觉约 8px 过小且违反 glyph 清零纪律，
+            按质感五律律一换雪碧图 chevron ≥12px（间距 6px） */}
+        <Icon name="chevron-down" size={12} className="text-ink-muted" />
       </button>
       {open && (
         <ul role="listbox" aria-label="选择语言" className="absolute right-0 top-full mt-1 bg-paper-soft border border-line-soft rounded-md shadow-overlay z-30 min-w-[160px] paper-card">

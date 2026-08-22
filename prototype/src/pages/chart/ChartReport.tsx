@@ -53,7 +53,7 @@ function prefersReducedMotion(): boolean {
 }
 
 /** 单个章节正文：免费摘要 + 依据；locked 时正文折叠为会员引导 */
-function ChapterCard({ section, onUnlock, current }: { section: ReportSection; onUnlock: (s: ReportSection) => void; current: boolean }) {
+function ChapterCard({ section, onUnlock, current, no }: { section: ReportSection; onUnlock: (s: ReportSection) => void; current: boolean; no: string }) {
   return (
     // scroll-margin-top：锚点落点让开 sticky 头部高度（与 report.css 中 .block 的既有先例同口径）
     <article
@@ -62,12 +62,14 @@ function ChapterCard({ section, onUnlock, current }: { section: ReportSection; o
       style={{ scrollMarginTop: 'calc(var(--header-h) + var(--space-4))' }}
       aria-current={current ? 'true' : undefined}
     >
-      <h2 className="serif-title text-xl text-ink flex items-center gap-2">
+      {/* 章节号 0.6em 弱化（质感轮 item6）：序号退为辅助，标题层级唯一主导；与左目录编号口径一致 */}
+      <h2 className="serif-title text-xl text-ink flex items-baseline gap-2">
+        <span className="text-[0.6em] text-ink-muted font-normal tracking-widest tabular-nums">{no}</span>
         <span className="text-ink-muted">{section.icon}</span> {section.title}
       </h2>
 
-      {/* 免费能见：小结 */}
-      <p className="mt-2 text-sm text-ink-secondary leading-relaxed">{section.summary}</p>
+      {/* 免费能见：小结。长文阅读行高 1.75 + 行宽受限 --reading-max（质感轮 item6） */}
+      <p className="mt-2 text-sm text-ink-secondary leading-[1.75] max-w-[var(--reading-max)]">{section.summary}</p>
 
       {/* 免费可见：依据 */}
       <section className="block mt-4" aria-labelledby={`${section.id}-basis`}>
@@ -77,10 +79,10 @@ function ChapterCard({ section, onUnlock, current }: { section: ReportSection; o
         </ol>
       </section>
 
-      {/* locked：正文折叠，给会员解锁入口 */}
+      {/* locked：正文折叠，给会员解锁入口（预览文字同长文行高/行宽规格） */}
       {section.locked && (
         <div className="mt-4 border-t border-line-soft pt-4">
-          <p className="text-sm text-ink-secondary leading-relaxed">{section.fullPreview}</p>
+          <p className="text-sm text-ink-secondary leading-[1.75] max-w-[var(--reading-max)]">{section.fullPreview}</p>
           <button
             className="btn btn-small mt-3"
             type="button"
@@ -347,13 +349,14 @@ export function ChartReport() {
           </div>
         )}
 
-        {/* 完成态：渲染 reportSections 各章 */}
+        {/* 完成态：渲染 reportSections 各章（序号与左目录同源，padStart 两位） */}
         {phase === 'done' && (
           <div className="mt-6 space-y-6">
-            {reportSections.map((sec) => (
+            {reportSections.map((sec, ix) => (
               <ChapterCard
                 key={sec.id}
                 section={sec}
+                no={String(ix + 1).padStart(2, '0')}
                 current={currentChapter === sec.id}
                 onUnlock={openUnlock}
               />

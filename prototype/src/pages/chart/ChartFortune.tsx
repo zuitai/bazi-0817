@@ -83,31 +83,39 @@ export function ChartFortune() {
       <Card bordered padding="lg">
         <div className="section-heading">
           <h2 className="section-title">大运 8 步时间轴</h2>
-          <span className="text-2xs text-ink-muted">每步 10 年 · 共 8 步</span>
+          {/* 律二：数字 tabular-nums，与文字混排时列位稳定 */}
+          <span className="text-2xs text-ink-muted tabular-nums">每步 10 年 · 共 8 步</span>
         </div>
         <div className="relative">
-          {/* 时间轴线（绿色）：移动端也保留简化竖线结构，桌面加宽左移 */}
-          <div className="absolute left-2 md:left-4 top-0 bottom-0 w-px bg-green-line" />
+          {/* 时间轴线（律四辅助线分层）：绿色轴线透明度降至 40%，退为辅助层，不与卡片内容抢视线 */}
+          <div className="absolute left-2 md:left-4 top-0 bottom-0 w-px bg-green-line opacity-40" />
           <div className="space-y-3">
-            {fortuneSteps.map((s) => (
+            {fortuneSteps.map((s, i) => {
+              /* 当前步（第 3 步 23–32 岁，与命盘详情 luck-track 的「现在」同口径）：
+                 选中态纪律——绿描边 + 浅绿底 + 标签 700，其余步减淡为 muted（律四锚点强调） */
+              const isNow = i === 2
+              return (
               <div key={s.decade} className="pl-6 md:pl-10 relative">
-                {/* 时间轴圆点（绿色）：移动端小号、桌面大号，均与轴线对齐 */}
-                <span className="absolute left-1 md:left-2.5 top-3 w-2 h-2 md:w-3 md:h-3 rounded-full bg-green border-2 border-paper-soft" />
+                {/* 时间轴圆点（绿色）：移动端小号、桌面大号，均与轴线对齐；当前步实心绿加大一档强调 */}
+                <span className={`absolute left-1 md:left-2.5 top-3 rounded-full bg-green border-2 border-paper-soft ${isNow ? 'w-3 h-3 md:w-3.5 md:h-3.5' : 'w-2 h-2 md:w-3 md:h-3'}`} />
                 {/* 卡片信息密度：步序说明与干支并排成单行（原先两行叠放导致卡片过高）；
                     吉/平/忌徽章绝对定位在卡片右上角同一基准线（top-3 right-3），
                     8 张卡垂直位置完全一致；pr-16 给徽章让位，避免长干支与其重叠 */}
-                <div className="paper-card p-3 relative">
+                <div className={`paper-card p-3 relative${isNow ? ' border-green bg-green-soft' : ''}`}>
                   <Badge tone={trendTone[s.trend as '吉' | '平' | '忌']} className="absolute top-3 right-3">{s.trend}</Badge>
                   <div className="pr-16">
                     <div className="flex items-baseline gap-2 flex-wrap">
-                      <span className="serif-title text-xl text-ink">{s.label}</span>
-                      <span className="text-2xs text-ink-muted">第 {s.decade} 步 · {s.startAge}-{s.endAge} 岁</span>
+                      <span className={`serif-title text-xl text-ink${isNow ? ' font-bold' : ''}`}>{s.label}</span>
+                      {/* 律四：年龄/步序为辅助标签，当前步 700 提亮、其余减淡；数字 tabular-nums（律二） */}
+                      <span className={`text-2xs tabular-nums${isNow ? ' text-ink font-bold' : ' text-ink-muted'}`}>第 {s.decade} 步 · {s.startAge}-{s.endAge} 岁</span>
                     </div>
-                    <p className="text-2xs text-ink-secondary mt-1 leading-relaxed">{s.summary}</p>
+                    {/* 律四：辅助说明与主内容垂直间距 ≥12px（原 mt-1 仅 4px） */}
+                    <p className="text-2xs text-ink-secondary mt-3 leading-relaxed">{s.summary}</p>
                   </div>
                 </div>
               </div>
-            ))}
+              )
+            })}
           </div>
         </div>
       </Card>
@@ -120,7 +128,8 @@ export function ChartFortune() {
         <div className="grid grid-cols-3 md:grid-cols-6 gap-2">
           {liunianList.map((ln) => (
             <div key={ln.year} className="paper-card p-2 text-center">
-              <div className="text-2xs text-ink-secondary">{ln.year}</div>
+              {/* 律二：年份是卡面主数字——比趋势徽章大一级（15px/700）+ tabular-nums；干支保持楷体主导 */}
+              <div className="text-sm text-ink font-bold tabular-nums">{ln.year}</div>
               <div className="serif-title text-base text-ink">{ln.stem}{ln.branch}</div>
               <Badge tone={trendTone[ln.trend as '吉' | '平' | '忌']} className="mt-1">{ln.trend}</Badge>
             </div>

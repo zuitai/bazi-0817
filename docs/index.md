@@ -41,6 +41,7 @@
 
 | 文档 | 一句话说明 |
 |---|---|
+| 决策/2026-08-22-质感轮设计规格五律.md | **质感轮规格（第五轮）**：老板"说不出哪里不对劲"的体检归纳为五律——图标按钮容器 34×34、数字排印 tabular+大一级、间距 8 倍数节奏、辅助信息分层 30-40%、徽章浅底深字 11px+进度条 6px；不改色相令牌、不做信息架构重排、管理端不动；五批并行文件集互斥 |
 | 决策/2026-08-21-原型第二轮打磨方案与三项拍板.md | **二轮打磨拍板**：名人库补轮播2人+整理中空态、ChartFortune 解锁改弹窗、林遥统一乙木申月盘、会员年度口径、五批次文件边界与全局统一口径 |
 | 决策/2026-08-20-用户端原型优化方向拍板.md | **6 项方向拍板**：新建 /pricing 路由、新建 /me/orders + /me/settings、Compat 保留评分+雷达图、AI 页做完整状态机、补回 ChartNew 高级选项、名人库统一补 6 位；严格串行 6 批 + 评审门槛 |
 | 决策/2026-08-19-UI原型视觉重调方案.md | **视觉重调**：按旧项目「知命 Clarity」tokens.css 整体迁移；10 个视觉签名点；130+ 变量 |
@@ -76,6 +77,12 @@
 
 | 文档 | 一句话说明 |
 |---|---|
+| 变更/2026-08-22-质感轮徽章字号收口.md | **质感轮收口**：F2/F4 批 6 处徽章类 12/13px 统一为律五 11px 口径（chart-status/stage-badge/review-tag/streak-inline/evidence-tags 等），评审自由意见落实 |
+| 变更/2026-08-22-质感轮批次F5-账户定价学习质感.md | **批次F5**：Me/Orders/Settings/Pricing/Learn 质感五律落地——额度大数字 22px/700 主角化、四柱小卡 16px、四表行高 44px 统一、状态徽章律五化、定价 ¥28px/700 单位 0.5em、学习三层排印；account.css 以 .dashboard-shell 前缀覆盖 dashboard.css（已申报） |
+| 变更/2026-08-22-质感轮批次F4-日历每日名人质感.md | **批次F4**：万年历日期三态分层（今日绿圈/选中绿底/补格 45% 弱化，mocks/calendar.ts 授权扩展补格数据）、翻日按钮律一 34×34 圆容器、名人姓名 17px/600 三层、celeb-nav-icon 律一、celeb-fold chevron 12px |
+| 变更/2026-08-22-质感轮批次F3-命盘四页质感.md | **批次F3**：五行条间距 10px/标签 12px/数字 13px、印章降饱和 .85、大运时间轴刻度 40% 分层+整十年 700、报告正文行高 1.75+目录 32px 绿条选中态、Chat 气泡指向角+focus 环修复（ring-3 从未生效→ring-2） |
+| 变更/2026-08-22-质感轮批次F2-首页与登录质感.md | **批次F2**：首页模块间距 8 倍数归一（48 序列）、carousel-control 34×34 律一容器、streak-num 22px/700、进度条律五、oauth hover 拆层、表单节奏归位；载体为 pages/index.css（pages.css 经核实为死文件已删） |
+| 变更/2026-08-22-质感轮批次F1-全局公共层.md | **批次F1**：components.css 新增 .icon-btn（律一容器公共类，含 pointer:coarse 适配）/.num（tabular-nums）/.icon-xs、公共徽章 .status-badge/.meta-state/.meta-badge 律五化、外壳图标-文字配对统一；LanguageSwitcher ▸▾ 字符换雪碧图 chevron（glyph 清零补漏） |
 | 变更/2026-08-22-用户端剩余页面glyph清零收尾.md | **glyph 清零收尾**：Me/Daily/Celebrity×2/ChartNew/Learn×2/Orders/Pricing 共 9 文件约 70 处文本符号图标（✓‹›×＋★☆⤾▲▼↑→−⏱▤ℹ）全量替换为 Icon 雪碧图线性图标（零新增 symbol）；tsc+build 绿、grep 零残留 |
 | 变更/2026-08-22-用户端全量emoji清除与Chat布局修复.md | **用户端 emoji 清除 + Chat 布局修复**：Button/UnlockGuideModal/LanguageSwitcher 三处公共组件 emoji 补清（🔒→LockIcon、🌐→globe）、locked 按钮双锁重影根治（ChartFortune/Daily 删子级锁）、icons.svg 删 3 死 symbol（compass/dice/flower）、上轮页面级 17 文件 emoji 全量替换（Icon/LockIcon 雪碧图）、ChartChat 改名 chat-composer/chat-quota-card/chat-action-check 避 legacy 同名类冲突（行为 19 条零改动）；build 绿、grep 零残留、双锁截图验收 |
 | 变更/2026-08-22-管理端全量emoji清除.md | **管理端 emoji 清除**：AdminLayout logo 改印章式 SVG + 10 侧栏导航项改线性 SVG 图标（stroke=currentColor/1.5px/16px）、ai-cost 告警 ⚠ 改三角叹号 SVG；新建零依赖 AdminIcons.tsx 图标集；build 绿、grep 零残留、截图验收 |
@@ -142,6 +149,7 @@
 
 | 文档 | 一句话说明 |
 |---|---|---|
+| 评审/2026-08-22-质感轮五批并行打磨-评审.md | **质感轮独立评审（一轮通过+1 次收口）**：五清单全绿（23 文件零越界、死文件 pages.css 删除验证安全）；自由意见"徽章 11/12px 漂移"已收口、墨 8% 令牌化列待办；主智能体 1920×1080 前后截图复验大运/首页/我的空间通过 |
 | 评审/2026-08-22-glyph清零收尾-评审.md | **glyph 清零收尾评审（一轮通过）**：tsc+build 绿、9 文件约 84 处替换零越界、1920×1080 九页截图视觉验收无残留/无错位；视觉模型两处疑点经源码核对均为正常 SVG 图标 |
 | 评审/2026-08-22-用户端emoji清除与Chat布局修复-评审.md | **视觉打磨用户端独立评审（打回→修复→复审通过）**：红项 2 条（A1 留痕缺失、公共组件层 emoji 漏清+双锁重影）→ A1 补完（Button/UnlockGuideModal/LanguageSwitcher 替换、去重影、删 3 死 symbol、补档）→ 复审 5 项全绿放行；ChartChat 644 行 diff 确认为类名 Tailwind 化、行为 19 条零改动 |
 | 评审/2026-08-22-管理端emoji清除与布局修复-评审.md | **视觉打磨管理端独立评审（一轮通过）**：AdminIcons 零依赖/零裸 hex、Input.tsx 必要越界合理、留痕与 diff 属实、无自作主张；4 项遗留（.block 改名根治、Badge 缺失类、导航仍带框、用户端同类污染）如实上报待拍板 |

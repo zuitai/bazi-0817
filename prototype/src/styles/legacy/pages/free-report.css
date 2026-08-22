@@ -16,7 +16,8 @@
 .report-heading{margin:var(--space-1) 0 var(--space-2)}
 .title-line{display:flex;align-items:center;gap:var(--space-3)}
 .report-title{margin:0;font-family:var(--serif);font-size:var(--text-3xl);line-height:1.2;letter-spacing:.1em}
-.seal{flex:0 0 auto;width:30px;height:30px;border:1px solid var(--red);display:grid;place-items:center;color:var(--red);font-family:var(--serif);font-size:var(--text-3xs);line-height:1.05;transform:rotate(-2deg)}
+/* 印章降饱和（质感轮）：全饱和红在纸面上过跳，opacity .85 压一档；形制（红描边方块+旋转）不动 */
+.seal{flex:0 0 auto;width:30px;height:30px;border:1px solid var(--red);display:grid;place-items:center;color:var(--red);font-family:var(--serif);font-size:var(--text-3xs);line-height:1.05;transform:rotate(-2deg);opacity:.85}
 .chart-lede{margin:var(--space-3) 0 0;max-width:var(--reading-max);color:var(--ink-secondary);font-size:var(--text-sm);line-height:var(--leading-normal)}
 .report-shell .report-meta{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);margin-top:var(--space-3);color:var(--ink-muted);font-size:var(--text-2xs)}
 .report-shell .report-meta .divider{width:1px;height:16px;background:var(--line)}
@@ -90,6 +91,9 @@
 .pillar-god{margin-top:var(--space-1);color:var(--gold-text);font-family:var(--sans);font-size:var(--text-2xs);font-weight:700}
 .chart-panel .pillar.active .pillar-god{color:var(--green)}
 .pillar-star{min-height:20px}
+/* 律三：盘面详情四柱——五行小字（pillar-sub）与楷体柱字的间距收到 8px。
+   components.css 的全局值为 13px，此处仅对本页实算区覆盖；柱间分隔沿用既有边线，不新增竖线 */
+.chart-panel .pillar-pair{margin:8px 0 10px}
 .detail-scroll{overflow-x:auto}
 .pillar-detail{width:100%;border-collapse:collapse;font-size:var(--text-2xs)}
 .pillar-detail caption{padding:var(--space-3) var(--space-6) var(--space-2);color:var(--ink-muted);font-size:var(--text-2xs);text-align:left}
@@ -119,8 +123,10 @@
 .el-ring-core{position:absolute;inset:27px;z-index:1;display:grid;place-items:center;align-content:center;gap:2px;text-align:center}
 .el-ring-core b{font-family:var(--serif);font-size:var(--text-xl);font-weight:800;color:var(--ink)}
 .el-ring-core small{color:var(--ink-muted);font-family:var(--sans);font-size:var(--text-2xs)}
-.element-legend{display:grid;gap:var(--space-2);flex:1 1 auto;min-width:0;margin:0;padding:0;list-style:none}
-.element-row{display:grid;grid-template-columns:44px minmax(48px,1fr) auto;gap:var(--space-2);align-items:center;font-size:var(--text-2xs)}
+/* 律三统计条规格：五行条间距 10px（原 8px 过紧）；数字规格见 .element-figure（13px + tabular-nums，已达标） */
+.element-legend{display:grid;gap:10px;flex:1 1 auto;min-width:0;margin:0;padding:0;list-style:none}
+/* 律三：单字标签与条/数字的间距 12px（原 8px） */
+.element-row{display:grid;grid-template-columns:44px minmax(48px,1fr) auto;gap:var(--space-3);align-items:center;font-size:var(--text-2xs)}
 .element-name{display:inline-flex;align-items:center;gap:6px;color:var(--ink);font-weight:700}
 .element-name i{flex:0 0 auto;width:12px;height:12px;border-radius:50%;background:currentColor;box-shadow:0 0 0 1px var(--line-strong)}
 .element-row.wood .element-name i{color:var(--wood)}

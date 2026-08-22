@@ -4,7 +4,8 @@
    用途：    仅作 1:1 复刻参考
    ============================================================ */
 
-.reader-shell{display:grid;align-items:start;grid-template-columns:260px minmax(0,1fr) 288px;min-height:calc(100vh - var(--header-h));background:rgba(249,245,236,.35)}
+/* 律三：三栏间补 24px 列距——右侧命理依据卡与正文原本贴边相接，靠内容 padding 硬撑 */
+.reader-shell{display:grid;align-items:start;column-gap:var(--space-6);grid-template-columns:260px minmax(0,1fr) 288px;min-height:calc(100vh - var(--header-h));background:rgba(249,245,236,.35)}
 .chapter-sidebar,.evidence-sidebar{position:sticky;top:var(--header-h);max-height:calc(100vh - var(--header-h));overflow:auto;overscroll-behavior:contain;background:rgba(249,245,236,.68)}
 .chapter-sidebar{border-right:1px solid var(--line);padding:var(--space-6) var(--space-6) var(--space-8)}
 .evidence-sidebar{border-left:1px solid var(--line);padding:var(--space-6) var(--space-4) var(--space-8)}
@@ -21,7 +22,8 @@
 .toc-title{margin-top:var(--space-8);padding-top:var(--space-4);border-top:1px solid var(--line);font-family:var(--serif);font-size:var(--text-lg);font-weight:700;letter-spacing:.08em}
 .toc-title small{display:block;margin-top:2px;color:var(--ink-muted);font-family:var(--sans);font-size:var(--text-2xs);font-weight:400;letter-spacing:0}
 .chapter-nav{margin-top:var(--space-3);border:1px solid var(--line);border-radius:var(--radius-md);overflow:hidden;background:rgba(255,255,255,.14)}
-.chapter-link{width:100%;min-height:52px;padding:var(--space-2) var(--space-3);display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:var(--space-2);align-items:center;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+/* 行高 32px（质感轮）：目录行从 52px 收紧，padding 竖向归零靠 min-height 兜底；两行章名仍可自然撑高 */
+.chapter-link{width:100%;min-height:32px;padding:2px var(--space-3);display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:var(--space-2);align-items:center;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .chapter-link:last-child{border-bottom:0}
 .chapter-link:hover{background:rgba(233,239,232,.6)}
 .chapter-no{width:26px;height:26px;display:grid;place-items:center;border-radius:50%;background:var(--green-soft);color:var(--ink-secondary);font-family:Georgia,serif;font-size:var(--text-3xs)}
@@ -31,11 +33,13 @@
 .chapter-state{flex:0 0 auto;color:var(--ink-muted);font-size:var(--text-3xs);white-space:nowrap}
 .chapter-state[data-state="read"]{color:var(--ink-muted)}
 .chapter-state[data-state="reading"]{color:var(--gold-text);font-weight:700}
-.chapter-link.is-current{background:var(--green-deep);color:var(--paper-on-dark);font-weight:700}
-.chapter-link.is-current .chapter-no{background:rgba(255,255,255,.18);color:var(--paper-on-dark)}
-.chapter-link.is-current .chapter-time,.chapter-link.is-current .chapter-state[data-state]{color:var(--gold-on-dark)}
+/* 当前章选中态（质感轮 item7）：绿字 + 左侧 3px 绿条 + 700，同全站唯一选中态纪律；
+   弃用原「深绿底白字块」，避免与顶导航高亮体系打架 */
+.chapter-link.is-current{color:var(--green);font-weight:700;box-shadow:inset 3px 0 var(--green)}
+.chapter-link.is-current .chapter-no{background:var(--green-soft);color:var(--green)}
+.chapter-link.is-current .chapter-time,.chapter-link.is-current .chapter-state[data-state]{color:var(--ink-muted)}
 .chapter-link.is-read .chapter-no{background:var(--green);color:var(--paper-on-dark)}
-.chapter-link.is-current.is-read .chapter-no{background:rgba(255,255,255,.18)}
+.chapter-link.is-current.is-read .chapter-no{background:var(--green-soft);color:var(--green)}
 
 .resume-btn{width:100%;min-height:var(--tap-min);margin-top:var(--space-2);display:flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-3);border:1px dashed var(--green-line);border-radius:var(--radius-sm);background:transparent;color:var(--green);font-family:var(--sans);font-size:var(--text-2xs);text-align:left;cursor:pointer}
 .resume-btn:hover{border-style:solid;background:var(--green-soft)}
@@ -143,7 +147,8 @@
 .block{margin-top:var(--space-6);padding:var(--space-6);border:1px solid var(--line);border-radius:var(--radius-md);background:rgba(255,255,255,.2);scroll-margin-top:calc(var(--header-h) + var(--space-4))}
 .block-title{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--space-2) var(--space-3);margin:0 0 var(--space-4);font-family:var(--serif);font-size:var(--text-lg);letter-spacing:.06em}
 .block-title .block-kicker{color:var(--ink-muted);font-family:var(--sans);font-size:var(--text-2xs);font-weight:400;letter-spacing:.04em}
-.block p{max-width:var(--reading-max);margin:0 0 var(--space-4);color:var(--ink-secondary);font-size:var(--text-md);line-height:var(--leading-loose)}
+/* 长文阅读行高（质感轮）：1.75 落在 1.75–1.8 区间；原 --leading-loose(1.9) 对长正文偏松 */
+.block p{max-width:var(--reading-max);margin:0 0 var(--space-4);color:var(--ink-secondary);font-size:var(--text-md);line-height:1.75}
 .block p:last-child{margin-bottom:0}
 .block>ul{margin:0;padding-left:var(--space-6);color:var(--ink-secondary);font-size:var(--text-sm);line-height:var(--leading-loose)}
 

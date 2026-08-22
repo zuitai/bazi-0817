@@ -67,6 +67,37 @@ svg.icon{
 }
 .icon-label{display:inline-flex;align-items:center;gap:var(--space-2)}
 .icon-label>.icon{flex:0 0 auto}
+/* 图标辅助规格（质感五律 · 律一配套）：固定 14px 小图标。
+   svg.icon 默认随字号缩放（1.2em），与文字配对需要稳定小尺寸时叠加此类。仅定义，不改既有引用。 */
+.icon-xs{width:14px;height:14px}
+
+/* ---------- 图标按钮（质感五律 · 律一公共落地，2026-08-22） ----------
+   所有纯图标交互按钮（翻日、轮播、上下位导航、关闭等）的统一容器：
+   34×34 圆形 + 半透白底 + 细描边，让裸图标按钮有"实体感"；
+   hover 亮白底、绿描边绿图标并微抬 1px。
+   规格真源：docs/决策/2026-08-22-质感轮设计规格五律.md 律一。
+   各页面自有类（.carousel-control 等）按同规格自持复刻，或 TSX 直接叠加 icon-btn 类。
+   焦点环沿用全局 :focus-visible（--focus-ring 3px + offset 3px），此处不另写。 */
+.icon-btn{
+  width:34px;height:34px;display:grid;place-items:center;
+  padding:0;border:1px solid var(--line);border-radius:var(--radius-full);
+  background:rgba(255,255,255,.5);color:inherit;cursor:pointer;
+  transition:all .18s ease;
+}
+.icon-btn:hover{
+  background:#fff;border-color:var(--green-line);color:var(--green);
+  transform:translateY(-1px);
+}
+/* 触屏：全局 button 的 min-height:--tap-min 会把 34px 圆按成竖椭圆，
+   这里等比放大到触控最小档保持正圆（律一尺寸与触控规范的折中） */
+@media(pointer:coarse){
+  .icon-btn{width:var(--tap-min);height:var(--tap-min)}
+}
+
+/* ---------- 数字排印（质感五律 · 律二，2026-08-22） ----------
+   数据数字（额度、金额、百分比、进度、年份、柱数）统一等宽数字：
+   与标签混排时数位对齐、滚动/递增时不横向抖动。仅定义工具类，页面按需引用。 */
+.num{font-variant-numeric:tabular-nums}
 
 /* ---------- 布局容器 ---------- */
 .shell,.desktop-shell{
@@ -155,11 +186,14 @@ svg.icon{
   background:var(--green-soft);color:var(--green);font-size:var(--text-2xs);
   line-height:var(--leading-tight);white-space:nowrap;
 }
+/* 状态徽章按律五统一（2026-08-22）：11px / 字距 .02em / padding 2px 8px /
+   圆角 full / 浅底深字（绿浅底 + --green 6.3:1），禁纯色块、禁深底白字。
+   11px 为徽章专用档：徽章是 ≤6 字短标签而非正文，低于正文最小 13px 属质感轮拍板的例外。 */
 .status-badge{
   display:inline-flex;align-items:center;gap:var(--space-1);
-  padding:4px 9px;border-radius:var(--radius-full);
+  padding:2px 8px;border-radius:var(--radius-full);
   background:var(--green-soft);color:var(--green);
-  font-family:var(--sans);font-size:var(--text-3xs);
+  font-family:var(--sans);font-size:11px;
   line-height:var(--leading-tight);letter-spacing:.02em;white-space:nowrap;
 }
 .trust-note{
@@ -341,19 +375,22 @@ svg.icon{
   font-family:var(--sans);font-size:var(--text-2xs);
 }
 .site-notice-inner{
-  min-height:var(--notice-h);display:flex;align-items:center;gap:var(--space-3);
+  /* 铃铛与文字 8px（质感轮律三行内节奏；align-items:center 即垂直 middle 对齐） */
+  min-height:var(--notice-h);display:flex;align-items:center;gap:var(--space-2);
   padding-block:var(--space-1);
 }
 .site-notice-inner>.icon{flex:0 0 auto;color:var(--gold-text);opacity:.9}
 .site-notice p{margin:0;flex:1 1 auto;min-width:0;line-height:var(--leading-snug)}
 .site-notice-link{
-  display:inline-flex;align-items:center;gap:var(--space-2);
+  /* 箭头图标与文字 6px、垂直居中（质感轮律一图标配对规格） */
+  display:inline-flex;align-items:center;gap:6px;
   color:var(--ink-secondary);font-weight:400;letter-spacing:.01em;
   text-decoration:underline;text-decoration-color:var(--line-strong);
   text-decoration-thickness:1px;text-underline-offset:4px;
   transition:color .16s ease,text-decoration-color .16s ease;
 }
-.site-notice-link .icon{width:1em;height:1em;vertical-align:-.1em;color:var(--gold-text)}
+/* 图标 ≥14px（原 1em≈13px 偏小，质感轮律一） */
+.site-notice-link .icon{width:14px;height:14px;vertical-align:-.1em;color:var(--gold-text)}
 .site-notice-link:hover,.site-notice-link:focus-visible{
   color:var(--green);text-decoration-color:var(--green-line);
 }
@@ -421,18 +458,21 @@ svg.icon{
 }
 
 /* ---------- 产品元信息 ----------
-   状态标签 / 数据徽章 / 产品说明三个通用件。 */
+   状态标签 / 数据徽章 / 产品说明三个通用件。
+   两个徽章类 2026-08-22 按质感五律律五统一：11px / 字距 .02em / padding 2px 8px /
+   圆角 full / 浅底深字（绿系浅底+--green、金系浅底+--gold-text，均 ≥4.5:1），
+   禁纯色块、禁深底白字。11px 为徽章专用档（≤6 字短标签，非正文）。 */
 .meta-state{
   display:inline-flex;align-items:center;gap:var(--space-1);
-  padding:3px 9px;border:1px solid var(--green-line);border-radius:var(--radius-full);
+  padding:2px 8px;border:1px solid var(--green-line);border-radius:var(--radius-full);
   background:var(--green-soft);color:var(--green);
-  font-family:var(--sans);font-size:var(--text-2xs);
+  font-family:var(--sans);font-size:11px;letter-spacing:.02em;
 }
 .meta-badge{
   display:inline-flex;align-items:center;gap:var(--space-1);
-  padding:4px 10px;border:1px solid var(--gold-line);border-radius:var(--radius-full);
+  padding:2px 8px;border:1px solid var(--gold-line);border-radius:var(--radius-full);
   background:var(--gold-soft);color:var(--gold-text);
-  font-family:var(--sans);font-size:var(--text-2xs);
+  font-family:var(--sans);font-size:11px;letter-spacing:.02em;
 }
 .product-note{
   display:flex;align-items:flex-start;gap:var(--space-2);
@@ -523,7 +563,8 @@ svg.icon{
   .global-drawer-close .icon{width:21px;height:21px}
   .global-drawer-links{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:var(--space-4)}
   .global-drawer-link{
-    min-height:54px;display:grid;grid-template-columns:24px minmax(0,1fr);gap:9px;align-items:center;
+    /* 图标-文字间距 8px（质感轮律一配对规格，原 9px 收进 6–8 档） */
+    min-height:54px;display:grid;grid-template-columns:24px minmax(0,1fr);gap:var(--space-2);align-items:center;
     padding:9px 11px;border:1px solid var(--line);border-radius:var(--radius-md);
     background:rgba(255,255,255,.32);color:var(--ink-secondary);
     font-family:var(--sans);font-size:var(--text-xs);
@@ -541,8 +582,9 @@ svg.icon{
     border-top:1px solid var(--line);background:rgba(250,246,237,.97);backdrop-filter:blur(16px);
   }
   .global-bottom-link{
+    /* 图标-文字间距 6px（质感轮律一配对规格，原 3px 过紧；图标 23px ≥14px 达标） */
     position:relative;min-width:0;min-height:var(--tap-min);
-    display:grid;place-items:center;align-content:center;gap:3px;
+    display:grid;place-items:center;align-content:center;gap:6px;
     color:var(--ink-muted);font-family:var(--sans);font-size:var(--text-3xs);
   }
   .global-bottom-link .icon{width:23px;height:23px}

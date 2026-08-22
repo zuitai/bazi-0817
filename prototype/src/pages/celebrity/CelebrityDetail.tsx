@@ -58,13 +58,13 @@ export function CelebrityDetail() {
             <nav className="celeb-neighbours" aria-label="人物导航">
               {prevProfile ? (
                 <Link className="celeb-neighbour celeb-neighbour-prev" to={`/celebrity/${prevProfile.slug}`}>
-                  <Icon name="back" size={14} /><small>上一位</small>
+                  <span className="celeb-nav-icon"><Icon name="back" size={16} /></span><small>上一位</small>
                   <strong>{prevProfile.name}</strong>
                   <span>{prevProfile.field} · {prevProfile.years}{!prevProfile.ready && ' · 整理中'}</span>
                 </Link>
               ) : (
                 <Link className="celeb-neighbour celeb-neighbour-prev" to="/celebrity">
-                  <Icon name="back" size={14} /><small>全部</small>
+                  <span className="celeb-nav-icon"><Icon name="back" size={16} /></span><small>全部</small>
                   <strong>{total} 位名人命盘库</strong>
                   <span>查看列表</span>
                 </Link>
@@ -72,13 +72,13 @@ export function CelebrityDetail() {
               <span className="celeb-position" data-celeb-position>{idx + 1} / {total}</span>
               {nextProfile ? (
                 <Link className="celeb-neighbour celeb-neighbour-next" to={`/celebrity/${nextProfile.slug}`}>
-                  <Icon name="arrow" size={14} /><small>下一位</small>
+                  <span className="celeb-nav-icon"><Icon name="arrow" size={16} /></span><small>下一位</small>
                   <strong>{nextProfile.name}</strong>
                   <span>{nextProfile.field} · {nextProfile.years}{!nextProfile.ready && ' · 整理中'}</span>
                 </Link>
               ) : (
                 <Link className="celeb-neighbour celeb-neighbour-next" to="/celebrity">
-                  <Icon name="arrow" size={14} /><small>全部</small>
+                  <span className="celeb-nav-icon"><Icon name="arrow" size={16} /></span><small>全部</small>
                   <strong>{total} 位名人命盘库</strong>
                   <span>查看列表</span>
                 </Link>
@@ -121,7 +121,8 @@ export function CelebrityDetail() {
             </div>
           </div>
           <div className="celeb-meta" data-celeb-meta>
-            <span>{profile.years}</span>
+            {/* 生卒年为数据数字：叠加公共 .num（律二 tabular-nums） */}
+            <span className="num">{profile.years}</span>
             <span className="celeb-meta-divider" />
             <span><b>{profile.field}</b></span>
             <span className="celeb-meta-divider" />
@@ -322,13 +323,13 @@ export function CelebrityDetail() {
         <nav className="celeb-neighbours" aria-label="人物导航">
           {prevProfile ? (
             <Link className="celeb-neighbour celeb-neighbour-prev" to={`/celebrity/${prevProfile.slug}`}>
-              <Icon name="back" size={14} /><small>上一位</small>
+              <span className="celeb-nav-icon"><Icon name="back" size={16} /></span><small>上一位</small>
               <strong>{prevProfile.name}</strong>
               <span>{prevProfile.field} · {prevProfile.years}{!prevProfile.ready && ' · 整理中'}</span>
             </Link>
           ) : (
             <Link className="celeb-neighbour celeb-neighbour-prev" to="/celebrity">
-              <Icon name="back" size={14} /><small>全部</small>
+              <span className="celeb-nav-icon"><Icon name="back" size={16} /></span><small>全部</small>
               <strong>{total} 位名人命盘库</strong>
               <span>查看列表</span>
             </Link>
@@ -336,13 +337,13 @@ export function CelebrityDetail() {
           <span className="celeb-position" data-celeb-position>{idx + 1} / {total}</span>
           {nextProfile ? (
             <Link className="celeb-neighbour celeb-neighbour-next" to={`/celebrity/${nextProfile.slug}`}>
-              <Icon name="arrow" size={14} /><small>下一位</small>
+              <span className="celeb-nav-icon"><Icon name="arrow" size={16} /></span><small>下一位</small>
               <strong>{nextProfile.name}</strong>
               <span>{nextProfile.field} · {nextProfile.years}{!nextProfile.ready && ' · 整理中'}</span>
             </Link>
           ) : (
             <Link className="celeb-neighbour celeb-neighbour-next" to="/celebrity">
-              <Icon name="arrow" size={14} /><small>全部</small>
+              <span className="celeb-nav-icon"><Icon name="arrow" size={16} /></span><small>全部</small>
               <strong>{total} 位名人命盘库</strong>
               <span>查看列表</span>
             </Link>

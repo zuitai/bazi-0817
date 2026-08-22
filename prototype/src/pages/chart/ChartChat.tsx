@@ -518,9 +518,10 @@ export function ChartChat() {
             <header className="conversation-head text-center">
               <h1 className="font-display text-xl text-ink m-0">围绕报告继续追问</h1>
               <div className="head-meta mt-2 flex flex-wrap justify-center gap-2">
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-soft text-green text-3xs"><Icon name="leaf" size={12} /><span id="head-chart">林遥 · 乙木日主 · 月令申金</span></span>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-soft text-green text-3xs"><Icon name="chat" size={12} /><span data-quota-line>本月已用 {quotaUsed} / {quotaTotal} 次</span></span>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-soft text-green text-3xs"><Icon name="document" size={12} />依据：完整报告 10 章</span>
+                {/* 律五徽章规格（质感轮 item8）：11px / 字距 .02em / 浅底深字 / 圆角 full；同排三枚统一口径 */}
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-soft text-green text-[11px] tracking-[0.02em]"><Icon name="leaf" size={12} /><span id="head-chart">林遥 · 乙木日主 · 月令申金</span></span>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-soft text-green text-[11px] tracking-[0.02em] tabular-nums"><Icon name="chat" size={12} /><span data-quota-line>本月已用 {quotaUsed} / {quotaTotal} 次</span></span>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-soft text-green text-[11px] tracking-[0.02em]"><Icon name="document" size={12} />依据：完整报告 10 章</span>
               </div>
             </header>
 
@@ -530,7 +531,7 @@ export function ChartChat() {
                 /* 新建会话后的空状态引导：文案 + CTA（§4 空状态规范） */
                 <div className="assistant-row flex gap-3 items-start" key="empty">
                   <span className="assistant-mark shrink-0 w-8 h-8 grid place-items-center rounded-full border border-green-line bg-paper-soft font-display text-sm text-green" aria-hidden="true">木</span>
-                  <article className="answer-card flex-1 min-w-0 p-4 rounded-lg border border-line bg-paper-soft shadow-card">
+                  <article className="answer-card flex-1 min-w-0 p-4 rounded-lg rounded-tl-[4px] border border-line bg-paper-soft shadow-card">
                     <p className="serif-title text-lg text-ink m-0">新会话已就绪</p>
                     <p className="text-sm text-ink-secondary leading-relaxed mt-1 mb-0">可以围绕报告里的任何一章继续追问，也可以在右侧补充现实情况，让回答更贴合你的处境。</p>
                     <div className="mt-3 flex flex-wrap gap-2">
@@ -542,14 +543,15 @@ export function ChartChat() {
               )}
               {messages.map((m, i) => m.role === 'user' ? (
                 // 用户消息：墨绿底白字气泡，靠右；AI 消息：米白底细描边卡片，靠左
+                // 气泡圆角 12px（rounded-lg）+ 指向角 4px（质感轮 item8）：靠近头像一侧顶角收小，暗示归属
                 <div className="user-row flex gap-3 items-start justify-end" key={i}>
-                  <div className="user-bubble max-w-[80%] px-4 py-3 rounded-lg bg-green text-paper leading-normal shadow-green">{m.text}</div>
+                  <div className="user-bubble max-w-[80%] px-4 py-3 rounded-lg rounded-tr-[4px] bg-green text-paper leading-normal shadow-green">{m.text}</div>
                   <span className="user-avatar shrink-0 w-8 h-8 grid place-items-center rounded-full bg-green-deep text-paper-on-dark font-display text-sm" aria-hidden="true">林</span>
                 </div>
               ) : (
                 <div className="assistant-row flex gap-3 items-start" key={i}>
                   <span className="assistant-mark shrink-0 w-8 h-8 grid place-items-center rounded-full border border-green-line bg-paper-soft font-display text-sm text-green" aria-hidden="true">木</span>
-                  <article className="answer-card flex-1 min-w-0 p-4 rounded-lg border border-line bg-paper-soft shadow-card">
+                  <article className="answer-card flex-1 min-w-0 p-4 rounded-lg rounded-tl-[4px] border border-line bg-paper-soft shadow-card">
                     {'sections' in m ? (
                       m.sections.map((sec, idx) => renderSection(sec, idx))
                     ) : (
@@ -570,7 +572,7 @@ export function ChartChat() {
               {(status === 'thinking' || status === 'growing') && (
                 <div className="assistant-row flex gap-3 items-start" key="gen">
                   <span className="assistant-mark shrink-0 w-8 h-8 grid place-items-center rounded-full border border-green-line bg-paper-soft font-display text-sm text-green" aria-hidden="true">木</span>
-                  <article className="answer-card flex-1 min-w-0 p-4 rounded-lg border border-line bg-paper-soft shadow-card">
+                  <article className="answer-card flex-1 min-w-0 p-4 rounded-lg rounded-tl-[4px] border border-line bg-paper-soft shadow-card">
                     {status === 'thinking' ? (
                       <p className="text-2xs text-ink-secondary inline-flex items-center gap-1.5 m-0">
                         {chatMeta.streamingHint}
@@ -599,7 +601,7 @@ export function ChartChat() {
               {(status === 'error' || status === 'timeout') && (
                 <div className="assistant-row flex gap-3 items-start" key="err">
                   <span className="assistant-mark shrink-0 w-8 h-8 grid place-items-center rounded-full border border-red-line bg-red-soft font-display text-sm text-red" aria-hidden="true">木</span>
-                  <article className="answer-card flex-1 min-w-0 p-4 rounded-lg border border-red-line bg-red-soft shadow-card">
+                  <article className="answer-card flex-1 min-w-0 p-4 rounded-lg rounded-tl-[4px] border border-red-line bg-red-soft shadow-card">
                     <p className="text-red m-0" role="alert">{status === 'timeout' ? '生成超过 30 秒，已自动停止。' : errorMsg || '生成出错，请重试。'}</p>
                     <div className="msg-actions mt-3 flex flex-wrap gap-1">
                       <button className="msg-action inline-flex items-center gap-1 px-2 py-1 rounded-sm border-0 bg-transparent text-2xs text-ink-secondary cursor-pointer hover:bg-paper-sunk hover:text-green" type="button" onClick={regenerate}><Icon name="refresh" size={13} />重新生成</button>
@@ -624,7 +626,9 @@ export function ChartChat() {
             <form className="chat-composer paper-card p-4" id="chat-form" noValidate onSubmit={(e: FormEvent<HTMLFormElement>) => { e.preventDefault(); send() }}>
               <label className="sr-only" htmlFor="chat-message">继续追问</label>
               {/* Ctrl/Cmd+Enter 发送：收敛到 composer 自身的 onKeyDown，不再全局监听 */}
-              <textarea id="chat-message" ref={inputRef} name="message" placeholder="接着问，或补充现实情况以获得更具体的建议……" aria-describedby="composer-help chat-feedback" maxLength={1000} required value={inputText} disabled={status === 'thinking' || status === 'growing'} onChange={(e) => setInputText(e.target.value)} onKeyDown={(e: ReactKeyboardEvent<HTMLTextAreaElement>) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send() } }} className="w-full min-h-[92px] p-3 rounded-sm border border-control-border bg-paper-soft text-sm text-ink leading-normal resize-y disabled:opacity-60 focus:border-green focus:outline-none focus:ring-3 ring-green-2/40" />
+              {/* 律二/质感轮 item8：focus 态 2px 绿描边走令牌（ring-green-2 = --focus-ring #2d7759）；
+                  原 ring-3 非默认档位实际不生效，顺手修正为 ring-2 才真正落规格 */}
+              <textarea id="chat-message" ref={inputRef} name="message" placeholder="接着问，或补充现实情况以获得更具体的建议……" aria-describedby="composer-help chat-feedback" maxLength={1000} required value={inputText} disabled={status === 'thinking' || status === 'growing'} onChange={(e) => setInputText(e.target.value)} onKeyDown={(e: ReactKeyboardEvent<HTMLTextAreaElement>) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send() } }} className="w-full min-h-[92px] p-3 rounded-sm border border-control-border bg-paper-soft text-sm text-ink leading-normal resize-y disabled:opacity-60 focus:border-green focus:outline-none focus:ring-2 focus:ring-green-2/40" />
               <p className="sr-only" id="composer-help">按 Ctrl / Cmd + Enter 发送，生成过程中按 Esc 可中断。</p>
               {/* 文案不暴露裸路由：指向右侧额度卡与定价页 */}
               <p className="composer-feedback text-2xs text-red mt-2 mb-0" id="chat-feedback" role="status" aria-live="polite">{quotaExhausted ? '本月追问额度已用完，可在右侧额度卡升级，或前往定价页了解加量包。' : ''}</p>
@@ -646,7 +650,8 @@ export function ChartChat() {
                 </div>
               </div>
             </form>
-            <p className="quota text-center text-3xs text-ink-muted m-0" id="quota-line">本月已用 <strong>{quotaUsed}</strong> / {quotaTotal} 次 · {chatMeta.resetText}{quotaExhausted ? ' · 已用完' : ''}</p>
+            {/* 律二：额度数字 tabular-nums，刷新/变化时不跳动 */}
+            <p className="quota text-center text-3xs text-ink-muted m-0 tabular-nums" id="quota-line">本月已用 <strong>{quotaUsed}</strong> / {quotaTotal} 次 · {chatMeta.resetText}{quotaExhausted ? ' · 已用完' : ''}</p>
           </div>
         </main>
 
@@ -718,7 +723,7 @@ export function ChartChat() {
             <h3 className="text-3xs font-ui tracking-widest text-ink-muted uppercase m-0 mb-2">追问额度</h3>
             {/* 类名 chat-quota-card 避开 legacy dashboard.css 的 .quota-card 同名污染 */}
             <div className="chat-quota-card rounded-md border border-gold-line bg-gold-soft p-3">
-              <p className="m-0 text-2xs text-ink-secondary leading-relaxed">本月已用 <strong data-quota-used>{quotaUsed}</strong> / {quotaTotal} 次，剩余 <strong data-quota-left>{quotaRemaining}</strong> 次{quotaExhausted ? '（已用完）' : ''}</p>
+              <p className="m-0 text-2xs text-ink-secondary leading-relaxed tabular-nums">本月已用 <strong data-quota-used>{quotaUsed}</strong> / {quotaTotal} 次，剩余 <strong data-quota-left>{quotaRemaining}</strong> 次{quotaExhausted ? '（已用完）' : ''}</p>
               <p data-quota-note className="mt-1 mb-2 text-2xs text-ink-muted leading-relaxed">{chatMeta.quotaNote}</p>
               {quotaExhausted ? <Link to="/pricing" className="text-2xs text-gold-text font-bold underline underline-offset-2">本月额度已用完 · 升级会员或加量包 <Icon name="arrow" size={13} /></Link> : <Link to="/pricing" className="text-2xs text-gold-text font-bold underline underline-offset-2">查看会员权益与加量包</Link>}
             </div>

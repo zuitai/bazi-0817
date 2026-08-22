@@ -1,9 +1,11 @@
 // ============================================================
-// 文件作用：运势日历 mock（月视图每日趋势：吉/平/忌）
+// 文件作用：运势日历 mock（月视图每日趋势：吉/平/忌 + 非当月补格）
 // 使用方：  src/pages/Calendar.tsx
-// 对外暴露：calendarMonth（2026-08 示意月，30 天趋势 + 干支）、calendarMeta
+// 对外暴露：calendarMonth（2026-08 示意月，30 天趋势 + 干支）、
+//           calendarPaddingBefore / calendarPaddingAfter（月视图首尾邻居月补格）、calendarMeta
 // 口径：    【示意排布】固定 30 天、干支顺序为演示编排，不对齐真实历法
-//           （2026 年 8 月实为 31 天）；真实工程由 bazi-core 按日实算替换
+//           （2026 年 8 月实为 31 天）；真实工程由 bazi-core 按日实算替换。
+//           补格同样为示意（不对齐真实星期位），仅用于呈现「非当月弱化」分层
 // 注：日历的「AI 深度解读」属会员内容，mock 中以锁标识区分
 // ============================================================
 
@@ -13,6 +15,12 @@ export interface DayTrend {
   branch: string
   trend: '吉' | '平' | '忌'
   hint: string       // 一句话趋势说明
+}
+
+/** 月视图非当月补格：只含日期数字（邻居月首尾日），无干支/趋势等术语标签，渲染时整体弱化 */
+export interface CalendarPadding {
+  day: number        // 日期数字（如 7 月 29 日的 29）
+  label: string      // 完整日期描述（如「7月29日」），供无障碍 label 区分同数字的跨月日期
 }
 
 export const calendarMonth: DayTrend[] = [
@@ -46,6 +54,20 @@ export const calendarMonth: DayTrend[] = [
   { day: 28, stem: '辛', branch: '亥', trend: '吉', hint: '正财坐印，理财日。' },
   { day: 29, stem: '壬', branch: '子', trend: '吉', hint: '偏印帮身，灵感日。' },
   { day: 30, stem: '癸', branch: '丑', trend: '平', hint: '收束日，宜总结。' },
+]
+
+// —— 月视图非当月补格（示意排布，与 calendarMonth 拼成 5 整行 = 35 格）——
+// 头部 3 格（上月尾部）+ 当月 30 格 + 尾部 2 格（下月头部）；
+// 只给日期数字，不给干支/趋势（主智能体批次 F4 追加规格），真实工程随月历一并实算
+export const calendarPaddingBefore: CalendarPadding[] = [
+  { day: 29, label: '7月29日' },
+  { day: 30, label: '7月30日' },
+  { day: 31, label: '7月31日' },
+]
+
+export const calendarPaddingAfter: CalendarPadding[] = [
+  { day: 1, label: '9月1日' },
+  { day: 2, label: '9月2日' },
 ]
 
 export const calendarMeta = {

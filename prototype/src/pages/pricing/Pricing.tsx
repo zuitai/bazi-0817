@@ -56,7 +56,9 @@ export function Pricing() {
           const isRecommended = !!plan.recommended
           // 当前档位：与 meUser.membership 命中即标「当前方案」；免费档无「续费」概念
           const isCurrentPlan = plan.key === meUser.membership && plan.key !== 'free'
-          const priceText = plan.key === 'free' ? '¥0' : plan.key === 'yearly' ? `¥${plan.yearlyPrice}` : `¥${plan.monthlyPrice}`
+          // 律二：数字与货币符号分层渲染——数字 28px/700/tabular-nums，¥ 由 .price-currency 0.5em 上标弱化
+          const priceNum = plan.key === 'free' ? 0 : plan.key === 'yearly' ? plan.yearlyPrice : plan.monthlyPrice
+          const priceText = `¥${priceNum}`
           const period =
             plan.key === 'yearly'
               ? ' / 年'
@@ -75,36 +77,38 @@ export function Pricing() {
                   （gap-1），替代原先分别钉在居中与右上造成的同线拥挤 */}
               {(isRecommended || isCurrentPlan) && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2 flex items-center gap-1">
-                  {isRecommended && <Badge tone="gold">推荐</Badge>}
-                  {isCurrentPlan && <Badge tone="green">当前方案</Badge>}
+                  {isRecommended && <Badge tone="gold" className="badge-law5">推荐</Badge>}
+                  {isCurrentPlan && <Badge tone="green" className="badge-law5">当前方案</Badge>}
                 </div>
               )}
               <div className="mb-4">
                 <h3 className="text-xl font-semibold mb-1">{plan.name}</h3>
                 <div className="flex items-baseline gap-2">
-                  {/* 价格结构：sr-only 完整读法 + aria-hidden 视觉层（裸 span aria-label 支持不稳） */}
-                  <span className="text-display-figure text-ink">
+                  {/* 价格结构：sr-only 完整读法 + aria-hidden 视觉层（裸 span aria-label 支持不稳）。
+                      律二：数字 28px/700/tabular-nums；¥ 0.5em 上标弱化；周期单位 0.6em 弱化（样式在 account.css §12） */}
+                  <span className="text-2xl font-bold tabular-nums text-ink">
                     <span className="sr-only">{`${priceText}${period}`}</span>
                     <span aria-hidden="true">
-                      {priceText}
-                      <span className="text-md text-ink-muted">{period}</span>
+                      <span className="price-currency">¥</span>{priceNum}
+                      <span className="price-period">{period}</span>
                     </span>
                   </span>
                 </div>
                 {plan.key === 'yearly' && (
-                  <p className="text-2xs text-ink-muted mt-1">
+                  <p className="text-2xs text-ink-muted mt-1 tabular-nums">
                     约 ¥{Math.round(plan.monthlyPrice)}/月 · 一次支付
                   </p>
                 )}
                 {plan.key === 'monthly' && (
-                  <Badge tone="green" className="mt-1">
+                  <Badge tone="green" className="mt-1 badge-law5">
                     {priceBenefitMeta.chatMonthly} 次追问 / 月
                   </Badge>
                 )}
               </div>
-              <ul className="space-y-2 mb-6 text-sm text-ink-secondary flex-1">
+              {/* 律三：权益行距 12px、图标-文字 6px（gap-1.5） */}
+              <ul className="space-y-3 mb-6 text-sm text-ink-secondary flex-1">
                 {plan.features.map((f) => (
-                  <li key={f} className="flex gap-2">
+                  <li key={f} className="flex gap-1.5">
                     <Icon name="check" size={14} className="text-green" />
                     <span>{f}</span>
                   </li>
@@ -142,7 +146,8 @@ export function Pricing() {
             <Card key={addon.id} hoverLift padding="md">
               <div className="flex items-center justify-between mb-2">
                 <strong className="text-md">{addon.name}</strong>
-                <span className="text-md text-green font-semibold">¥{addon.price}</span>
+                {/* 律二：金额数字 600 + tabular-nums（右对齐由 justify-between 承担） */}
+                <span className="text-md text-green font-semibold tabular-nums">¥{addon.price}</span>
               </div>
               <p className="text-xs text-ink-muted mb-3">{addon.note}</p>
               <Button variant="secondary" size="sm" fullWidth onClick={() => handleUpgrade(addon.name)}>
@@ -168,7 +173,7 @@ export function Pricing() {
 
       {/* ============ 主购买引导 CTA ============ */}
       <section className="text-center mt-14 mb-10">
-        <Badge tone="gold">会员权益</Badge>
+        <Badge tone="gold" className="badge-law5">会员权益</Badge>
         <h2 className="text-3xl mt-3">现在开通，立即解锁完整解读</h2>
         <p className="text-sm text-ink-muted mt-2">
           演示原型，不会真实扣款；开通后会员与追问额度即时生效。

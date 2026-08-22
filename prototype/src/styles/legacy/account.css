@@ -14,6 +14,9 @@
      7  额度进度与使用明细
      8  活动时间线 / 本月概览（两页共用）
      9  响应式（断点只有 1279 / 1023 / 767）
+     10 设置与隐私页局部样式
+     11 质感轮覆盖段（批次F5：在账户页作用域内按质感五律覆盖 dashboard.css 本体）
+     12 定价页（/pricing）质感段（批次F5：徽章律五类与价格数字律二类）
    ============================================================ */
 
 /* ---------- 1. 账户页外壳与侧栏 ---------- */
@@ -57,12 +60,12 @@
 .account-title-row p{margin:3px 0 0;color:var(--ink-muted);font-size:var(--text-2xs)}
 
 /* ---------- 2. 会员徽章与账户信息条 ---------- */
-/* 会员身份徽章（取代上一代的数据来源角标） */
+/* 会员身份徽章（取代上一代的数据来源角标）；律五：11px 浅底深字细描边，禁纯色块 */
 .plan-badge{
   display:inline-flex;align-items:center;gap:7px;
-  padding:6px 12px;border:1px solid var(--gold-line);border-radius:var(--radius-full);
+  padding:2px 8px;border:1px solid var(--gold-line);border-radius:var(--radius-full);
   background:var(--gold-soft);color:var(--gold-text);
-  font-family:var(--sans);font-size:var(--text-2xs);white-space:nowrap;
+  font-family:var(--sans);font-size:11px;letter-spacing:.02em;white-space:nowrap;
 }
 .plan-badge .icon{flex:0 0 auto}
 
@@ -160,15 +163,17 @@
 .order-main strong{font-family:var(--body);font-size:var(--text-md)}
 .order-main small{color:var(--ink-muted);font-size:var(--text-2xs);font-variant-numeric:tabular-nums}
 .order-amount{
-  justify-self:end;font-family:Georgia,serif;font-size:var(--text-xl);color:var(--gold-text);
+  /* 律二：金额数字 600 + tabular-nums（列内右对齐由网格 justify-self:end 承担） */
+  justify-self:end;font-family:Georgia,serif;font-size:var(--text-xl);font-weight:600;color:var(--gold-text);
   white-space:nowrap;font-variant-numeric:tabular-nums;
 }
 .order-item.is-refunded .order-amount{color:var(--ink-muted);text-decoration:line-through}
+/* 律五：状态徽章统一 11px / 字距 .02em / padding 2px 8px / 浅底深字细描边 */
 .order-status{
   display:inline-flex;align-items:center;gap:var(--space-1);
-  padding:4px 10px;border:1px solid var(--green-line);border-radius:var(--radius-full);
+  padding:2px 8px;border:1px solid var(--green-line);border-radius:var(--radius-full);
   background:var(--green-soft);color:var(--green);
-  font-family:var(--sans);font-size:var(--text-2xs);white-space:nowrap;
+  font-family:var(--sans);font-size:11px;letter-spacing:.02em;white-space:nowrap;
 }
 .order-status.is-refunded{border-color:var(--red-line);background:var(--red-soft);color:var(--red)}
 .order-toggle{display:grid;place-items:center;color:var(--green);font-size:var(--text-md)}
@@ -183,7 +188,8 @@
   font-family:var(--sans);font-size:var(--text-2xs);
   font-variant-numeric:tabular-nums;
 }
-.order-items th,.order-items td{padding:var(--space-2) var(--space-3);text-align:left}
+/* 行高统一 44px：垂直节奏交给固定行高，垂直 padding 归零（多行内容仍会自动撑高） */
+.order-items th,.order-items td{height:44px;padding:0 var(--space-3);text-align:left;vertical-align:middle}
 .order-items thead th{
   color:var(--ink-muted);font-weight:400;border-bottom:1px solid var(--line);
 }
@@ -235,7 +241,7 @@
 .invoice-table caption{
   margin-bottom:var(--space-2);color:var(--ink-muted);font-size:var(--text-2xs);text-align:left;
 }
-.invoice-table th,.invoice-table td{padding:var(--space-3);text-align:left;vertical-align:middle}
+.invoice-table th,.invoice-table td{height:44px;padding:0 var(--space-3);text-align:left;vertical-align:middle}
 .invoice-table thead th{
   color:var(--ink-muted);font-weight:400;border-bottom:1px solid var(--line);white-space:nowrap;
 }
@@ -273,9 +279,10 @@
   font-variant-numeric:tabular-nums;
 }
 .quota-meter-head strong{color:var(--ink);font-size:var(--text-lg);font-family:var(--serif);letter-spacing:.04em}
+/* 律五：进度条高 6px / 圆角 full / 轨道墨 8%（rgba 取 --ink 的 8% 透明版） */
 .quota-meter-bar{
-  height:8px;border-radius:var(--radius-full);
-  background:var(--paper-sunk);overflow:hidden;
+  height:6px;border-radius:var(--radius-full);
+  background:rgba(41,50,47,.08);overflow:hidden;
 }
 .quota-meter-bar i{display:block;height:100%;border-radius:var(--radius-full);background:var(--green)}
 .quota-meter-foot{
@@ -285,7 +292,7 @@
 
 .quota-ledger{width:100%;border-collapse:collapse;margin-top:var(--space-6);font-family:var(--sans);font-size:var(--text-2xs);font-variant-numeric:tabular-nums}
 .quota-ledger caption{margin-bottom:var(--space-2);color:var(--ink-muted);text-align:left}
-.quota-ledger th,.quota-ledger td{padding:var(--space-3);text-align:left}
+.quota-ledger th,.quota-ledger td{height:44px;padding:0 var(--space-3);text-align:left;vertical-align:middle}
 .quota-ledger thead th{color:var(--ink-muted);font-weight:400;border-bottom:1px solid var(--line);white-space:nowrap}
 .quota-ledger tbody td{border-bottom:1px solid var(--line-soft)}
 /* 12 行明细，隔行淡底比全靠细线更好扫读 */
@@ -324,9 +331,10 @@
 }
 .activity-item:first-child::after{border-color:var(--green);background:var(--green)}
 .activity-time{color:var(--ink-muted);white-space:nowrap}
+/* 律五：活动类型标签按状态徽章规格收小（11px / .02em / 2px 8px / 浅底深字） */
 .activity-tag{
   justify-self:start;padding:2px 8px;border-radius:var(--radius-full);
-  background:var(--green-soft);color:var(--green);font-size:var(--text-3xs);white-space:nowrap;
+  background:var(--green-soft);color:var(--green);font-size:11px;letter-spacing:.02em;white-space:nowrap;
 }
 .activity-tag.is-order{background:var(--gold-soft);color:var(--gold-text)}
 .activity-tag.is-chart{background:var(--paper-deep);color:var(--ink-secondary)}
@@ -345,8 +353,9 @@
 }
 .stat-cell dt{color:var(--ink-muted);font-family:var(--sans);font-size:var(--text-2xs)}
 .stat-cell dd{
+  /* 律二：统计大数字 22–32px 档内配 700 字重，单位小字弱化交给下方 small */
   margin:var(--space-1) 0 0;color:var(--green);
-  font-family:Georgia,serif;font-size:var(--text-2xl);line-height:1.15;
+  font-family:Georgia,serif;font-size:var(--text-2xl);font-weight:700;line-height:1.15;
   font-variant-numeric:tabular-nums;
 }
 .stat-cell dd small{font-family:var(--sans);font-size:var(--text-2xs);color:var(--ink-muted)}
@@ -369,7 +378,8 @@
 .device-main{ min-width: 0; display: grid; gap: 2px; }
 .device-main strong{ font-family: var(--body); font-size: var(--text-xs); color: var(--ink); }
 .device-main small{ color: var(--ink-muted); font-size: var(--text-2xs); font-variant-numeric: tabular-nums; }
-.device-current{ font-style: normal; margin-left: var(--space-2); padding: 1px 8px; border-radius: var(--radius-full); background: var(--green-soft); color: var(--green); font-size: var(--text-3xs); }
+/* 律五：当前设备小徽章收小到 11px / .02em / 2px 8px */
+.device-current{ font-style: normal; margin-left: var(--space-2); padding: 2px 8px; border-radius: var(--radius-full); background: var(--green-soft); color: var(--green); font-size: 11px; letter-spacing: .02em; }
 .switch-list{ list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); max-width: var(--form-max); }
 .switch-row{ display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) var(--space-4); border: 1px solid var(--line-soft); border-radius: var(--radius-md); background: var(--paper-soft); }
 .switch-copy{ min-width: 0; display: grid; gap: 3px; }
@@ -393,6 +403,49 @@
   .toggle-switch,
   .toggle-knob{ transition: none; }
 }
+
+/* ---------- 11. 质感轮覆盖段（2026-08-22 批次F5） ----------
+   以下选择器带 .dashboard-shell 前缀以提高特异性：这些类的本体定义在
+   pages/dashboard.css（1:1 复刻参考真源，本批次文件集禁改），此处按
+   《质感五律》（docs/决策/2026-08-22-质感轮设计规格五律.md）在账户页
+   作用域内落地规格，不波及其他页面。 */
+
+/* 律二：额度大数字 22px / 700（tabular-nums 本体已有） */
+.dashboard-shell .quota-number{font-size:var(--text-xl);font-weight:700}
+/* 律二：「/ 20 次」等单位 0.6em 弱化为次级墨，不与大数字抢层级 */
+.dashboard-shell .quota-number small{font-size:.6em;color:var(--ink-secondary)}
+
+/* 律二：四柱小卡柱字 16px（楷体与网格均分由 dashboard.css 继承）；柱标签 11px 次级墨 */
+.dashboard-shell .compact-pillar strong{font-size:var(--text-md)}
+.dashboard-shell .compact-pillar small{font-size:11px;color:var(--ink-secondary)}
+
+/* 律三：「已校正真太阳时」行图标-文字 6px 对齐（原 5px 略挤） */
+.dashboard-shell .chart-foot span{gap:6px}
+
+/* 律三：侧栏底色用实色 paper-soft 浅一档，与右侧内容卡拉开层级；
+   概览卡间距 24px、卡内段落间距 12px（原 14/16/8 参差） */
+.dashboard-shell .profile-sidebar{background:var(--paper-soft)}
+.dashboard-shell .summary-grid{gap:var(--space-6)}
+.dashboard-shell .quota-lead{margin:var(--space-3) 0 0}
+.dashboard-shell .chart-card .birth{margin:var(--space-3) 0 var(--space-3)}
+.dashboard-shell .quota-copy{margin:var(--space-3) 0 0}
+
+/* 表格行高统一 44px（.question-table 本体在 dashboard.css，此处仅账户页作用域） */
+.dashboard-shell .question-table th,
+.dashboard-shell .question-table td{height:44px;padding:0 var(--space-2);vertical-align:middle}
+
+/* 律五：welcome 头部会员徽章收小（.meta-badge 本体在 components.css，不越界改公共层） */
+.dashboard-shell .meta-badge{font-size:11px;letter-spacing:.02em;padding:2px 8px}
+
+/* ---------- 12. 定价页（/pricing）质感段（批次F5） ---------- */
+
+/* 律五徽章规格类：加挂在 Badge 组件实例上，不动全局 .meta-badge/.meta-state 本体
+   （本文件在 components.css 之后导入，同特异性下这里的取值生效） */
+.badge-law5{font-size:11px;letter-spacing:.02em;padding:2px 8px}
+/* 律二：主价格数字旁的货币符号 0.5em 弱化 + 上标化，与数字拉开层级 */
+.price-currency{font-size:.5em;font-weight:600;color:var(--ink-secondary);vertical-align:super;line-height:1}
+/* 律二：计费周期单位（/ 月、/ 年）0.6em 弱化为次级墨 */
+.price-period{font-size:.6em;color:var(--ink-secondary)}
 
 /* ---------- 9. 响应式 ---------- */
 @media(max-width:1279px){
@@ -438,8 +491,9 @@
   .order-amount{grid-area:2/2/3/4;justify-self:start}
   .order-status{grid-area:3/2/4/4;justify-self:start}
   .order-detail{padding:var(--space-3)}
-  .order-items th,.order-items td{padding:var(--space-2)}
+  /* 窄屏只收横向内距，垂直节奏仍由 44px 行高承担 */
+  .order-items th,.order-items td{padding:0 var(--space-2)}
   .order-facts>div{grid-template-columns:80px minmax(0,1fr)}
-  .invoice-table th,.invoice-table td{padding:var(--space-2)}
-  .quota-ledger th,.quota-ledger td{padding:var(--space-2)}
+  .invoice-table th,.invoice-table td{padding:0 var(--space-2)}
+  .quota-ledger th,.quota-ledger td{padding:0 var(--space-2)}
 }

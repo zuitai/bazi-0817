@@ -202,7 +202,8 @@ export function ChartNew() {
                 <span className="flow-mode">本地计算 · 出生信息不上传服务器</span>
               </div>
 
-              <div className="create-context">
+              {/* 步骤区与表单卡的间距 ≥24px（质感轮 item9）：legacy 20px 用 Tailwind mb-6 覆盖为 24px（8 倍数） */}
+              <div className="create-context mb-6">
                 <div><strong>已按你的账户资料预填</strong><span>为家人、伴侣或客户创建时，把下面的信息改成对方的即可。</span></div>
                 <button className="btn btn-small" id="reset-form" type="button" onClick={handleReset}>清空重填</button>
               </div>
@@ -366,7 +367,8 @@ export function ChartNew() {
                 <p className="form-section-note">会影响报告章节的排序与展开优先级。</p>
                 <fieldset aria-describedby={`topics-error`}>
                   <legend className="sr-only">关注主题</legend>
-                  <div className="topic-options">
+                  {/* 表单节奏 8 倍数归位（质感轮 item9）：选项间距 10px → 12px（--item-gap 档） */}
+                  <div className="topic-options gap-3">
                     {TOPIC_OPTIONS.map((t) => (
                       <label className="topic-option" key={t.v}>
                         {/* 受控多选：至少保留一项（见 toggleTopic） */}

@@ -108,17 +108,18 @@ export function Daily() {
           <div>
             <h1 data-greeting>你好，林遥</h1>
             <p>愿今日的选择，贴近你想成为的自己。</p>
-            <span className="streak-inline"><Icon name="leaf" />连续记录 <span data-streak-inline>31</span> 天</span>
+            <span className="streak-inline"><Icon name="leaf" />连续记录 <span className="num" data-streak-inline>31</span> 天</span>
           </div>
           <div className="daily-heading-meta">
             <div className="cal-wrap">
               <div className="date-stepper" role="group" aria-label="切换日期">
-                <button className="datebar-nav" type="button" aria-label="前一天" disabled={chipIndex <= 0} onClick={() => shiftDay(-1)}><Icon name="back" size={14} /></button>
+                {/* 翻日纯图标按钮（律一）：容器规格由 daily.css 的 .datebar-nav 复刻，图标 ≥16px */}
+                <button className="datebar-nav" type="button" aria-label="前一天" disabled={chipIndex <= 0} onClick={() => shiftDay(-1)}><Icon name="back" size={16} /></button>
                 {/* 纯展示按钮：无日历面板，不带 haspopup/controls/expanded 等失真语义 */}
                 <button className="date-button" type="button">
                   <Icon name="calendar" /><span data-day-label>{selected.slice(5, 7)}月{selected.slice(8, 10)}日 · {dayLabel}</span>
                 </button>
-                <button className="datebar-nav" type="button" aria-label="后一天" disabled={chipIndex >= dayChips.length - 1} onClick={() => shiftDay(1)}><Icon name="arrow" size={14} /></button>
+                <button className="datebar-nav" type="button" aria-label="后一天" disabled={chipIndex >= dayChips.length - 1} onClick={() => shiftDay(1)}><Icon name="arrow" size={16} /></button>
               </div>
             </div>
             <span className="daily-label"><Icon name="leaf" size={20} />每日指引</span>
@@ -126,7 +127,7 @@ export function Daily() {
         </section>
 
         <section className="paper-card datebar" aria-label="最近日期">
-          <button className="datebar-nav" type="button" aria-label="更早一周" disabled={chipIndex <= 0} onClick={() => shiftWeek(-1)}><Icon name="back" size={14} /></button>
+          <button className="datebar-nav" type="button" aria-label="更早一周" disabled={chipIndex <= 0} onClick={() => shiftWeek(-1)}><Icon name="back" size={16} /></button>
           {/* 普通工具组语义：多选钮用 aria-pressed 表达选中态，不再伪装 listbox */}
           <div className="datebar-scroll" role="group" aria-label="选择日期" data-strip>
             {dayChips.map((d) => (
@@ -146,7 +147,7 @@ export function Daily() {
               </button>
             ))}
           </div>
-          <button className="datebar-nav" type="button" aria-label="更晚一周" disabled={chipIndex >= dayChips.length - 1} onClick={() => shiftWeek(1)}><Icon name="arrow" size={14} /></button>
+          <button className="datebar-nav" type="button" aria-label="更晚一周" disabled={chipIndex >= dayChips.length - 1} onClick={() => shiftWeek(1)}><Icon name="arrow" size={16} /></button>
         </section>
 
         <p className="sr-only" role="status" aria-live="polite" data-day-announce />
@@ -234,7 +235,9 @@ export function Daily() {
                   <span className="checkbox"><Icon name="check" size={12} /></span>
                   <span className="ac-text" data-action-text>{selectedDay.actionText}</span>
                 </button>
-                <p className="action-status" role="status" aria-live="polite" data-action-status>
+                {/* 完成态按律五呈「浅底深字」徽章（公共类 status-badge，components.css）；
+                    未完成时不渲染徽章类，仅保留占位防止卡片高度跳动 */}
+                <p className={`action-status${actionDone ? ' status-badge' : ''}`} role="status" aria-live="polite" data-action-status>
                   {actionDone ? '已打卡，今天这一步完成了' : ''}
                 </p>
               </div>
@@ -260,8 +263,9 @@ export function Daily() {
             <section className="paper-card streak-card">
               <h3>打卡记录</h3>
               <div className="streak-figures">
-                <div><strong data-streak-days>31</strong><span>连续打卡天数</span></div>
-                <div><strong data-month-days>26</strong><span>本月打卡天数</span></div>
+                {/* 打卡统计为大数字（律二）：tabular-nums 等宽 + 楷体大字号由 daily.css 提供 */}
+                <div><strong className="num" data-streak-days>31</strong><span>连续打卡天数</span></div>
+                <div><strong className="num" data-month-days>26</strong><span>本月打卡天数</span></div>
               </div>
               <div className="heat-months" data-heat-months aria-hidden="true">
                 {['6 月', '7 月', '8 月'].map((m) => <span key={m}>{m}</span>)}
@@ -307,7 +311,7 @@ export function Daily() {
             <textarea id="journal-input" data-journal-input maxLength={300} placeholder="今天发生了什么，你当时怎么想的。写两句就够。" aria-describedby="journal-hint" value={draft} onChange={(e) => setDraft(e.target.value)} />
             <div className="composer-foot">
               {/* 文案弱化：原型不做持久化，如实告知 */}
-              <span className="composer-hint" id="journal-hint"><span data-journal-count>{draft.length}</span> / 300 字 · 原型演示，暂不保存</span>
+              <span className="composer-hint" id="journal-hint"><span className="num" data-journal-count>{draft.length}</span> / 300 字 · 原型演示，暂不保存</span>
               <span className="composer-actions"><button className="journal-save" type="button" data-journal-save disabled={draft.trim().length === 0} onClick={handleSave}>保存记录</button></span>
             </div>
             <p className="journal-live" role="status" aria-live="polite" data-journal-live />

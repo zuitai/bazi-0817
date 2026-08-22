@@ -41,14 +41,14 @@ export function CelebrityList() {
         <nav className="celeb-breadcrumb" aria-label="面包屑">
           <Link to="/"><Icon name="back" size={12} />首页</Link>
           <span aria-hidden="true">/</span>
-          {/* 当前页即列表自身，中间项不再链回自己 */}
-          <span aria-current="page">{celebrityProfiles.length} 位人物</span>
+          {/* 当前页即列表自身，中间项不再链回自己；计数为数据数字（律二 .num） */}
+          <span aria-current="page" className="num">{celebrityProfiles.length} 位人物</span>
         </nav>
 
         <header className="celeb-hero">
           <div className="celeb-hero-top">
             <div>
-              <span className="celeb-eyebrow">名人命盘库 · {celebrityProfiles.length} 位参考命盘</span>
+              <span className="celeb-eyebrow">名人命盘库 · <span className="num">{celebrityProfiles.length}</span> 位参考命盘</span>
               <h1 className="celeb-title">名人命盘</h1>
               <span className="celeb-aka">结构展示 · 四柱由本机排盘引擎实算 · 出生时刻据史料推定</span>
             </div>
@@ -60,7 +60,7 @@ export function CelebrityList() {
           <summary className="celeb-picker-summary">
             <Icon name="user" size={17} />
             <span className="celeb-picker-title">换一位人物</span>
-            <span className="celeb-picker-count">共 {celebrityProfiles.length} 位人物</span>
+            <span className="celeb-picker-count">共 <span className="num">{celebrityProfiles.length}</span> 位人物</span>
             <span className="celeb-picker-toggle" aria-hidden="true" />
           </summary>
           <div className="celeb-picker-body">
@@ -94,7 +94,7 @@ export function CelebrityList() {
           <div className="celeb-main">
             <section className="paper-card celeb-card" aria-labelledby="celeb-list-title">
               <h2 className="celeb-card-title" id="celeb-list-title">
-                <Icon name="document" size={16} />{filtered.length} 位人物一览
+                <Icon name="document" size={16} /><span className="num">{filtered.length}</span> 位人物一览
               </h2>
               {/* 主区网格与 picker 共用同一份筛选结果，行为同步 */}
               <div className="celeb-grid">
@@ -115,7 +115,7 @@ export function CelebrityList() {
               </div>
               {hasFilter && (
                 <p className="celeb-note" role="status">
-                  当前显示 {filtered.length} / {celebrityProfiles.length} 位：已应用「{filter !== '全部' ? filter : '全部领域'}{q ? ` · 关键词「${q}」` : ''}」筛选。
+                  当前显示 <span className="num">{filtered.length} / {celebrityProfiles.length}</span> 位：已应用「{filter !== '全部' ? filter : '全部领域'}{q ? ` · 关键词「${q}」` : ''}」筛选。
                 </p>
               )}
             </section>

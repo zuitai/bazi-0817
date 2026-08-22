@@ -31,7 +31,13 @@
 .celeb-picker[open] .celeb-picker-summary{border-bottom:1px solid var(--line);margin-bottom:var(--space-4)}
 .celeb-picker-title{margin:0;color:var(--ink);font-family:var(--serif);font-size:var(--text-lg);letter-spacing:.06em}
 .celeb-picker-count{color:var(--ink-muted);font-family:var(--sans);font-size:var(--text-2xs)}
-.celeb-picker-toggle{margin-left:auto;padding:3px 11px;border:1px solid var(--green-line);border-radius:var(--radius-full);background:var(--green-soft);color:var(--green);font-family:var(--sans);font-size:var(--text-3xs);font-weight:700}
+/* 筛选展开控件（质感轮批次 F4 规格对齐全站按钮）：默认中性（半透白底 + 细描边 + 次级墨），
+   hover / 展开时才升绿，与全站按钮「中性 → hover 变绿」同一语言；
+   前置 ≥12px 折叠 chevron，补回「可点开」的暗示（律一 chevron 规格） */
+.celeb-picker-toggle{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border:1px solid var(--line);border-radius:var(--radius-full);background:rgba(255,255,255,.5);color:var(--ink-secondary);font-family:var(--sans);font-size:var(--text-3xs);font-weight:700;transition:border-color .16s ease,background-color .16s ease,color .16s ease}
+.celeb-picker-summary:hover .celeb-picker-toggle,.celeb-picker[open] .celeb-picker-toggle{border-color:var(--green-line);background:var(--green-soft);color:var(--green)}
+.celeb-picker-toggle::before{content:"";width:12px;height:12px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .15s ease}
+.celeb-picker[open] .celeb-picker-toggle::before{transform:rotate(225deg) translateY(2px)}
 .celeb-picker-toggle::after{content:"展开"}
 .celeb-picker[open] .celeb-picker-toggle::after{content:"收起"}
 .celeb-picker-body{padding:0 var(--space-4) var(--space-4)}
@@ -61,12 +67,16 @@
 
 /* ---------- 列表页主区网格（原页面内联样式迁移至此，取值一律走 token） ---------- */
 .celeb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--space-3)}
-.celeb-grid-card{display:block;padding:var(--space-4);border:1px solid var(--line);border-radius:var(--radius-md);background:rgba(255,255,255,.4);color:var(--ink)}
-.celeb-grid-card:hover,.celeb-grid-card:focus-visible{border-color:var(--green-line);background:var(--green-soft)}
-.celeb-grid-name{font-family:var(--serif);font-size:var(--text-lg);font-weight:700}
-.celeb-grid-meta{margin-top:2px;color:var(--ink-muted);font-size:var(--text-3xs)}
+/* 人物卡片（质感轮批次 F4）：hover 抬起沿用全站 hoverLift 语言
+   （sheen 高光 + 抬升影 + 上移 1px，同 index.css 的 .paper-card-hover 规格） */
+.celeb-grid-card{display:block;padding:var(--space-4);border:1px solid var(--line);border-radius:var(--radius-md);background:rgba(255,255,255,.4);color:var(--ink);transition:border-color .18s ease,background-color .18s ease,box-shadow .18s ease,transform .18s ease}
+.celeb-grid-card:hover,.celeb-grid-card:focus-visible{border-color:var(--green-line);background:var(--green-soft);box-shadow:var(--sheen-top),var(--shadow-lifted);transform:translateY(-1px)}
+/* 姓名楷体层级（批次 F4 规格）：姓名 17px/600 为卡内唯一主角（17px 为本批次拍板的
+   展示档，参照公共层 11px 徽章档先例），朝代-职务 12px 降到 --ink-secondary 作辅注 */
+.celeb-grid-name{font-family:var(--serif);font-size:17px;font-weight:600}
+.celeb-grid-meta{margin-top:var(--space-2);color:var(--ink-secondary);font-size:var(--text-3xs)}
 .celeb-grid-daymaster{margin-top:var(--space-2);font-family:var(--serif);color:var(--green);font-size:var(--text-md)}
-.celeb-grid-ganzhi{margin-top:var(--space-1);color:var(--ink-muted);font-size:var(--text-3xs)}
+.celeb-grid-ganzhi{margin-top:var(--space-2);color:var(--ink-muted);font-size:var(--text-3xs)}
 
 /* 「整理中」徽标：未收录人物在列表 / 网格 / 详情空态通用的金色小标 */
 .celeb-badge-pending{display:inline-flex;align-items:center;margin-left:var(--space-2);padding:1px 8px;border:1px solid var(--gold-line);border-radius:var(--radius-full);background:var(--gold-soft);color:var(--gold-text);font-family:var(--sans);font-size:var(--text-3xs);font-weight:700;vertical-align:middle}
@@ -93,8 +103,9 @@
 .celeb-fold{margin-top:var(--space-4);border-top:1px solid var(--line-soft)}
 .celeb-fold>summary{min-height:var(--tap-min);display:flex;align-items:center;gap:var(--space-2);color:var(--green);font-family:var(--sans);font-size:var(--text-2xs);font-weight:700;cursor:pointer;list-style:none}
 .celeb-fold>summary::-webkit-details-marker{display:none}
-.celeb-fold>summary::after{content:"";width:7px;height:7px;margin-left:auto;border-right:1.5px solid var(--ink-muted);border-bottom:1.5px solid var(--ink-muted);transform:rotate(45deg) translateY(-2px);transition:transform .15s}
-.celeb-fold[open]>summary::after{transform:rotate(225deg) translateY(2px)}
+/* 折叠 chevron 12px（质感五律律一「chevron ≥12px」口径，批次 F4 追加收尾：原 7px 过小失去可点开暗示） */
+.celeb-fold>summary::after{content:"";width:12px;height:12px;margin-left:auto;border-right:1.5px solid var(--ink-muted);border-bottom:1.5px solid var(--ink-muted);transform:rotate(45deg) translateY(-3px);transition:transform .15s}
+.celeb-fold[open]>summary::after{transform:rotate(225deg) translateY(3px)}
 .celeb-fold>summary:hover{text-decoration:underline;text-underline-offset:3px}
 .celeb-fold>summary:focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px;border-radius:var(--radius-sm)}
 .celeb-fold .celeb-note{margin-top:0}
@@ -167,11 +178,16 @@
 .celeb-neighbours{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:var(--space-3);margin-top:var(--space-8);padding-top:var(--space-4);border-top:1px solid var(--line)}
 .celeb-neighbour{display:grid;gap:1px;min-height:var(--tap-min);padding:var(--space-3);border:1px solid var(--line);border-radius:var(--radius-md);background:rgba(255,255,255,.4);font-family:var(--sans)}
 .celeb-neighbour:hover,.celeb-neighbour:focus-visible{border-color:var(--green-line);background:var(--green-soft)}
+/* 上下位导航的箭头图标容器（质感五律律一，批次 F4）：34×34 圆形 + 半透白底 + 细描边，
+   与公共层 .icon-btn 同规格在域内自持复刻（Link 卡片内的图标，不便整体叠加公共类）；
+   卡片 hover 时容器随之亮白底、绿描边绿图标 */
+.celeb-neighbour .celeb-nav-icon{width:34px;height:34px;display:grid;place-items:center;margin-bottom:var(--space-2);border:1px solid var(--line);border-radius:var(--radius-full);background:rgba(255,255,255,.5);color:var(--green);transition:background-color .18s ease,border-color .18s ease,color .18s ease}
+.celeb-neighbour:hover .celeb-nav-icon,.celeb-neighbour:focus-visible .celeb-nav-icon{background:#fff;border-color:var(--green-line);color:var(--green)}
 .celeb-neighbour small{color:var(--gold-text);font-size:var(--text-2xs)}
 .celeb-neighbour strong{font-family:var(--serif);font-size:var(--text-lg);letter-spacing:.06em}
 .celeb-neighbour span{color:var(--ink-muted);font-size:var(--text-2xs)}
 .celeb-neighbour-next{text-align:right}
-.celeb-position{color:var(--ink-muted);font-family:var(--sans);font-size:var(--text-2xs);white-space:nowrap}
+.celeb-position{color:var(--ink-muted);font-family:var(--sans);font-size:var(--text-2xs);white-space:nowrap;font-variant-numeric:tabular-nums}
 
 @media(max-width:1279px){.celeb-layout{grid-template-columns:minmax(0,1.7fr) minmax(288px,1fr);gap:var(--space-6)}.celeb-luck-track{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:1023px){.celeb-shell{padding-top:var(--space-4)}.celeb-layout{grid-template-columns:minmax(0,1fr)}.celeb-aside{position:static}.celeb-luck-track{grid-template-columns:repeat(4,minmax(0,1fr))}}
